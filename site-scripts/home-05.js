@@ -95,7 +95,7 @@ function jokiStarsFill(){
 
     let h = "";
 
-    const starCount = (window.innerWidth <= 768) ? 22 : 46;
+    const starCount = (window.innerWidth <= 768) ? 12 : 36;
     for (let i = 0; i < starCount; i++) {
 
       const g = Math.random() < 0.18 ? (Math.random() < 0.6 ? " g1" : " g2") : "";
@@ -112,7 +112,11 @@ function jokiStarsFill(){
 
 }
 
-jokiStarsFill();
+if (typeof window.requestIdleCallback === "function") {
+  window.requestIdleCallback(jokiStarsFill, { timeout: 2500 });
+} else {
+  setTimeout(jokiStarsFill, 1500);
+}
 
 /* potongan HTML hero JASA JOKI untuk halaman katalog joki */
 

@@ -93,9 +93,9 @@
     width: calc(var(--s, 20px) * 1.0);
     height: calc(var(--s, 20px) * 1.0);
   }
-  .snow-flakes i:nth-child(3n),
-  .sakura-petals i:nth-child(3n) { display: none; }
-  .stars-back i:nth-child(n + 8) { display: none; }
+  .snow-flakes i:nth-child(2n),
+  .sakura-petals i:nth-child(2n) { display: none; }
+  .stars-back i:nth-child(n + 5) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bubbles-back, .snow-flakes, .sakura-petals, .spl-petals, .stars-back { display: none; }

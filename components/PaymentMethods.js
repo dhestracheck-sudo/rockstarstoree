@@ -15,13 +15,13 @@ export default function PaymentMethods() {
         <span className="brand-payment-kicker">TOKO ROBLOX</span>
         <h2 id="brandPaymentTitle">ROCKSTAR.STORE</h2>
         <p>
-          Tempat kalian menjadi <strong>sepuh</strong> di game Roblox dengan cepat. Rockstar.Store menyediakan akun <strong>sepuh</strong>, Brainrot <strong>sepuh</strong>, top up Robux, serta jasa joki Roblox <strong>profesional</strong> untuk membantu kalian naik level dengan cepat, menjadi <strong>sepuh</strong>, dan mendominasi permainan.
+          Tempat kamu naik kelas jadi <strong>sepuh Roblox</strong> dengan cepat & aman. Rockstar.Store menyediakan <b style={{ color: "#ffffff" }}>akun Roblox data polos</b>, <b style={{ color: "#ffffff" }}>item & pet Brainrot langka</b>, <b style={{ color: "#ffffff" }}>top up Robux</b>, serta <b style={{ color: "#ffffff" }}>jasa joki manual 100%</b> tanpa script ilegal.
         </p>
         <p>
-          Kami menyediakan transaksi aman, perlindungan anti-hackback, garansi keamanan 100%, dan barang-barang yang dipastikan <strong>premium</strong>. Temukan akun dari entry-level hingga akun sultan dengan item-item langka.
+          Semua transaksi dilindungi panduan <strong>anti-hackback</strong>, stok terverifikasi, dan <strong>proses kilat</strong> langsung ditangani admin resmi — dari pilihan ramah kantong hingga akun sultan.
         </p>
         <p className="brand-payment-promise">
-          Wujudkan akun dan Brainrot/pet impianmu sekarang hanya di ROCKSTAR.STORE, marketplace terpercaya di Indonesia untuk akun game Roblox, jasa joki, dan Brainrot/pet!
+          Wujudkan akun dan item Roblox impianmu sekarang di ROCKSTAR.STORE — Solusi Sepuh Roblox Indonesia & Malaysia!
         </p>
       </div>
 

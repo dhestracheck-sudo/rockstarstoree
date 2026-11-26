@@ -12,7 +12,7 @@ if("serviceWorker" in navigator){
   const registerSiteServiceWorker = function(){
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
       .then(function(reg){
-        setInterval(function(){ if(document.visibilityState === 'visible') reg.update().catch(function(){}); }, 30 * 1000);
+        setInterval(function(){ if(document.visibilityState === 'visible') reg.update().catch(function(){}); }, 120 * 1000);
         return reg.update();
       })
       .catch(function(){});
@@ -87,7 +87,7 @@ if("serviceWorker" in navigator){
     currentVersion = sessionStorage.getItem("rs_app_ver") || null;
   } catch(e){}
   // Tunda pengecekan versi awal agar tidak memblokir network/main-thread saat first paint
-  setTimeout(checkForAppUpdate, 3000);
+  setTimeout(checkForAppUpdate, 15000);
 
   // Cek saat pembeli kembali membuka tab website
   document.addEventListener("visibilitychange", function(){
@@ -96,8 +96,8 @@ if("serviceWorker" in navigator){
     }
   });
 
-  // Cek otomatis setiap 25 detik
-  setInterval(checkForAppUpdate, 25000);
+  // Cek otomatis setiap 60 detik (lebih hemat baterai & data di HP kentang)
+  setInterval(checkForAppUpdate, 60000);
 })();
 
 let pwaEvt = null;

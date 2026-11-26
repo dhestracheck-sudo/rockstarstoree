@@ -110,6 +110,8 @@ body .brand-payment {
   width: min(calc(100% - 32px), 720px);
   margin: 30px auto 42px;
   text-align: center;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 body .brand-payment-copy {
@@ -140,6 +142,13 @@ body .brand-payment-copy h2 {
   animation: rockstarTitleFloat 3s ease-in-out infinite;
   will-change: transform;
 }
+@media (max-width: 768px) {
+  body .brand-payment-copy h2 {
+    animation: none !important;
+    will-change: auto !important;
+    filter: none !important;
+  }
+}
 
 @keyframes rockstarTitleFloat {
   0%, 100% {
@@ -159,14 +168,14 @@ body .brand-payment-copy p {
 }
 
 body .brand-payment-copy strong {
-  color: #829bff;
-  font-weight: 800;
+  color: #f3d27a;
+  font-weight: 700;
 }
 
 body .brand-payment-copy .brand-payment-promise {
   margin-top: 16px;
-  color: #e9edff;
-  font-weight: 800;
+  color: #f8faff;
+  font-weight: 700;
 }
 
 body .payment-methods {
@@ -178,18 +187,18 @@ body .payment-methods {
 
 body .payment-methods h3 {
   margin: 0 0 18px;
-  color: #a9baff;
-  font-size: clamp(15px, 3vw, 20px);
+  color: #f3d27a;
+  font-size: clamp(14px, 2.8vw, 18px);
   font-weight: 800;
-  letter-spacing: 1.4px;
+  letter-spacing: 1.5px;
 }
 
 body .payment-method-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-  justify-items: center;
-  gap: 14px 10px;
-  max-width: 620px;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  justify-items: stretch;
+  gap: 10px;
+  max-width: 640px;
   margin: 0 auto;
 }
 
@@ -198,22 +207,37 @@ body .payment-method {
   min-width: 0;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  color: #f2f5ff;
-  font-size: 11px;
+  padding: 10px 8px 9px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(16, 26, 56, 0.88), rgba(8, 13, 28, 0.96));
+  border: 1px solid rgba(165, 224, 255, 0.18);
+  border-top: 1px solid rgba(243, 210, 122, 0.34);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1.2;
+  box-sizing: border-box;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+body .payment-method:hover {
+  transform: translateY(-2px);
+  border-color: rgba(165, 224, 255, 0.42);
 }
 
 body .payment-method-mark {
   display: grid;
-  width: 64px;
-  height: 56px;
+  width: 56px;
+  height: 40px;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 11px;
-  background: #fff;
+  border: 1px solid rgba(165, 224, 255, 0.22);
+  border-radius: 9px;
+  background: rgba(241, 245, 255, 0.93);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 body .payment-method-mark img {
@@ -229,7 +253,8 @@ body .payment-method-mark img {
 }
 
 body .payment-method-mark.bank {
-  background: #263345;
+  background: #162238;
+  border-color: rgba(111, 139, 255, 0.3);
 }
 
 body .payment-method-mark.bank img {
@@ -237,8 +262,8 @@ body .payment-method-mark.bank img {
 }
 
 body .payment-method-mark.binance {
-  border-color: #f0bf00;
-  background: #f0bf00;
+  border-color: rgba(243, 210, 122, 0.7);
+  background: linear-gradient(135deg, #f3d27a, #d4af37);
 }
 
 body .payment-method-mark.binance img {

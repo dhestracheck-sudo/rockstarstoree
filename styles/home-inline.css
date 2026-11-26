@@ -1180,10 +1180,12 @@ footer a { color: var(--wa); text-decoration: none; font-weight: 700; display: i
 
 /* ===== OPTIMASI HP KENTANG: hapus blur GPU berat di HP, tampilan tetap sama ===== */
 .hot-product-track { will-change: transform; backface-visibility: hidden; }
+.faq-section, .brand-payment, footer { content-visibility: auto; contain-intrinsic-size: auto 500px; }
 @media (max-width: 768px) {
   header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(2,6,32,0.95) !important; }
   .botnav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: linear-gradient(180deg, rgba(4,8,22,0.35), rgba(4,8,22,0.85)) !important; }
   .overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(3,5,12,0.86) !important; }
+  .brand img { animation: none !important; }
 }
 /* nav atas ringkas di lebar sedeng (901-1400): label panjang menyusut (…), tombol header lebih hemat tempat */
 @media (min-width: 901px) and (max-width: 1400px) {
@@ -1240,7 +1242,7 @@ footer a { color: var(--wa); text-decoration: none; font-weight: 700; display: i
   letter-spacing: 0.25px;
 }
 .trust-item b { color: #fff; }
-.trust-item .vstar { color: #f3d27a; font-size: 14px; letter-spacing: 1px; filter: drop-shadow(0 0 4px rgba(243,210,122,0.4)); }
+.trust-item .vstar { color: #f3d27a; font-size: 14px; letter-spacing: 1px; text-shadow: 0 0 6px rgba(243,210,122,0.45); }
 .trust-item .vbadge-mini {
   display: inline-flex;
   align-items: center;

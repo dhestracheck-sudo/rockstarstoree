@@ -313,7 +313,7 @@ function flashHTML(){
 
         <div class="kilat"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
 
-        <button class="btn" onclick="event.stopPropagation();flashAdd('${r.page}',${r.i},${r.j})">${tr("add_cart")}</button>
+        <button class="btn" onclick="event.stopPropagation();flashAdd('${r.page}',${r.i},${r.j})">${cardAddLabel()}</button>
 
       </div>
 
@@ -583,11 +583,25 @@ function render(){
 
     title.innerHTML = `<h2>${tr("mulai")}</h2><p>${tr("pilih_sub")}</p>`;
 
+    const promoLbl = (typeof lang === "function" && lang() === "en") ? "CHEAPER" : "LEBIH<br>MURAH";
+    const promoAria = (typeof lang === "function" && lang() === "en") ? "Cheaper 42%" : "Lebih Murah 42%";
+
     el.innerHTML = `
 
       <div class="banners">
 
-        <div class="banner" onclick="goToBrainrot()">
+        <div class="banner banner-winter banner-has-promo" onclick="goToBrainrot()">
+
+          <span class="banner-frost" aria-hidden="true"></span>
+
+          <span class="banner-promo-ticket" aria-label="${promoAria}">
+            <span class="bpt-shell">
+              <span class="bpt-inner">
+                <span class="bpt-label">${promoLbl}</span>
+                <strong class="bpt-pct">42%</strong>
+              </span>
+            </span>
+          </span>
 
           <small>BRAINROT • PET • TOKEN • TANAMAN</small>
 
@@ -597,7 +611,9 @@ function render(){
 
         </div>
 
-        <div class="banner" onclick="goToTopUp()">
+        <div class="banner banner-winter" onclick="goToTopUp()">
+
+          <span class="banner-frost" aria-hidden="true"></span>
 
           <small>ROBUX • GAMEPASS</small>
 
@@ -607,7 +623,18 @@ function render(){
 
         </div>
 
-        <div class="banner" onclick="goToAkun()">
+        <div class="banner banner-winter banner-has-promo" onclick="goToAkun()">
+
+          <span class="banner-frost" aria-hidden="true"></span>
+
+          <span class="banner-promo-ticket" aria-label="${promoAria}">
+            <span class="bpt-shell">
+              <span class="bpt-inner">
+                <span class="bpt-label">${promoLbl}</span>
+                <strong class="bpt-pct">42%</strong>
+              </span>
+            </span>
+          </span>
 
           <small>AKUN SEPUH ROBLOX BERBAGAI MAP</small>
 
@@ -617,7 +644,9 @@ function render(){
 
         </div>
 
-        <div class="banner" onclick="goToJoki()">
+        <div class="banner banner-winter" onclick="goToJoki()">
+
+          <span class="banner-frost" aria-hidden="true"></span>
 
           <small>JOKI SEPUH BERBAGAI MAP</small>
 
@@ -977,7 +1006,7 @@ function itemCard(categories, i, j){
 
       <div class="kilat"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
 
-      <button class="btn" ${item.stock === 0 ? 'style="background:#232c44;color:var(--mut);cursor:not-allowed;"' : ''} onclick="event.stopPropagation();${item.stock === 0 ? `alert(tr('habis_alert'))` : `addItem(${i},${j})`}">${item.stock === 0 ? tr("sold_out_btn") : tr("add_cart")}</button>
+      <button class="btn" ${item.stock === 0 ? 'style="background:#232c44;color:var(--mut);cursor:not-allowed;"' : ''} onclick="event.stopPropagation();${item.stock === 0 ? `alert(tr('habis_alert'))` : `addItem(${i},${j})`}">${item.stock === 0 ? tr("sold_out_btn") : cardAddLabel()}</button>
 
     </div>
 
@@ -1296,70 +1325,83 @@ function renderDetail(){
 
   document.getElementById("detailBox").innerHTML = `
 
-    <div style="position:relative;">
+    <button type="button" class="detail-close-x" onclick="closeDetail()" aria-label="Tutup detail produk">✕</button>
 
-      <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${item.name}" loading="lazy" decoding="async" onerror="imgErr(this)">
+    <div class="detail-scroll">
 
-      <span class="viewpill">👁 ${Number(item.dilihat || 0).toLocaleString("id-ID")}</span>
+      <div style="position:relative;">
 
-      ${item.stock === 0 ? `<div class="soldstamp"><b>SOLD</b></div>` : ``}
+        <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${item.name}" loading="lazy" decoding="async" onerror="imgErr(this)">
 
-      ${files.length > 1 ? `
+        <span class="viewpill">👁 ${Number(item.dilihat || 0).toLocaleString("id-ID")}</span>
 
-      <button class="mnav l" onclick="detailGoto(${(k - 1 + files.length) % files.length})">❮</button>
+        ${item.stock === 0 ? `<div class="soldstamp"><b>SOLD</b></div>` : ``}
 
-      <button class="mnav r" onclick="detailGoto(${(k + 1) % files.length})">❯</button>` : ``}
+        ${files.length > 1 ? `
 
-    </div>
+        <button class="mnav l" onclick="detailGoto(${(k - 1 + files.length) % files.length})">❮</button>
 
-    ${files.length > 1 ? `<div class="dthumbs">` + files.map((f, idx) =>
+        <button class="mnav r" onclick="detailGoto(${(k + 1) % files.length})">❯</button>` : ``}
 
-      thumbTag(f, `class="${idx === k ? 'on' : ''}" onclick="detailGoto(${idx})" loading="lazy"`)
+      </div>
 
-    ).join("") + `</div>` : ``}
+      ${files.length > 1 ? `<div class="dthumbs">` + files.map((f, idx) =>
 
-    <h2 style="margin:14px 0 0;">${item.name}</h2>
+        thumbTag(f, `class="${idx === k ? 'on' : ''}" onclick="detailGoto(${idx})" loading="lazy"`)
 
-    <div class="stars" style="margin-top:6px;">${starsOf(item)}</div>
-    ${(item.stock > 0 && item.stock <= 5) ? `<div class="detail-scarcity-alert">🔥 <b>PERINGATAN STOK MENIPIS:</b> Tersisa hanya <b>${item.stock} item</b> lagi! Segera checkout sebelum kehabisan.</div>` : ``}
+      ).join("") + `</div>` : ``}
 
-    ${item.deskripsi ? `<p class="detaildesc">${item.deskripsi}</p>` : `<p class="detaildesc">${category.name} • ${item.stock === 0 ? tr("habis_txt") : tr("stock") + " " + (item.stock || "-")}${item.sold ? " • 🔥 " + item.sold + " " + tr("sold_w") : ""} • ${tr("kilat")}</p>`}
+      <h2 class="detail-title">${item.name}</h2>
 
-    <div class="detailmeta">
+      <div class="stars" style="margin-top:4px;">${starsOf(item)}</div>
 
-      ${item.sold ? `<span class="sold">🔥 ${item.sold} ${tr("sold_w")}</span>` : ``}
+      ${(item.stock > 0 && item.stock <= 5) ? `<div class="detail-scarcity-alert"><span>🔥 <b>STOK MENIPIS:</b> Tersisa <b>${item.stock} item</b> lagi — buruan checkout sebelum habis!</span></div>` : ``}
 
-      ${item.stock === 0 ? `<span style="color:var(--red);font-weight:600;">${tr("habis_txt")}</span>` : (item.stock ? `<span class="stock">${tr("stock")} ${item.stock}</span>` : ``)}
+      ${item.deskripsi ? `<p class="detaildesc">${item.deskripsi}</p>` : `<p class="detaildesc">${category.name} • ${item.stock === 0 ? tr("habis_txt") : tr("stock") + " " + (item.stock || "-")}${item.sold ? " • 🔥 " + item.sold + " " + tr("sold_w") : ""} • ${tr("kilat")}</p>`}
 
-    </div>
+      <div class="detailmeta">
 
-    ${stockBarHTML(item)}
+        ${item.sold ? `<span class="sold">🔥 ${item.sold} ${tr("sold_w")}</span>` : ``}
 
-    <div class="detailprice">
+        ${item.stock === 0 ? `<span style="color:var(--red);font-weight:600;">${tr("habis_txt")}</span>` : (item.stock ? `<span class="stock">${tr("stock")} ${item.stock}</span>` : ``)}
 
-      <span class="now">${formatCurrency(item.price)}</span>${item.originalPrice ? `<span class="was">${formatCurrency(item.originalPrice)}</span>` : ``}
+      </div>
 
-      ${rmFmt(item.price) ? `<div class="rm" style="font-size:14px;">${rmFmt(item.price)}</div>` : ``}
+      ${stockBarHTML(item)}
 
-    </div>
+      <div class="kilat" style="margin-top:10px;"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
 
-    <div class="kilat"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
-
-    ${off ? `<div style="margin-top:6px;"><span class="badge-off" style="position:static;">${tr("hemat")} -${off}%</span></div>` : ``}
-
-    <div class="mactions">
-
-      <button class="ghost" onclick="closeDetail()">${tr("tutup")}</button>
-
-      <button class="ghost" style="flex:0 0 50px;font-size:19px;" title="Wishlist" onclick="toggleWish(detailCur.page,detailCur.i,detailCur.j,this)">${isWished(item.name) ? "❤️" : "🤍"}</button>
-
-      <button class="ghost" style="flex:0 0 50px;font-size:18px;" title="Salin Link Produk" onclick="shareDetailProduct(this)">🔗</button>
-
-      <button class="go" ${item.stock === 0 ? 'style="opacity:.5;"' : ''} onclick="detailAdd()">${item.stock === 0 ? tr("sold_out_btn") : tr("add_cart")}</button>
+      <div id="togetherBox" style="margin-top:12px;"></div>
 
     </div>
 
-    <div id="togetherBox" style="margin-top:12px;"></div>`;
+    <div class="detail-sticky-foot">
+
+      <div class="detail-foot-price">
+
+        <div class="detailprice" style="margin:0;">
+
+          <span class="now">${formatCurrency(item.price)}</span>${item.originalPrice ? `<span class="was">${formatCurrency(item.originalPrice)}</span>` : ``}
+
+          ${rmFmt(item.price) ? `<div class="rm" style="font-size:12px;margin-top:1px;">${rmFmt(item.price)}</div>` : ``}
+
+        </div>
+
+        ${off ? `<span class="badge-off" style="position:static;flex-shrink:0;">-${off}%</span>` : ``}
+
+      </div>
+
+      <div class="mactions" style="margin-top:10px;">
+
+        <button class="ghost detail-ico-btn" title="Wishlist" aria-label="Simpan ke wishlist" onclick="toggleWish(detailCur.page,detailCur.i,detailCur.j,this)">${isWished(item.name) ? "❤️" : "🤍"}</button>
+
+        <button class="ghost detail-ico-btn" title="Salin Link Produk" aria-label="Salin link produk" onclick="shareDetailProduct(this)">🔗</button>
+
+        <button class="go detail-buy-btn" ${item.stock === 0 ? 'style="opacity:.5;"' : ''} onclick="detailAdd()">${item.stock === 0 ? tr("sold_out_btn") : cardAddLabel()}</button>
+
+      </div>
+
+    </div>`;
 
   paintTogether();
 
@@ -2116,6 +2158,29 @@ document.getElementById("serverModal").addEventListener('click', e => {
 
 
 
+function cardAddLabel(){
+  try {
+    const l = typeof lang === "function" ? lang() : "id";
+    if(l === "en") return "+ Cart";
+    if(l === "id") return "+ Keranjang";
+  } catch(_) {}
+  return tr("add_cart");
+}
+
+function groupCartItems(){
+  const map = new Map();
+  cart.forEach((item, idx) => {
+    const key = String(item.page || "") + "|" + String(item.name || "") + "|" + String(item.price || 0);
+    if(!map.has(key)){
+      map.set(key, { key, item, qty: 0, indices: [] });
+    }
+    const g = map.get(key);
+    g.qty += 1;
+    g.indices.push(idx);
+  });
+  return Array.from(map.values());
+}
+
 function checkout(){
 
   if(cart.length==0){ alert(tr("kosong")); return; }
@@ -2124,11 +2189,19 @@ function checkout(){
 
   let totalPrice = 0;
 
-  cart.forEach((item, index) => {
+  const groups = groupCartItems();
 
-    totalPrice += item.price;
+  groups.forEach((g, index) => {
+
+    const item = g.item;
+
+    const sub = (Number(item.price) || 0) * g.qty;
+
+    totalPrice += sub;
 
     let itemImage = fixImg(item.img || item.categoryImg);
+
+    const qtyTag = g.qty > 1 ? ` <span style="color:#f3d27a;">(${g.qty}×)</span>` : "";
 
     previewHTML += `
 
@@ -2136,14 +2209,14 @@ function checkout(){
 
         <img src="${itemImage}" alt="${item.name}" width="56" height="56" loading="lazy" decoding="async" onerror="imgErr(this)">
 
-        <div class="grow"><strong>${index+1}. ${item.name}</strong><br>${formatCurrency(item.price)}${rmFmt(item.price) ? `<br><small class="rm">${rmFmt(item.price)}</small>` : ``}</div>
+        <div class="grow"><strong>${index+1}. ${item.name}${qtyTag}</strong><br>${formatCurrency(sub)}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
       </div>`;
 
   });
 
   let savedRbxUser = "";
   try { savedRbxUser = String(localStorage.getItem("rs_rbx_user") || "").replace(/"/g, "&quot;"); } catch(e){}
-  previewHTML += `<div class="mtotal">💰 TOTAL: Rp ${totalPrice.toLocaleString()}<br><span>📦 ${cart.length} item</span></div>
+  previewHTML += `<div class="mtotal">💰 TOTAL: Rp ${totalPrice.toLocaleString("id-ID")}<br><span>📦 ${cart.length} item</span></div>
     <div style="margin:10px 0 4px;text-align:left;background:rgba(16,28,56,0.75);border:1px solid rgba(114,151,255,0.3);border-radius:10px;padding:9px 12px;">
       <label for="checkoutRbxUser" style="display:block;font-size:11.5px;font-weight:700;color:#9bb5ff;margin-bottom:5px;">🎮 Username Roblox (Untuk Pengiriman Item / Topup):</label>
       <input id="checkoutRbxUser" type="text" value="${savedRbxUser}" placeholder="Contoh: @BREAKxBooy" autocomplete="off" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(153,178,255,0.28);background:#081020;color:#fff;font-size:13.5px;outline:none;box-sizing:border-box;">
@@ -2189,7 +2262,11 @@ function sendToAdmin(){
   }
   logAksi("checkout", cart.length + " item", "", cart.reduce((s, p) => s + (p.price || 0), 0), "");
   let text = "Halo saya mau beli:%0A";
-  cart.forEach(p=>{ text += "- "+p.name+" (Rp "+p.price+")%0A"; });
+  groupCartItems().forEach(g => {
+    const sub = (Number(g.item.price) || 0) * g.qty;
+    const qtySuffix = g.qty > 1 ? " x" + g.qty : "";
+    text += "- " + g.item.name + qtySuffix + " (Rp " + sub.toLocaleString("id-ID") + ")%0A";
+  });
   if(rbxUser){ text += "Username Roblox: " + encodeURIComponent(rbxUser) + "%0A"; }
   if(cart.length > 3){ catatOrder(rbxUser); closeCheckoutPreview(); window.open("https://wa.me/6289664299571?text="+text); return; }
   // Aturan nomor khusus hanya untuk item non-akun (nama akun mengandung "steal" tapi tetap ke admin utama).
@@ -2251,28 +2328,80 @@ function openCartModal(){
 
   let totalPrice = 0;
 
-  cart.forEach((item, index) => {
+  const groups = groupCartItems();
 
-    totalPrice += item.price;
+  groups.forEach((g, gi) => {
+
+    const item = g.item;
+
+    const sub = (Number(item.price) || 0) * g.qty;
+
+    totalPrice += sub;
+
+    const maxStock = Number(item.stock);
+    const atMax = Number.isFinite(maxStock) && maxStock > 0 && g.qty >= maxStock;
+    const unitHint = g.qty > 1 ? `<small style="color:#94a3b8;font-weight:600;margin-left:5px;">(${g.qty}× ${formatCurrency(item.price)})</small>` : "";
 
     html += `
 
       <div class="mrow">
 
-        <div class="grow"><strong>${index+1}. ${item.name}</strong><br><span style="color:var(--blue2);font-weight:600;">${formatCurrency(item.price)}</span>${rmFmt(item.price) ? `<br><small class="rm">${rmFmt(item.price)}</small>` : ``}</div>
-        <button class="del" onclick="removeFromCart(${index})">${tr("hapus")}</button>
+        <div class="grow"><strong>${gi+1}. ${item.name}</strong><br><span style="color:var(--blue2);font-weight:600;">${formatCurrency(sub)}</span>${unitHint}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
+
+        <div class="cart-row-acts">
+          <div class="cqty-wrap" aria-label="Atur jumlah">
+            <button type="button" class="cqty-btn" onclick="changeCartQty(${gi}, -1)" aria-label="Kurangi jumlah">−</button>
+            <span class="cqty-val">${g.qty}</span>
+            <button type="button" class="cqty-btn" ${atMax ? 'disabled' : ''} onclick="changeCartQty(${gi}, 1)" aria-label="Tambah jumlah">+</button>
+          </div>
+          <button class="del" onclick="removeCartGroup(${gi})">${tr("hapus")}</button>
+        </div>
 
       </div>`;
 
   });
 
-  html += `<div class="mtotal">💰 TOTAL: Rp ${totalPrice.toLocaleString()}<br><span>📦 ${cart.length} item</span></div>`;
+  html += `<div class="mtotal">💰 TOTAL: Rp ${totalPrice.toLocaleString("id-ID")}<br><span>📦 ${cart.length} item</span></div>`;
 
   document.getElementById("cartList").innerHTML = html;
 
   document.getElementById("cartModal").style.display = "block";
 
 }
+
+function changeCartQty(groupIndex, delta){
+  const groups = groupCartItems();
+  const g = groups[groupIndex];
+  if(!g) return;
+  if(delta > 0){
+    const maxStock = Number(g.item.stock);
+    if(Number.isFinite(maxStock) && maxStock > 0 && g.qty >= maxStock){
+      alert("Stok maksimal hanya " + maxStock + " item!");
+      return;
+    }
+    cart.push({...g.item});
+  } else if(delta < 0){
+    const removeAt = g.indices[g.indices.length - 1];
+    if(removeAt >= 0) cart.splice(removeAt, 1);
+  }
+  syncCart();
+  if(cart.length === 0){ closeCartModal(); return; }
+  openCartModal();
+}
+window.changeCartQty = changeCartQty;
+
+function removeCartGroup(groupIndex){
+  const groups = groupCartItems();
+  const g = groups[groupIndex];
+  if(!g) return;
+  for(let k = g.indices.length - 1; k >= 0; k--){
+    cart.splice(g.indices[k], 1);
+  }
+  syncCart();
+  if(cart.length === 0){ closeCartModal(); return; }
+  openCartModal();
+}
+window.removeCartGroup = removeCartGroup;
 
 function removeFromCart(index){
 
@@ -3660,3 +3789,132 @@ setInterval(function(){
     checkCatalogVersionQuick();
   }
 }, 180000);
+
+/* ===== Welcome Popup Saluran WhatsApp Rockstar.Store (#SOLUSISEPUHROBLOX) ===== */
+(function initWaChannelPopup(){
+  var FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
+  var LEGACY_HIDE_KEY = "rs_wa_channel_hide_v1";
+  var HIDE_UNTIL_KEY = "rs_wa_channel_hide_until_v1";
+  var SEEN_KEY = "rs_wa_channel_seen_v1";
+  var modal = document.getElementById("waChannelModal");
+  if(!modal) return;
+  var closeBtn = document.getElementById("wacCloseBtn");
+  var dontShowCb = document.getElementById("wacDontShow");
+  var bannerLink = document.getElementById("wacBannerLink");
+  var ctaLink = document.getElementById("wacCtaLink");
+  var titleEl = document.getElementById("wacModalTitle");
+  var dontShowTxt = document.getElementById("wacDontShowText");
+
+  // Bersihkan flag permanen lama agar aturan muncul kembali setiap 5 jam langsung berlaku
+  try { localStorage.removeItem(LEGACY_HIDE_KEY); } catch(_) {}
+
+  function isWaPopupSnoozed(){
+    try {
+      var now = Date.now();
+      var hideUntil = Number(localStorage.getItem(HIDE_UNTIL_KEY) || 0);
+      if(hideUntil > 0){
+        if(now < hideUntil) return true;
+        localStorage.removeItem(HIDE_UNTIL_KEY);
+        sessionStorage.removeItem(SEEN_KEY);
+      }
+      var seenUntil = Number(sessionStorage.getItem(SEEN_KEY) || 0);
+      if(seenUntil > 0){
+        if(now < seenUntil) return true;
+        sessionStorage.removeItem(SEEN_KEY);
+      }
+    } catch(_) {}
+    return false;
+  }
+
+  function syncWaPopupLang(){
+    try {
+      var curLang = (typeof lang === "function" ? lang() : (localStorage.getItem("rs_lang") || "id"));
+      if(curLang === "en"){
+        if(titleEl) titleEl.innerHTML = "Want Daily Roblox Promos & Stock Drops?<br>Join Our WhatsApp Channel Now!";
+        if(ctaLink) ctaLink.textContent = "JOIN WHATSAPP CHANNEL NOW";
+        if(dontShowTxt) dontShowTxt.textContent = "Don't Show Again";
+      } else {
+        if(titleEl) titleEl.innerHTML = "Mau Info Promo & Stok Roblox Terbaru?<br>Join Ke Saluran WhatsApp Sekarang!";
+        if(ctaLink) ctaLink.textContent = "JOIN SALURAN WHATSAPP SEKARANG";
+        if(dontShowTxt) dontShowTxt.textContent = "Jangan Tampilkan Lagi";
+      }
+    } catch(_) {}
+  }
+
+  function closeWaChannelModal(){
+    try {
+      var now = Date.now();
+      if(dontShowCb && dontShowCb.checked){
+        localStorage.setItem(HIDE_UNTIL_KEY, String(now + FIVE_HOURS_MS));
+      }
+      sessionStorage.setItem(SEEN_KEY, String(now + FIVE_HOURS_MS));
+    } catch(_) {}
+    modal.classList.remove("wac-open");
+    modal.style.display = "none";
+    document.body.style.overflow = "";
+  }
+  window.closeWaChannelModal = closeWaChannelModal;
+
+  function openWaChannelModal(){
+    syncWaPopupLang();
+    modal.style.display = "flex";
+    requestAnimationFrame(function(){ modal.classList.add("wac-open"); });
+    document.body.style.overflow = "hidden";
+  }
+
+  if(dontShowCb){
+    dontShowCb.addEventListener("change", function(){
+      try {
+        if(dontShowCb.checked) localStorage.setItem(HIDE_UNTIL_KEY, String(Date.now() + FIVE_HOURS_MS));
+        else localStorage.removeItem(HIDE_UNTIL_KEY);
+      } catch(_) {}
+    });
+  }
+  if(closeBtn) closeBtn.addEventListener("click", closeWaChannelModal);
+  modal.addEventListener("click", function(ev){
+    if(ev.target === modal) closeWaChannelModal();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && modal.style.display === "flex"){
+      closeWaChannelModal();
+    }
+  });
+  if(bannerLink) bannerLink.addEventListener("click", function(){ setTimeout(closeWaChannelModal, 120); });
+  if(ctaLink) ctaLink.addEventListener("click", function(){ setTimeout(closeWaChannelModal, 120); });
+
+  if(!isWaPopupSnoozed()){
+    var wacOpened = false;
+    var wacFallbackTimer = null;
+    function detachWacTriggers(){
+      window.removeEventListener("scroll", triggerWacPopup);
+      window.removeEventListener("pointerdown", triggerWacPopup);
+      window.removeEventListener("touchstart", triggerWacPopup);
+      window.removeEventListener("mousemove", triggerWacPopup);
+      window.removeEventListener("keydown", triggerWacPopup);
+      if(wacFallbackTimer){ clearTimeout(wacFallbackTimer); wacFallbackTimer = null; }
+    }
+    function triggerWacPopup(){
+      if(wacOpened) return;
+      detachWacTriggers();
+      if(isWaPopupSnoozed()) return;
+      wacOpened = true;
+      openWaChannelModal();
+    }
+    // Tampilkan saat pengunjung mulai berinteraksi (scroll/sentuh/gerak) atau fallback setelah halaman selesai tenang
+    // agar First Paint & LCP halaman utama tetap secepat kilat di HP kentang
+    function armWacPopup(){
+      if(isWaPopupSnoozed()) return;
+      window.addEventListener("scroll", triggerWacPopup, { passive: true, once: true });
+      window.addEventListener("pointerdown", triggerWacPopup, { passive: true, once: true });
+      window.addEventListener("touchstart", triggerWacPopup, { passive: true, once: true });
+      window.addEventListener("mousemove", triggerWacPopup, { passive: true, once: true });
+      window.addEventListener("keydown", triggerWacPopup, { passive: true, once: true });
+      wacFallbackTimer = setTimeout(triggerWacPopup, 8500);
+    }
+    if(document.readyState === "complete"){
+      setTimeout(armWacPopup, 250);
+    } else {
+      window.addEventListener("load", function(){ setTimeout(armWacPopup, 250); }, { once: true });
+    }
+  }
+})();

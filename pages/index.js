@@ -13,7 +13,9 @@ import { HOME_INLINE_CSS } from '../lib/home-inline-css.generated';
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261115ps2", "/site-scripts/home-06.js?v=20261115ps2", "/site-scripts/home-07.js?v=20261115ps2", "/site-scripts/home-08-lang.js?v=20261118seo1", "/site-scripts/home-08.js?v=20261118seo1", "/site-scripts/backnav-01.js?v=20261115ps2", "/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261127wa1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261127color1", "/site-scripts/home-08.js?v=20261127ux2", "/site-scripts/backnav-01.js?v=20261115ps2"];
+
+const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
 
 
@@ -1286,9 +1288,6 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         <link rel="dns-prefetch" href="https://mvzlmjgfctdxnjxveuoo.supabase.co" />
 
-        <link rel="preload" as="script" href="/site-scripts/home-08-lang.js?v=20261118seo1" />
-        <link rel="preload" as="script" href="/site-scripts/home-08.js?v=20261118seo1" />
-
         {"\r\n"}
 
         <title>{seo.title}</title>
@@ -1458,8 +1457,6 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
       {"\r\n\r\n"}
 
       <div id="loader" className="hide">
-
-        <img src="/optimized/ROCKSTARLOGO-72.webp" alt="" width="110" height="110" loading="lazy" decoding="async" />
 
         <div className="spin" />
 
@@ -2011,45 +2008,29 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
       <p data-i18n-html="hero_p">
 
-        {"Rockstar.Store, toko Roblox terpercaya Indonesia & Malaysia, menyediakan item & pet Brainrot "}
+        {"Rockstar.Store, toko Roblox "}
 
-        <b style={{ color: "var(--blue2)" }}>premium</b>
+        <strong style={{ color: "#f3d27a" }}>{"terpercaya Indonesia & Malaysia"}</strong>
+
+        {", menyediakan "}
+
+        <b style={{ color: "#ffffff" }}>{"item & pet Brainrot"}</b>
 
         {", "}
 
-        <b style={{ color: "var(--blue2)" }}>akun Roblox sepuh</b>
+        <b style={{ color: "#ffffff" }}>{"akun Roblox data polos"}</b>
 
         {", "}
 
-        <b style={{ color: "var(--blue2)" }}>top up Robux</b>
+        <b style={{ color: "#ffffff" }}>{"top up Robux"}</b>
 
-        {", dan jasa joki "}
+        {", dan "}
 
-        <b style={{ color: "var(--blue2)" }}>profesional</b>
+        <b style={{ color: "#ffffff" }}>{"jasa joki manual"}</b>
 
-        {" yang bikin akun Roblox-mu makin "}
+        {" dengan proses kilat & aman untuk bikin akunmu makin sepuh di setiap map favoritmu. "}
 
-        <b style={{ color: "var(--blue2)" }}>sepuh</b>
-
-        {" dan berkelas "}
-
-        <b style={{ color: "var(--blue2)" }}>
-
-          {"sultan"}
-
-        </b>
-
-        {", serta membantumu "}
-
-        <b style={{ color: "var(--blue2)" }}>menang</b>
-
-        {" di setiap map yang kamu mainkan. Sudah pasti bikin temanmu iri dan kepanasan. "}
-
-        <b style={{ color: "var(--blue2)" }}>
-
-          {"Waktunya naik kelas dan mendominasi setiap permainan! 🚀"}
-
-        </b>
+        <strong style={{ color: "#f3d27a" }}>{"Waktunya naik kelas jadi sepuh Roblox! 🚀"}</strong>
 
       </p>
 
@@ -2111,7 +2092,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
       <div className="hero-visual">
 
-        <img className="hero-logo" src="ROCKSTARLOGO.webp" srcSet="/optimized/ROCKSTARLOGO-220.webp 220w, /optimized/ROCKSTARLOGO-400.webp 400w, /ROCKSTARLOGO.webp 500w" sizes="(max-width: 768px) 180px, 320px" alt="Rockstar.Store" width="500" height="500" fetchPriority="high" decoding="async" />
+        <img className="hero-logo" src="ROCKSTARLOGO.webp" srcSet="/optimized/ROCKSTARLOGO-220.webp 220w, /optimized/ROCKSTARLOGO-400.webp 400w, /ROCKSTARLOGO.webp 500w" sizes="(max-width: 768px) 180px, 320px" alt="Rockstar.Store" width="500" height="500" loading="lazy" decoding="async" />
 
       </div>
 
@@ -2650,22 +2631,42 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
           ) : (
             <>
               <div className="banners">
-                <a href="/brainrot" className="banner" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                <a href="/brainrot" className="banner banner-winter banner-has-promo" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                  <span className="banner-frost" aria-hidden="true" />
+                  <span className="banner-promo-ticket" aria-label="Lebih Murah 42%">
+                    <span className="bpt-shell">
+                      <span className="bpt-inner">
+                        <span className="bpt-label">{"LEBIH"}<br />{"MURAH"}</span>
+                        <strong className="bpt-pct">42%</strong>
+                      </span>
+                    </span>
+                  </span>
                   <small>BRAINROT • PET • TOKEN • TANAMAN</small>
                   <h3>Item & Pet Brainrot</h3>
                   <p>Stok Secret, OG, Transcendent & mutasi langka update real-time.</p>
                 </a>
-                <a href="/topup-robux" className="banner" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                <a href="/topup-robux" className="banner banner-winter" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                  <span className="banner-frost" aria-hidden="true" />
                   <small>ROBUX • GAMEPASS</small>
                   <h3>Top Up Robux</h3>
                   <p>Paket Robux aman bayar via QRIS, DANA, GoPay, OVO, MYR & Binance.</p>
                 </a>
-                <a href="/akun-sepuh" className="banner" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                <a href="/akun-sepuh" className="banner banner-winter banner-has-promo" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                  <span className="banner-frost" aria-hidden="true" />
+                  <span className="banner-promo-ticket" aria-label="Lebih Murah 42%">
+                    <span className="bpt-shell">
+                      <span className="bpt-inner">
+                        <span className="bpt-label">{"LEBIH"}<br />{"MURAH"}</span>
+                        <strong className="bpt-pct">42%</strong>
+                      </span>
+                    </span>
+                  </span>
                   <small>AKUN SEPUH ROBLOX BERBAGAI MAP</small>
                   <h3>Akun Sepuh Data Polos</h3>
                   <p>Akun progres tinggi terverifikasi Data Polos & panduan anti-hackback.</p>
                 </a>
-                <a href="/joki-roblox" className="banner" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                <a href="/joki-roblox" className="banner banner-winter" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                  <span className="banner-frost" aria-hidden="true" />
                   <small>JOKI SEPUH BERBAGAI MAP</small>
                   <h3>Jasa Joki Manual</h3>
                   <p>Push level, koin max, & event manual 100% tanpa script ilegal.</p>
@@ -3427,6 +3428,71 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
       {"\n\n"}
 
+      <section className="carabeli-sec" id="caraBeli" aria-labelledby="caraBeliTitle">
+        <div className="cb-head">
+          <div>
+            <span className="cb-kicker">{"PANDUAN PEMULA"}</span>
+            <h2 className="cb-title" id="caraBeliTitle" data-i18n="cb_title">{"Cara Beli 🎮"}</h2>
+            <p className="cb-sub" data-i18n="cb_sub">{"5 langkah gampang, ikuti gambarnya ya!"}</p>
+          </div>
+          <span className="cb-swipe-hint">{"Geser 👉"}</span>
+        </div>
+        <div className="cb-track" role="list">
+          <article className="cb-card" role="listitem">
+            <div className="cb-thumb">
+              <span className="cb-num">{"1"}</span>
+              <img src="/optimized/cara-order-1.webp" alt="Langkah 1: Pilih item lalu klik + Keranjang" width={480} height={368} loading="lazy" decoding="async" fetchPriority="low" />
+            </div>
+            <div className="cb-body">
+              <h3 data-i18n="s1t">{"Pilih Item"}</h3>
+              <p>{"Pilih item atau akun favoritmu, lalu tekan tombol "}<b>{"+ Keranjang"}</b>{"."}</p>
+            </div>
+          </article>
+          <article className="cb-card" role="listitem">
+            <div className="cb-thumb">
+              <span className="cb-num">{"2"}</span>
+              <img src="/optimized/cara-order-2.webp" alt="Langkah 2: Cek keranjang dan atur jumlah" width={393} height={212} loading="lazy" decoding="async" fetchPriority="low" />
+            </div>
+            <div className="cb-body">
+              <h3 data-i18n="s2t">{"Cek Keranjang"}</h3>
+              <p>{"Atur jumlah item dengan tombol "}<b>{"+ / −"}</b>{", lalu tekan "}<b>{"Checkout"}</b>{"."}</p>
+            </div>
+          </article>
+          <article className="cb-card" role="listitem">
+            <div className="cb-thumb">
+              <span className="cb-num">{"3"}</span>
+              <img src="/optimized/cara-order-3.webp" alt="Langkah 3: Isi username Roblox dan kirim ke Admin WA" width={395} height={224} loading="lazy" decoding="async" fetchPriority="low" />
+            </div>
+            <div className="cb-body">
+              <h3 data-i18n="s3t">{"Chat Admin"}</h3>
+              <p>{"Isi "}<b>{"Username Roblox"}</b>{" kamu, lalu tekan "}<b>{"✓ Kirim ke Admin"}</b>{"."}</p>
+            </div>
+          </article>
+          <article className="cb-card" role="listitem">
+            <div className="cb-thumb">
+              <span className="cb-num">{"4"}</span>
+              <img src="/optimized/cara-order-4.webp" alt="Langkah 4: Bayar lewat QRIS atau e-wallet" width={480} height={326} loading="lazy" decoding="async" fetchPriority="low" />
+            </div>
+            <div className="cb-body">
+              <h3 data-i18n="s4t">{"Bayar"}</h3>
+              <p>{"Bayar pakai "}<b>{"QRIS / DANA / GoPay / OVO"}</b>{" resmi di WhatsApp admin."}</p>
+            </div>
+          </article>
+          <article className="cb-card" role="listitem">
+            <div className="cb-thumb">
+              <span className="cb-num">{"5"}</span>
+              <img src="/optimized/cara-order-5.webp" alt="Langkah 5: Item langsung dikirim ke akun Roblox" width={480} height={300} loading="lazy" decoding="async" fetchPriority="low" />
+            </div>
+            <div className="cb-body">
+              <h3 data-i18n="s5t">{"Item Datang!"}</h3>
+              <p>{"Admin proses kilat dalam hitungan menit — "}<b>{"langsung main!"}</b></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {"\n\n"}
+
       <section className="section faq-section" id="faq" aria-labelledby="faqTitle">
 
         {"\n  "}
@@ -3719,9 +3785,54 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
       {"\n\r\n"}
 
+      <div id="waChannelModal" className="wac-overlay" role="dialog" aria-modal="true" aria-labelledby="wacModalTitle" style={{ display: "none" }}>
+        <div className="wac-card">
+          <button type="button" className="wac-close" id="wacCloseBtn" aria-label="Tutup popup">{"✕"}</button>
+          <a
+            className="wac-banner-link"
+            id="wacBannerLink"
+            href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Join Saluran WhatsApp Rockstar.Store — Solusi Sepuh Roblox"
+          >
+            <img
+              src="/wa-channel-popup.webp?v=20261127gold"
+              srcSet="/optimized/wa-channel-popup-520.webp?v=20261127gold 520w, /wa-channel-popup.webp?v=20261127gold 760w"
+              sizes="(max-width: 480px) 344px, 400px"
+              alt="Join Saluran WhatsApp Rockstar.Store — Solusi Sepuh Roblox"
+              width={760}
+              height={760}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <div className="wac-footer">
+            <p className="wac-title" id="wacModalTitle">
+              {"Mau Info Promo & Stok Roblox Terbaru?"}
+              <br />
+              {"Join Ke Saluran WhatsApp Sekarang!"}
+            </p>
+            <a
+              className="wac-cta-link"
+              id="wacCtaLink"
+              href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {"JOIN SALURAN WHATSAPP SEKARANG"}
+            </a>
+            <label className="wac-dontshow" htmlFor="wacDontShow">
+              <input type="checkbox" id="wacDontShow" />
+              <span id="wacDontShowText">{"Jangan Tampilkan Lagi"}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
       {"\r\n\r\n"}
 
-      <PageScripts sources={pageScripts} />
+      <PageScripts sources={pageScripts} deferredSources={deferredPageScripts} />
 
     </>
 
