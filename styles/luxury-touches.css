@@ -2479,6 +2479,26 @@ html body .hot-product-banner {
 }
 
 /* 15C. Hero CTA Mobile Seimbang (Tombol ke-5 Penuh Lebar) & Pill Saluran Proporsional */
+.hero .hero-title-h1 {
+  font-family: var(--font-poppins), sans-serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 14px;
+  color: #ffffff;
+}
+.hero .hero-title-h1 span {
+  color: #6f8bff;
+}
+.cattitle h1 {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
 @media (max-width: 760px) {
   html body .hero .channel-link {
     margin: 2px auto 10px !important;

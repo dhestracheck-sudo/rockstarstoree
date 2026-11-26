@@ -1,9 +1,34 @@
+# Rockstar.Store (https://rockstarstore.id) — Search & AI Search Crawler Policy
+# AI Knowledge Base: https://rockstarstore.id/llms.txt
+# Comprehensive AI Guide: https://rockstarstore.id/llms-full.txt
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /admin
 Disallow: /analisis
 Disallow: /kantor
+Disallow: /*?q=*
 
+# Search Engines
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /analisis
+Disallow: /kantor
+Disallow: /*?q=*
+
+User-agent: bingbot
+Allow: /
+Disallow: /admin
+Disallow: /analisis
+Disallow: /kantor
+Disallow: /*?q=*
+
+User-agent: Applebot
+Allow: /
+
+# Generative AI Search & Citation Crawlers (GEO)
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -19,10 +44,22 @@ Allow: /
 User-agent: GoogleOther
 Allow: /
 
+User-agent: Google-CloudVertexBot
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
 Allow: /
 
 User-agent: Claude-Web
@@ -58,7 +95,7 @@ Allow: /
 User-agent: DuckAssistBot
 Allow: /
 
-User-agent: bingbot
+User-agent: MistralAI-User
 Allow: /
 
 Sitemap: https://rockstarstore.id/sitemap.xml

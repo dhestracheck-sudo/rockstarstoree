@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import PageScripts from '../components/PageScripts';
+import { OG_IMAGE_URL, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, buildOrderHowToJsonLd } from '../lib/seo-schema';
 
 const pageScripts = [];
 const SB_URL = 'https://mvzlmjgfctdxnjxveuoo.supabase.co';
@@ -58,15 +59,43 @@ const faqItems = [
 
 const faqSchema = {
   '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqItems.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.answer,
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      '@id': 'https://rockstarstore.id/faq#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: 'https://rockstarstore.id/' },
+        { '@type': 'ListItem', position: 2, name: 'FAQ & Cara Beli', item: 'https://rockstarstore.id/faq' },
+      ],
     },
-  })),
+    {
+      '@type': 'WebPage',
+      '@id': 'https://rockstarstore.id/faq#webpage',
+      url: 'https://rockstarstore.id/faq',
+      name: 'FAQ, Cara Beli 5 Langkah & Testimoni | Rockstar.Store',
+      description: 'Panduan lengkap cara beli di Rockstar.Store, daftar metode pembayaran QRIS/MYR/Binance, garansi anti-hackback, dan galeri bukti testimoni pelanggan.',
+      inLanguage: 'id-ID',
+      isPartOf: { '@id': 'https://rockstarstore.id/#website' },
+      breadcrumb: { '@id': 'https://rockstarstore.id/faq#breadcrumb' },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.intro p', '.faq-list'],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://rockstarstore.id/faq#faq',
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    },
+    buildOrderHowToJsonLd('faq#howto'),
+  ],
 };
 
 import { fetchTestimonialsSummary } from "../lib/catalog-ssr";
@@ -171,7 +200,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
         {"\n"}
         <meta name="theme-color" content="#060913" />
         {"\n"}
-        <meta name="description" content="Panduan cara membeli di Rockstar.Store: pilih produk, lakukan pemesanan, bayar dengan metode yang tersedia, dan terima item Roblox." />
+        <meta name="description" content="Panduan cara beli 5 langkah di Rockstar.Store, metode bayar QRIS/MYR/Binance, garansi akun Data Polos anti-hackback, dan bukti testimoni asli." />
         <meta name="rs:ssr-rendered-at" content={ssrGeneratedAt} />
         {"\n"}
         <meta
@@ -179,27 +208,34 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
           content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
         />
         {"\n"}
-        <title>{"FAQ & Cara Beli | Rockstar.Store"}</title>
+        <title>{"FAQ, Cara Beli & Testimoni Asli | Rockstar.Store"}</title>
         {"\n"}
         <link rel="canonical" href="https://rockstarstore.id/faq" />
+        <link rel="alternate" hrefLang="id-ID" href="https://rockstarstore.id/faq" />
+        <link rel="alternate" hrefLang="ms-MY" href="https://rockstarstore.id/faq" />
+        <link rel="alternate" hrefLang="x-default" href="https://rockstarstore.id/faq" />
+        <meta name="geo.region" content="ID" />
+        <meta name="geo.placename" content="Indonesia" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms-full.txt" title="LLMs-Full.txt - Comprehensive AI Guide" />
         {"\n"}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:locale" content="id_ID" />
-        <meta property="og:title" content="FAQ & Cara Beli | Rockstar.Store" />
-        <meta property="og:description" content="Panduan cara membeli di Rockstar.Store: pilih produk, lakukan pemesanan, bayar dengan metode yang tersedia, dan terima item Roblox." />
+        <meta property="og:locale:alternate" content="ms_MY" />
+        <meta property="og:locale:alternate" content="en_US" />
+        <meta property="og:title" content="FAQ, Cara Beli & Testimoni Asli | Rockstar.Store" />
+        <meta property="og:description" content="Panduan cara beli 5 langkah di Rockstar.Store, metode bayar QRIS/MYR/Binance, garansi akun Data Polos anti-hackback, dan bukti testimoni asli." />
         <meta property="og:url" content="https://rockstarstore.id/faq" />
-        <meta property="og:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
-        <meta property="og:image:alt" content="Logo Rockstar.Store" />
-        <meta property="og:image:width" content="500" />
-        <meta property="og:image:height" content="500" />
+        <meta property="og:image" content={OG_IMAGE_URL} />
+        <meta property="og:image:alt" content="FAQ & Cara Beli Rockstar.Store" />
+        <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+        <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
         <meta property="og:image:type" content="image/png" />
-        <link rel="alternate" hrefLang="id" href="https://rockstarstore.id/faq" />
-        <link rel="alternate" hrefLang="x-default" href="https://rockstarstore.id/faq" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="FAQ & Cara Beli | Rockstar.Store" />
-        <meta name="twitter:description" content="Panduan cara membeli di Rockstar.Store: pilih produk, lakukan pemesanan, bayar dengan metode yang tersedia, dan terima item Roblox." />
-        <meta name="twitter:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
+        <meta name="twitter:title" content="FAQ, Cara Beli & Testimoni Asli | Rockstar.Store" />
+        <meta name="twitter:description" content="Panduan cara beli 5 langkah di Rockstar.Store, metode bayar QRIS/MYR/Binance, garansi akun Data Polos anti-hackback, dan bukti testimoni asli." />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
         <link rel="icon" type="image/png" href="/ROCKSTARICON.png" sizes="192x192" />
         <script
           type="application/ld+json"
@@ -212,7 +248,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
       <header>
         {"\n  "}
         <a className="brand" href="/" aria-label="Rockstar.Store beranda">
-          <img src="ROCKSTARLOGO.webp" alt="Rockstar.Store" />
+          <img src="/ROCKSTARLOGO.webp" alt="Rockstar.Store" width="36" height="36" />
           <span>
             {"ROCKSTAR.STORE"}
           </span>
@@ -244,7 +280,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
         <section className="steps" aria-label="Langkah cara membeli">
           {"\n    "}
           <article className="step">
-            <img src="CARA%20ORDER%201.webp" alt="Langkah 1: pilih item" />
+            <img src="/optimized/cara-order-1.webp" alt="Langkah 1: pilih item di Rockstar.Store" width="480" height="368" loading="lazy" decoding="async" />
             <div className="step-body">
               <span className="step-no">
                 {"Langkah 1"}
@@ -256,14 +292,14 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
             <p>
               {"Lihat-lihat produk, lalu klik "}
               <strong>
-                {"Tambah ke Keranjang"}
+                {"+ Keranjang"}
               </strong>
               {" 🛒"}
             </p>
           </article>
           {"\n    "}
           <article className="step">
-            <img src="CARA%20ORDER%202.webp" alt="Langkah 2: cek keranjang" />
+            <img src="/optimized/cara-order-2.webp" alt="Langkah 2: cek keranjang" width="393" height="212" loading="lazy" decoding="async" />
             <div className="step-body">
               <span className="step-no">
                 {"Langkah 2"}
@@ -282,7 +318,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
           </article>
           {"\n    "}
           <article className="step">
-            <img src="CARA%20ORDER%203.webp" alt="Langkah 3: kirim pesanan ke admin" />
+            <img src="/optimized/cara-order-3.webp" alt="Langkah 3: kirim pesanan ke admin WhatsApp" width="395" height="224" loading="lazy" decoding="async" />
             <div className="step-body">
               <span className="step-no">
                 {"Langkah 3"}
@@ -301,7 +337,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
           </article>
           {"\n    "}
           <article className="step">
-            <img src="CARA%20ORDER%204.webp" alt="Langkah 4: lakukan pembayaran" />
+            <img src="/optimized/cara-order-4.webp" alt="Langkah 4: lakukan pembayaran resmi" width="480" height="326" loading="lazy" decoding="async" />
             <div className="step-body">
               <span className="step-no">
                 {"Langkah 4"}
@@ -316,7 +352,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
           </article>
           {"\n    "}
           <article className="step">
-            <img src="CARA%20ORDER%205.webp" alt="Langkah 5: item dikirim dalam game" />
+            <img src="/optimized/cara-order-5.webp" alt="Langkah 5: item dikirim dalam game" width="480" height="300" loading="lazy" decoding="async" />
             <div className="step-body">
               <span className="step-no">
                 {"Langkah 5"}

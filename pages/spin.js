@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Head from "next/head";
+import { OG_IMAGE_URL, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "../lib/seo-schema";
 
 // ==========================================
 // KONFIGURASI UTAMA ROCKSTAR.STORE
@@ -151,8 +152,7 @@ const IconWhatsApp = ({ className = "w-5 h-5" }) => (
 );
 
 export async function getServerSideProps({ res }) {
-  // Jangan cache HTML agar perubahan state/deploy langsung terlihat instan
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   return { props: { ssrGeneratedAt: new Date().toISOString() } };
 }
 
@@ -742,39 +742,49 @@ export default function SpinPage() {
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#060913" />
-        <title>Lucky Spin Grand Prize Roblox (Tiket Rp 5.000) | Rockstar.Store</title>
+        <title>Lucky Spin Roblox Rp 5.000 — Menang Robux | Rockstar.Store</title>
         <meta
           name="description"
-          content="Ikut Lucky Spin Grand Prize Rockstar.Store hanya Rp 5.000/tiket! Berkesempatan menang 1.000 Robux atau item/pet Secret Brainrot Roblox dengan sistem undian adil & transparan."
+          content="Ikut Lucky Spin Grand Prize Rockstar.Store cuma Rp 5.000/tiket! Menangkan 1.000 Robux atau item Secret Brainrot dengan sistem peluang transparan."
         />
         <meta
           name="robots"
           content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
         />
         <link rel="canonical" href="https://rockstarstore.id/spin" />
-        <link rel="alternate" hrefLang="id" href="https://rockstarstore.id/spin" />
+        <link rel="alternate" hrefLang="id-ID" href="https://rockstarstore.id/spin" />
+        <link rel="alternate" hrefLang="ms-MY" href="https://rockstarstore.id/spin" />
         <link rel="alternate" hrefLang="x-default" href="https://rockstarstore.id/spin" />
+        <meta name="geo.region" content="ID" />
+        <meta name="geo.placename" content="Indonesia" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms-full.txt" title="LLMs-Full.txt - Comprehensive AI Guide" />
         <link rel="preconnect" href="https://cdn.tailwindcss.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/png" href="/ROCKSTARICON.png" sizes="192x192" />
 
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="id_ID" />
+        <meta property="og:locale:alternate" content="ms_MY" />
+        <meta property="og:locale:alternate" content="en_US" />
         <meta property="og:site_name" content="Rockstar.Store" />
-        <meta property="og:title" content="Lucky Spin Grand Prize | Rockstar.Store" />
+        <meta property="og:title" content="Lucky Spin Grand Prize Roblox | Rockstar.Store" />
         <meta
           property="og:description"
-          content="Tiket Lucky Spin Grand Prize Rockstar.Store hanya Rp 5.000/tiket — Menangkan 1.000 Robux atau Secret Brainrot!"
+          content="Tiket Lucky Spin Grand Prize Rockstar.Store cuma Rp 5.000/tiket — Menangkan 1.000 Robux atau Secret Brainrot!"
         />
         <meta property="og:url" content="https://rockstarstore.id/spin" />
-        <meta property="og:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
+        <meta property="og:image" content={OG_IMAGE_URL} />
+        <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+        <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+        <meta property="og:image:alt" content="Lucky Spin Grand Prize Rockstar.Store" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Lucky Spin Grand Prize | Rockstar.Store" />
+        <meta name="twitter:title" content="Lucky Spin Grand Prize Roblox | Rockstar.Store" />
         <meta
           name="twitter:description"
-          content="Tiket Lucky Spin Grand Prize Rockstar.Store hanya Rp 5.000/tiket — Menangkan 1.000 Robux atau Secret Brainrot!"
+          content="Tiket Lucky Spin Grand Prize Rockstar.Store cuma Rp 5.000/tiket — Menangkan 1.000 Robux atau Secret Brainrot!"
         />
-        <meta name="twitter:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
 
         <script
           type="application/ld+json"
@@ -932,28 +942,28 @@ export default function SpinPage() {
                   </button>
 
                   <a
-                    href="/?tab=brainrot#products"
+                    href="/brainrot"
                     className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-[#131F3A] hover:bg-[#1A2B50] border border-cyan-400/40 text-cyan-200 font-extrabold text-sm sm:text-base no-underline transition active:scale-95"
                   >
-                    🛒 BELANJA PRODUK (Min. Rp 50,000 Gratis 1 Tiket)
+                    🛒 BELANJA PRODUK (Min. Rp 50.000 Gratis 1 Tiket)
                   </a>
                 </div>
 
                 <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
                   <a
-                    href="/?tab=brainrot#products"
+                    href="/brainrot"
                     className="px-3.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/35 text-purple-200 text-xs font-bold no-underline transition"
                   >
                     🧠 Katalog Item Brainrot
                   </a>
                   <a
-                    href="/?tab=akun#products"
+                    href="/akun-sepuh"
                     className="px-3.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/35 text-cyan-200 text-xs font-bold no-underline transition"
                   >
                     👤 Katalog Akun Sepuh
                   </a>
                   <a
-                    href="/?tab=joki#products"
+                    href="/joki-roblox"
                     className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-xs font-bold no-underline transition"
                   >
                     🏆 Katalog Jasa Joki

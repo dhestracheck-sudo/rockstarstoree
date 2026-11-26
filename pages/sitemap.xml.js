@@ -1,5 +1,6 @@
 import { ARTICLES } from "../data/articles";
 import { getArticleUpdatedIso } from "../data/article-enhancements";
+import { OG_IMAGE_URL, toSafeAbsoluteUrl } from "../lib/seo-schema";
 
 const SUPABASE_URL = "https://mvzlmjgfctdxnjxveuoo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZJIbLAyJKztU0Z14ZyQpGA_9_QooXth";
@@ -59,16 +60,62 @@ export async function getServerSideProps({ res }) {
   const lastmod = new Date().toISOString().slice(0, 10);
 
   const mainPages = [
-    { loc: "https://rockstarstore.id/", changefreq: "daily", priority: "1.0" },
-    { loc: "https://rockstarstore.id/brainrot", changefreq: "daily", priority: "0.95" },
-    { loc: "https://rockstarstore.id/akun-sepuh", changefreq: "daily", priority: "0.95" },
-    { loc: "https://rockstarstore.id/joki-roblox", changefreq: "daily", priority: "0.95" },
-    { loc: "https://rockstarstore.id/topup-robux", changefreq: "daily", priority: "0.95" },
-    { loc: "https://rockstarstore.id/berita", changefreq: "daily", priority: "0.9" },
-    { loc: "https://rockstarstore.id/faq", changefreq: "monthly", priority: "0.7" },
-    { loc: "https://rockstarstore.id/spin", changefreq: "weekly", priority: "0.7" },
-    { loc: "https://rockstarstore.id/llms.txt", changefreq: "weekly", priority: "0.4" },
-    { loc: "https://rockstarstore.id/llms-full.txt", changefreq: "weekly", priority: "0.4" },
+    {
+      loc: "https://rockstarstore.id/",
+      changefreq: "daily",
+      priority: "1.0",
+      image: OG_IMAGE_URL,
+      imageTitle: "Rockstar.Store — Solusi Sepuh Roblox #1 Indonesia & Malaysia",
+    },
+    {
+      loc: "https://rockstarstore.id/brainrot",
+      changefreq: "daily",
+      priority: "0.95",
+      image: OG_IMAGE_URL,
+      imageTitle: "Katalog Item & Pet Brainrot Roblox di Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/akun-sepuh",
+      changefreq: "daily",
+      priority: "0.95",
+      image: OG_IMAGE_URL,
+      imageTitle: "Jual Akun Roblox Sepuh Data Polos Anti-Hackback di Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/joki-roblox",
+      changefreq: "daily",
+      priority: "0.95",
+      image: OG_IMAGE_URL,
+      imageTitle: "Jasa Joki Roblox 100% Manual & Anti-Ban di Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/topup-robux",
+      changefreq: "daily",
+      priority: "0.95",
+      image: "https://rockstarstore.id/ROBUX.webp",
+      imageTitle: "Top Up Robux Murah & Aman Indonesia Malaysia — Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/berita",
+      changefreq: "daily",
+      priority: "0.9",
+      image: OG_IMAGE_URL,
+      imageTitle: "Portal Berita & Panduan Roblox Terbaru — Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/faq",
+      changefreq: "monthly",
+      priority: "0.75",
+      image: OG_IMAGE_URL,
+      imageTitle: "FAQ, Cara Beli & Bukti Testimoni Rockstar.Store",
+    },
+    {
+      loc: "https://rockstarstore.id/spin",
+      changefreq: "weekly",
+      priority: "0.75",
+      image: OG_IMAGE_URL,
+      imageTitle: "Lucky Spin Grand Prize Roblox — Rockstar.Store",
+    },
   ];
 
   const articlePages = ARTICLES.map((a) => ({
@@ -79,6 +126,8 @@ export async function getServerSideProps({ res }) {
       const updated = getArticleUpdatedIso(a.slug, a.isoDate);
       return updated ? updated.slice(0, 10) : lastmod;
     })(),
+    image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL),
+    imageTitle: a.title,
   }));
 
   const categories = (await Promise.all(PUBLIC_CATALOGS.map(categoryUrls))).flat();
@@ -91,16 +140,19 @@ export async function getServerSideProps({ res }) {
   const allUrls = [...mainPages, ...articlePages, ...categoryPages];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${allUrls
-  .map(
-    (item) => `  <url>
+  .map((item) => {
+    const imgXml = item.image
+      ? `\n    <image:image>\n      <image:loc>${escapeXml(item.image)}</image:loc>${item.imageTitle ? `\n      <image:title>${escapeXml(item.imageTitle)}</image:title>` : ""}\n    </image:image>`
+      : "";
+    return `  <url>
     <loc>${escapeXml(item.loc)}</loc>
     <lastmod>${item.lastmod || lastmod}</lastmod>
     <changefreq>${item.changefreq || "weekly"}</changefreq>
-    <priority>${item.priority || "0.7"}</priority>
-  </url>`
-  )
+    <priority>${item.priority || "0.7"}</priority>${imgXml}
+  </url>`;
+  })
   .join("\n")}
 </urlset>`;
 

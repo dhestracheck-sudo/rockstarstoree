@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getArticleBySlug, getAllArticleSlugs } from "../../data/articles";
 import { ARTICLES_META } from "../../data/articles-meta";
 import { enhanceArticle } from "../../data/article-enhancements";
+import { OG_IMAGE_URL, LOGO_IMAGE_OBJECT, toSafeAbsoluteUrl } from "../../lib/seo-schema";
 
 export async function getStaticPaths() {
   const slugs = getAllArticleSlugs();
@@ -39,12 +40,15 @@ export async function getStaticProps({ params }) {
 
 export default function BeritaDetail({ article, relatedArticles }) {
   const canonicalUrl = `https://rockstarstore.id/berita/${article.slug}`;
-  const fullImageUrl = `https://rockstarstore.id${article.image}`;
+  const fullImageUrl = toSafeAbsoluteUrl(article.image, OG_IMAGE_URL);
+  const plainBody = String(article.contentHtml || "").replace(/<[^>]+>/g, " ").trim();
+  const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
 
   const modifiedDate = article.updatedAt || article.isoDate;
   const articleJsonLd = {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": "Article",
+    "@id": `${canonicalUrl}#article`,
     "headline": article.title,
     "description": article.excerpt,
     "image": [fullImageUrl],
@@ -52,22 +56,25 @@ export default function BeritaDetail({ article, relatedArticles }) {
     "dateModified": modifiedDate,
     "inLanguage": "id-ID",
     "articleSection": article.category,
+    "wordCount": wordCount,
     "keywords": article.tags ? article.tags.join(", ") : "",
+    "isPartOf": { "@id": "https://rockstarstore.id/#website" },
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": ["h1", ".article-quick-answer"]
+    },
     "author": {
       "@type": "Organization",
+      "@id": "https://rockstarstore.id/#store",
       "name": article.author ? `Rockstar.Store Editorial (${article.author})` : "Rockstar.Store Editorial",
-      "url": "https://rockstarstore.id"
+      "url": "https://rockstarstore.id/"
     },
     "publisher": {
       "@type": "Organization",
+      "@id": "https://rockstarstore.id/#store",
       "name": "Rockstar.Store",
-      "url": "https://rockstarstore.id",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://rockstarstore.id/ROCKSTARLOGO.png",
-        "width": 512,
-        "height": 512
-      }
+      "url": "https://rockstarstore.id/",
+      "logo": LOGO_IMAGE_OBJECT
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
@@ -130,17 +137,23 @@ export default function BeritaDetail({ article, relatedArticles }) {
         <meta name="keywords" content={`${(article.tags || []).join(", ")}, berita roblox, update roblox, trik roblox, rockstar store`} />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
         <link rel="canonical" href={canonicalUrl} />
-        <link rel="alternate" hrefLang="id" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="id-ID" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="ms-MY" href={canonicalUrl} />
         <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+        <meta name="geo.region" content="ID" />
+        <meta name="geo.placename" content="Indonesia" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms-full.txt" title="LLMs-Full.txt - Comprehensive AI Guide" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:locale" content="id_ID" />
+        <meta property="og:locale:alternate" content="ms_MY" />
+        <meta property="og:locale:alternate" content="en_US" />
         <meta property="og:type" content="article" />
         <meta property="og:title" content={`${article.title} | Rockstar.Store`} />
         <meta property="og:description" content={article.excerpt} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={fullImageUrl} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
+        <meta property="og:image:alt" content={article.title} />
         <meta property="article:published_time" content={article.isoDate} />
         <meta property="article:modified_time" content={modifiedDate} />
         <meta property="article:section" content={article.category} />
@@ -149,7 +162,6 @@ export default function BeritaDetail({ article, relatedArticles }) {
           <meta property="article:tag" content={t} key={t} />
         ))}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@RockstarStore" />
         <meta name="twitter:title" content={`${article.title} | Rockstar.Store`} />
         <meta name="twitter:description" content={article.excerpt} />
         <meta name="twitter:image" content={fullImageUrl} />

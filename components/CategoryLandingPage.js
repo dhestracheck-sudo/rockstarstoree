@@ -9,6 +9,14 @@ import {
   formatRupiah,
   toAbsoluteImageUrl,
 } from "../lib/catalog-ssr";
+import {
+  OG_IMAGE_URL,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  DIGITAL_SHIPPING_DETAILS,
+  DIGITAL_RETURN_POLICY,
+  toSafeAbsoluteUrl,
+} from "../lib/seo-schema";
 
 const NAV_TABS = [
   { href: "/", label: "Beranda" },
@@ -52,9 +60,7 @@ export default function CategoryLandingPage({
   ).slice(0, 4);
 
   const schemaProducts = products.slice(0, 12);
-  const ogImage = schemaProducts[0]?.image
-    ? toAbsoluteImageUrl(schemaProducts[0].image)
-    : `${SITE_URL}/ROCKSTARLOGO.png`;
+  const ogImage = OG_IMAGE_URL;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -88,42 +94,55 @@ export default function CategoryLandingPage({
         about: { "@id": `${SITE_URL}/#store` },
         breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
         mainEntity: { "@id": `${canonicalUrl}#itemlist` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".rs-cat-quick-answer"],
+        },
       },
       {
         "@type": "ItemList",
         "@id": `${canonicalUrl}#itemlist`,
         name: h1,
         numberOfItems: schemaProducts.length,
-        itemListElement: schemaProducts.map((item, idx) => ({
-          "@type": "ListItem",
-          position: idx + 1,
-          item: {
-            "@type": "Product",
-            name: item.name,
-            description:
-              item.deskripsi ||
-              `${item.name} (${item.kategori}) di Rockstar.Store — Solusi Sepuh Roblox terpercaya Indonesia & Malaysia.`,
-            image: toAbsoluteImageUrl(item.image),
-            category: item.kategori || breadcrumbLabel,
-            brand: { "@type": "Brand", name: "Rockstar.Store" },
-            offers: {
-              "@type": "Offer",
-              url: `${SITE_URL}/?tab=${tab}&q=${encodeURIComponent(item.name)}`,
-              priceCurrency: "IDR",
-              price: String(item.price),
-              availability: item.isAvailable
-                ? "https://schema.org/InStock"
-                : "https://schema.org/OutOfStock",
-              itemCondition: "https://schema.org/NewCondition",
-              priceValidUntil: "2027-12-31",
-              seller: {
-                "@type": "Organization",
-                name: "Rockstar.Store",
-                url: `${SITE_URL}/`,
+        itemListElement: schemaProducts.map((item, idx) => {
+          const itemCat = item.kategori || breadcrumbLabel;
+          const offerUrl = item.kategori
+            ? `${SITE_URL}/?tab=${tab}&cat=${encodeURIComponent(item.kategori)}`
+            : canonicalUrl;
+          return {
+            "@type": "ListItem",
+            position: idx + 1,
+            item: {
+              "@type": "Product",
+              name: item.name,
+              description:
+                item.deskripsi ||
+                `${item.name} (${itemCat}) di Rockstar.Store — Solusi Sepuh Roblox terpercaya Indonesia & Malaysia.`,
+              image: toSafeAbsoluteUrl(item.image, OG_IMAGE_URL),
+              category: itemCat,
+              brand: { "@type": "Brand", name: "Rockstar.Store" },
+              offers: {
+                "@type": "Offer",
+                url: offerUrl,
+                priceCurrency: "IDR",
+                price: String(item.price),
+                availability: item.isAvailable
+                  ? "https://schema.org/InStock"
+                  : "https://schema.org/OutOfStock",
+                itemCondition: "https://schema.org/NewCondition",
+                priceValidUntil: "2027-12-31",
+                shippingDetails: DIGITAL_SHIPPING_DETAILS,
+                hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
+                seller: {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#store`,
+                  name: "Rockstar.Store",
+                  url: `${SITE_URL}/`,
+                },
               },
             },
-          },
-        })),
+          };
+        }),
       },
       {
         "@type": "FAQPage",
@@ -160,8 +179,11 @@ export default function CategoryLandingPage({
           content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
         />
         <link rel="canonical" href={canonicalUrl} />
-        <link rel="alternate" hrefLang="id" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="id-ID" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="ms-MY" href={canonicalUrl} />
         <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+        <meta name="geo.region" content="ID" />
+        <meta name="geo.placename" content="Indonesia" />
         <link
           rel="alternate"
           type="text/plain"
@@ -178,11 +200,16 @@ export default function CategoryLandingPage({
 
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="id_ID" />
+        <meta property="og:locale:alternate" content="ms_MY" />
+        <meta property="og:locale:alternate" content="en_US" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+        <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+        <meta property="og:image:alt" content={title} />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
@@ -334,10 +361,14 @@ export default function CategoryLandingPage({
 
           {products.length > 0 ? (
             <div className="rs-cat-prod-grid">
-              {products.slice(0, 24).map((item, idx) => (
+              {products.slice(0, 24).map((item, idx) => {
+                const itemHref = item.kategori
+                  ? `/?tab=${tab}&cat=${encodeURIComponent(item.kategori)}&item=${encodeURIComponent(item.name)}`
+                  : `/?tab=${tab}&item=${encodeURIComponent(item.name)}`;
+                return (
                 <article key={`${item.name}-${idx}`} className="rs-cat-prod-card">
                   <a
-                    href={`/?tab=${tab}&q=${encodeURIComponent(item.name)}`}
+                    href={itemHref}
                     className="rs-cat-prod-media"
                   >
                     <img
@@ -368,7 +399,7 @@ export default function CategoryLandingPage({
                   <div className="rs-cat-prod-body">
                     <span className="rs-cat-prod-cat">{item.kategori}</span>
                     <h3>
-                      <a href={`/?tab=${tab}&q=${encodeURIComponent(item.name)}`}>
+                      <a href={itemHref}>
                         {item.name}
                       </a>
                     </h3>
@@ -384,7 +415,7 @@ export default function CategoryLandingPage({
                         </strong>
                       </div>
                       <a
-                        href={`/?tab=${tab}&q=${encodeURIComponent(item.name)}`}
+                        href={itemHref}
                         className="rs-cat-prod-cta"
                       >
                         Order ↗
@@ -392,7 +423,8 @@ export default function CategoryLandingPage({
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="rs-cat-empty">

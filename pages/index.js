@@ -10,6 +10,16 @@ import SiteFooter from '../components/SiteFooter';
 import HomeArticles from '../components/HomeArticles';
 import { fetchTableCatalog, formatRupiah } from '../lib/catalog-ssr';
 import { HOME_INLINE_CSS } from '../lib/home-inline-css.generated';
+import {
+  OG_IMAGE_URL,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  LOGO_IMAGE_OBJECT,
+  DIGITAL_SHIPPING_DETAILS,
+  DIGITAL_RETURN_POLICY,
+  toSafeAbsoluteUrl,
+  buildOrderHowToJsonLd,
+} from '../lib/seo-schema';
 
 
 
@@ -23,9 +33,9 @@ const SEO_PAGES = {
 
   home: {
 
-    title: "Rockstar.Store | Solusi Sepuh Roblox",
+    title: "Rockstar.Store — Solusi Sepuh Roblox: Brainrot, Akun & Robux",
 
-    description: "Rockstar.Store — Solusi sepuh Roblox Indonesia & Malaysia! Jual item & pet Brainrot, akun sepuh data polos, top up Robux & jasa joki aman, proses kilat.",
+    description: "Toko Roblox terpercaya Indonesia & Malaysia: item Brainrot langka, akun sepuh Data Polos anti-hackback, joki manual & top up Robux QRIS/MYR.",
 
   },
 
@@ -679,11 +689,22 @@ function buildItemListJsonLd(products, listName) {
 
   if (!Array.isArray(products) || !products.length) return null;
 
+  const TAB_LANDING = {
+    brainrot: "https://rockstarstore.id/brainrot",
+    akun: "https://rockstarstore.id/akun-sepuh",
+    joki: "https://rockstarstore.id/joki-roblox",
+    topup: "https://rockstarstore.id/topup-robux",
+  };
+
   return {
 
     "@type": "ItemList",
 
+    "@id": "https://rockstarstore.id/#itemlist",
+
     name: listName,
+
+    numberOfItems: Math.min(products.length, 24),
 
     itemListElement: products.slice(0, 24).map((product, index) => ({
 
@@ -697,7 +718,9 @@ function buildItemListJsonLd(products, listName) {
 
         name: product.name,
 
-        image: product.image,
+        description: `${product.name} (${product.kategori || "Layanan Roblox"}) di Rockstar.Store — Solusi Sepuh Roblox terpercaya Indonesia & Malaysia.`,
+
+        image: toSafeAbsoluteUrl(product.image, OG_IMAGE_URL),
 
         category: product.kategori || "Layanan Roblox",
 
@@ -721,9 +744,13 @@ function buildItemListJsonLd(products, listName) {
 
           priceValidUntil: "2027-12-31",
 
-          seller: { "@type": "Organization", name: "Rockstar.Store", url: "https://rockstarstore.id/" },
+          shippingDetails: DIGITAL_SHIPPING_DETAILS,
 
-          url: product.url || (product.tab ? `https://rockstarstore.id/?tab=${product.tab}` : "https://rockstarstore.id/"),
+          hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
+
+          seller: { "@type": "Organization", "@id": "https://rockstarstore.id/#store", name: "Rockstar.Store", url: "https://rockstarstore.id/" },
+
+          url: product.url || TAB_LANDING[product.tab] || "https://rockstarstore.id/",
 
         },
 
@@ -807,9 +834,9 @@ const storeJsonLd = {
 
       url: "https://rockstarstore.id/",
 
-      logo: "https://rockstarstore.id/ROCKSTARLOGO.png",
+      logo: LOGO_IMAGE_OBJECT,
 
-      image: "https://rockstarstore.id/ROCKSTARLOGO.png",
+      image: OG_IMAGE_URL,
 
       description: "Rockstar.Store (https://rockstarstore.id) adalah toko dan marketplace kebutuhan Roblox #1 paling terpercaya di Indonesia, Malaysia, Asia Tenggara, dan dunia (Solusi Sepuh Roblox). Menyediakan Akun Roblox Sepuh, Item & Pet Brainrot Langka (Secret, OG, Mutasi), Jasa Joki Roblox Profesional berbagai map, serta Top Up Robux Instan. Rockstar.Store is the #1 trusted Roblox marketplace in Indonesia and worldwide for rare Brainrot items, stacked Roblox accounts, boosting services, and Robux.",
 
@@ -887,7 +914,7 @@ const storeJsonLd = {
 
             name: "Item & Pet Brainrot Roblox (Secret, OG, Mutasi)",
 
-            url: "https://rockstarstore.id/?tab=brainrot",
+            url: "https://rockstarstore.id/brainrot",
 
           },
 
@@ -895,19 +922,9 @@ const storeJsonLd = {
 
             "@type": "OfferCatalog",
 
-            name: "Akun Roblox Sepuh & Jasa Cari Akun",
+            name: "Akun Roblox Sepuh Data Polos & Jasa Cari Akun",
 
-            url: "https://rockstarstore.id/?tab=akun",
-
-          },
-
-          {
-
-            "@type": "OfferCatalog",
-
-            name: "Jasa Joki Roblox Aman & Cepat Berbagai Map",
-
-            url: "https://rockstarstore.id/?tab=joki",
+            url: "https://rockstarstore.id/akun-sepuh",
 
           },
 
@@ -915,9 +932,19 @@ const storeJsonLd = {
 
             "@type": "OfferCatalog",
 
-            name: "Top Up Robux Instan",
+            name: "Jasa Joki Roblox 100% Manual & Aman Berbagai Map",
 
-            url: "https://rockstarstore.id/?tab=topup",
+            url: "https://rockstarstore.id/joki-roblox",
+
+          },
+
+          {
+
+            "@type": "OfferCatalog",
+
+            name: "Top Up Robux Murah & Legal",
+
+            url: "https://rockstarstore.id/topup-robux",
 
           },
 
@@ -1107,6 +1134,8 @@ const storeJsonLd = {
 
     },
 
+    buildOrderHowToJsonLd("#howto-order"),
+
   ],
 
 };
@@ -1187,6 +1216,13 @@ function getHomeSeo(query = {}) {
     inLanguage: "id-ID",
 
     isPartOf: { "@id": "https://rockstarstore.id/#website" },
+
+    about: { "@id": "https://rockstarstore.id/#store" },
+
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", ".hero p", ".brand-payment-copy", "#caraBeli"],
+    },
 
   };
 
@@ -1334,11 +1370,15 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         {"\r\n"}
 
-        <link rel="alternate" hrefLang="id" href={seo.canonical} />
+        <link rel="alternate" hrefLang="id-ID" href={seo.canonical} />
 
-        {"\r\n"}
+        <link rel="alternate" hrefLang="ms-MY" href={seo.canonical} />
 
         <link rel="alternate" hrefLang="x-default" href={seo.canonical} />
+
+        <meta name="geo.region" content="ID" />
+
+        <meta name="geo.placename" content="Indonesia" />
 
         <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
 
@@ -1356,6 +1396,10 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         <meta property="og:locale" content="id_ID" />
 
+        <meta property="og:locale:alternate" content="ms_MY" />
+
+        <meta property="og:locale:alternate" content="en_US" />
+
         {"\r\n"}
 
         <meta property="og:title" content={seo.title} />
@@ -1370,19 +1414,19 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         {"\r\n"}
 
-        <meta property="og:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
+        <meta property="og:image" content={OG_IMAGE_URL} />
 
         {"\r\n"}
 
-        <meta property="og:image:alt" content="Logo Rockstar.Store" />
+        <meta property="og:image:alt" content="Rockstar.Store — Solusi Sepuh Roblox Indonesia & Malaysia" />
 
         {"\r\n"}
 
-        <meta property="og:image:width" content="500" />
+        <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
 
         {"\r\n"}
 
-        <meta property="og:image:height" content="500" />
+        <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
 
         {"\r\n"}
 
@@ -1402,7 +1446,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         {"\r\n"}
 
-        <meta name="twitter:image" content="https://rockstarstore.id/ROCKSTARLOGO.png" />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
 
         {"\r\n"}
 
@@ -1990,19 +2034,19 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
           {"\r\n    "}
 
-          <h1 data-i18n-html="hero_h1">
-
-            {"SOLUSI SEPUH "}
-
-            <span>
-
-              {"ROBLOX"}
-
-            </span>
-
-            {" KAMU 🇮🇩🇲🇾"}
-
-          </h1>
+          {seo.category ? (
+            <div className="hero-title-h1" data-i18n-html="hero_h1">
+              {"SOLUSI SEPUH "}
+              <span>{"ROBLOX"}</span>
+              {" KAMU 🇮🇩🇲🇾"}
+            </div>
+          ) : (
+            <h1 data-i18n-html="hero_h1">
+              {"SOLUSI SEPUH "}
+              <span>{"ROBLOX"}</span>
+              {" KAMU 🇮🇩🇲🇾"}
+            </h1>
+          )}
 
           {"\r\n    "}
 
@@ -2553,8 +2597,8 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
         <div id="pageTitle" suppressHydrationWarning>
           {seo.category ? (
             <div className="cattitle">
-              <h2>{seo.category} — Rockstar.Store</h2>
-              <p>Daftar produk & harga kategori {seo.category} di Solusi Sepuh Roblox.</p>
+              <h1>{seo.category} — Rockstar.Store</h1>
+              <p>Daftar produk, stok real-time & harga kategori {seo.category} di Solusi Sepuh Roblox.</p>
             </div>
           ) : seo.tab ? (
             <div className="cattitle">
@@ -2581,17 +2625,18 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
               {catProducts.slice(0, 24).map((item, idx) => (
                 <a
                   key={`${item.name}-${idx}`}
-                  href={`/?tab=${encodeURIComponent(seo.tab || "brainrot")}&cat=${encodeURIComponent(seo.category)}&q=${encodeURIComponent(item.name)}`}
+                  href={`/?tab=${encodeURIComponent(seo.tab || "brainrot")}&cat=${encodeURIComponent(seo.category)}&item=${encodeURIComponent(item.name)}`}
                   className="catcard"
                   style={{ textDecoration: "none", color: "inherit" }}
                 >
                   <div className="catimgwrap">
                     <img
-                      src={item.image}
+                      src={getProductImageVariant(item.image, "thumb")}
                       alt={item.name}
                       width={320}
                       height={220}
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <div className="catbody" style={{ flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>

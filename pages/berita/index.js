@@ -1,67 +1,109 @@
 import Head from "next/head";
 import Link from "next/link";
-import { ARTICLES_META } from "../../data/articles-meta";
+import { ARTICLES } from "../../data/articles";
+import { OG_IMAGE_URL, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, toSafeAbsoluteUrl } from "../../lib/seo-schema";
 
 export async function getStaticProps() {
+  const articles = ARTICLES.map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt,
+    category: a.category,
+    categoryColor: a.categoryColor,
+    date: a.date,
+    isoDate: a.isoDate,
+    author: a.author,
+    readTime: a.readTime,
+    image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL).replace(/^https:\/\/rockstarstore\.id/, ""),
+  }));
   return {
     props: {
-      articles: ARTICLES_META,
+      articles,
     },
     revalidate: 3600,
   };
 }
 
-export default function BeritaPortal({ articles = ARTICLES_META }) {
+export default function BeritaPortal({ articles = [] }) {
   const portalJsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Berita & Update Roblox Terbaru | Rockstar.Store",
-    "description": "Portal berita resmi Roblox, update game terbaru, kode redeem aktif, dan tips trik jadi sepuh Roblox di Rockstar Store.",
-    "url": "https://rockstarstore.id/berita",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Rockstar.Store",
-      "url": "https://rockstarstore.id"
-    },
-    "breadcrumb": {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://rockstarstore.id/berita#collection",
+        name: "Berita & Panduan Roblox Terbaru | Rockstar.Store",
+        description:
+          "Portal berita, panduan, tier list Brainrot, kode redeem aktif, dan tips aman akun Roblox Indonesia & Malaysia dari Rockstar.Store.",
+        url: "https://rockstarstore.id/berita",
+        inLanguage: "id-ID",
+        isPartOf: { "@id": "https://rockstarstore.id/#website" },
+        about: { "@id": "https://rockstarstore.id/#store" },
+        breadcrumb: { "@id": "https://rockstarstore.id/berita#breadcrumb" },
+        mainEntity: { "@id": "https://rockstarstore.id/berita#itemlist" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://rockstarstore.id/berita#breadcrumb",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: "https://rockstarstore.id/",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Berita & Panduan",
+            item: "https://rockstarstore.id/berita",
+          },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://rockstarstore.id/berita#itemlist",
+        name: "Daftar Artikel & Panduan Roblox Rockstar.Store",
+        numberOfItems: articles.length,
+        itemListElement: articles.slice(0, 30).map((a, idx) => ({
           "@type": "ListItem",
-          "position": 1,
-          "name": "Beranda",
-          "item": "https://rockstarstore.id/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Berita",
-          "item": "https://rockstarstore.id/berita"
-        }
-      ]
-    }
+          position: idx + 1,
+          url: `https://rockstarstore.id/berita/${a.slug}`,
+          name: a.title,
+        })),
+      },
+    ],
   };
 
   return (
     <>
       <Head>
-        <title>Berita & Update Roblox Terbaru Hari Ini | Rockstar.Store</title>
-        <meta name="description" content="Kumpulan berita Roblox terbaru hari ini, update game, daftar kode redeem gratis yang masih aktif, dan tips trik cara cepat jadi sepuh di Rockstar Store." />
-        <meta name="keywords" content="berita roblox terbaru, tips steal an egg roblox, kode redeem blox fruits, cara jadi sepuh roblox, info update roblox 2026, rockstar store" />
+        <title>Berita, Tier List & Panduan Roblox Terbaru | Rockstar.Store</title>
+        <meta name="description" content="Kumpulan berita Roblox terbaru, tier list Brainrot, daftar kode redeem aktif, dan panduan aman jadi sepuh Roblox Indonesia & Malaysia di Rockstar.Store." />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
         <link rel="canonical" href="https://rockstarstore.id/berita" />
+        <link rel="alternate" hrefLang="id-ID" href="https://rockstarstore.id/berita" />
+        <link rel="alternate" hrefLang="ms-MY" href="https://rockstarstore.id/berita" />
+        <link rel="alternate" hrefLang="x-default" href="https://rockstarstore.id/berita" />
+        <meta name="geo.region" content="ID" />
+        <meta name="geo.placename" content="Indonesia" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
+        <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms-full.txt" title="LLMs-Full.txt - Comprehensive AI Guide" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:locale" content="id_ID" />
+        <meta property="og:locale:alternate" content="ms_MY" />
+        <meta property="og:locale:alternate" content="en_US" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Berita & Update Roblox Terbaru Hari Ini | Rockstar.Store" />
-        <meta property="og:description" content="Kumpulan berita Roblox terbaru hari ini, update game, kode redeem gratis, dan tips trik cara cepat jadi sepuh di Rockstar Store." />
+        <meta property="og:title" content="Berita, Tier List & Panduan Roblox Terbaru | Rockstar.Store" />
+        <meta property="og:description" content="Kumpulan berita Roblox terbaru, tier list Brainrot, daftar kode redeem aktif, dan panduan aman jadi sepuh Roblox Indonesia & Malaysia di Rockstar.Store." />
         <meta property="og:url" content="https://rockstarstore.id/berita" />
-        <meta property="og:image" content="https://rockstarstore.id/STEAL%20A%20EGG%20DISPLAY.webp" />
+        <meta property="og:image" content={OG_IMAGE_URL} />
+        <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+        <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+        <meta property="og:image:alt" content="Berita & Panduan Roblox Rockstar.Store" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@RockstarStore" />
-        <meta name="twitter:title" content="Berita & Update Roblox Terbaru Hari Ini | Rockstar.Store" />
-        <meta name="twitter:description" content="Kumpulan berita Roblox terbaru hari ini, update game, kode redeem gratis, dan tips trik jadi sepuh di Rockstar Store." />
-        <meta name="twitter:image" content="https://rockstarstore.id/STEAL%20A%20EGG%20DISPLAY.webp" />
+        <meta name="twitter:title" content="Berita, Tier List & Panduan Roblox Terbaru | Rockstar.Store" />
+        <meta name="twitter:description" content="Kumpulan berita Roblox terbaru, tier list Brainrot, kode redeem aktif, dan tips aman jadi sepuh Roblox di Rockstar.Store." />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(portalJsonLd) }} />
       </Head>
 
@@ -130,10 +172,10 @@ export default function BeritaPortal({ articles = ARTICLES_META }) {
               <h2>🎮 Cari Akun Sepuh & Item Roblox Terpercaya?</h2>
               <p>Belanja aman 100%, proses kilat hitungan menit, dan CS WhatsApp fast response hanya di Rockstar Store.</p>
               <div className="cta-banner-buttons">
-                <Link href="/?tab=akun" className="btn-cta-gold">
+                <Link href="/akun-sepuh" className="btn-cta-gold">
                   Lihat Akun Sepuh 👤
                 </Link>
-                <Link href="/?tab=topup" className="btn-cta-blue">
+                <Link href="/topup-robux" className="btn-cta-blue">
                   Top Up Robux Murah 💰
                 </Link>
               </div>
