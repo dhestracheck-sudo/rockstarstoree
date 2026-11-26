@@ -1922,11 +1922,12 @@ html body .hot-product-banner {
    15. MOBILE & DETAIL MODAL UX 10/10 POLISH (RAMAH ANAK & ZERO OVERLAP)
    ========================================================================== */
 
-/* 15A. Modal Detail Produk: Sticky Harga & Tombol Beli + Tombol Tutup X + Scrollbar Gelap */
+/* 15A. Modal Detail Produk: 2-Grid Split Produk + Kertas Deskripsi Menurun + Sticky Harga & Tombol Beli */
 #detailModal #detailBox {
-  position: relative !important;
+  position: fixed !important;
   display: flex !important;
   flex-direction: column !important;
+  width: min(560px, 94vw) !important;
   max-height: 86vh !important;
   overflow: hidden !important;
   padding: 0 !important;
@@ -1935,6 +1936,70 @@ html body .hot-product-banner {
   border: 1px solid rgba(165, 224, 255, 0.28) !important;
   border-top: 1px solid rgba(243, 210, 122, 0.5) !important;
   box-shadow: 0 26px 70px rgba(0, 0, 0, 0.86), 0 0 32px rgba(43, 78, 255, 0.25) !important;
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#detailBox .detail-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-height: 86vh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#detailBox .detail-product-col {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 86vh !important;
+  overflow: hidden !important;
+}
+
+#detailBox .detail-paper-col {
+  display: none !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 86vh !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, #0d1733 0%, #091127 100%) !important;
+}
+
+/* Mode 2 Grid Berdampingan (Desktop & Tablet >= 720px): Kiri = Produk, Kanan = Kertas Deskripsi */
+@media (min-width: 720px) {
+  #detailModal #detailBox.desc-open {
+    width: min(1040px, 95vw) !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-grid {
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr) !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-col {
+    display: flex !important;
+    border-left: 1px solid rgba(165, 224, 255, 0.2) !important;
+  }
+
+  #detailModal #detailBox .dph-back-mob {
+    display: none !important;
+  }
+
+  #detailModal #detailBox .dph-close {
+    width: auto !important;
+    height: 30px !important;
+    padding: 0 11px !important;
+    border-radius: 9px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+  }
+
+  #detailModal #detailBox .dph-close::before {
+    content: "Lipat ";
+    margin-right: 4px;
+  }
 }
 
 #detailBox .detail-close-x {
@@ -1967,22 +2032,33 @@ html body .hot-product-banner {
 
 #detailBox .detail-scroll {
   flex: 1 1 auto !important;
+  min-width: 0 !important;
   overflow-y: auto !important;
-  padding: 14px 16px 12px !important;
+  overflow-x: hidden !important;
+  padding: 14px 16px 20px !important;
   scrollbar-width: thin !important;
   scrollbar-color: rgba(111, 139, 255, 0.42) transparent !important;
 }
 
-#detailBox .detail-scroll::-webkit-scrollbar {
-  width: 5px !important;
+#detailBox .viewpill {
+  top: 10px !important;
+  left: 10px !important;
+  right: auto !important;
 }
 
-#detailBox .detail-scroll::-webkit-scrollbar-track {
+#detailBox .detail-scroll::-webkit-scrollbar,
+#detailBox .detail-paper-body::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+#detailBox .detail-scroll::-webkit-scrollbar-track,
+#detailBox .detail-paper-body::-webkit-scrollbar-track {
   background: transparent !important;
 }
 
-#detailBox .detail-scroll::-webkit-scrollbar-thumb {
-  background: rgba(111, 139, 255, 0.42) !important;
+#detailBox .detail-scroll::-webkit-scrollbar-thumb,
+#detailBox .detail-paper-body::-webkit-scrollbar-thumb {
+  background: rgba(111, 139, 255, 0.44) !important;
   border-radius: 999px !important;
 }
 
@@ -1996,13 +2072,233 @@ html body .hot-product-banner {
   font-size: 16.5px !important;
   line-height: 1.3 !important;
   color: #ffffff !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Kartu Preview Deskripsi di Kolom Produk (Anti Scroll Kanan + Tombol Buka Kertas Deskripsi) */
+#detailBox .detail-desc-preview-card {
+  margin-top: 10px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.032) !important;
+  border: 1px solid rgba(165, 224, 255, 0.18) !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+#detailBox .detail-desc-preview-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 6px !important;
+}
+
+#detailBox .ddp-label {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #a5e0ff !important;
+}
+
+#detailBox .ddp-count {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #f3d27a !important;
+  background: rgba(243, 210, 122, 0.1) !important;
+  border: 1px solid rgba(243, 210, 122, 0.28) !important;
+  padding: 1.5px 7px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
 }
 
 #detailBox .detaildesc {
   font-size: 13px !important;
-  line-height: 1.55 !important;
+  line-height: 1.6 !important;
   color: #cbd5e1 !important;
-  margin-top: 8px !important;
+  margin: 0 !important;
+  white-space: pre-line !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  max-width: 100% !important;
+}
+
+#detailBox .detaildesc.detaildesc-clamp {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+#detailBox .detail-desc-open-btn {
+  margin-top: 9px !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(111, 139, 255, 0.42) !important;
+  background: linear-gradient(135deg, rgba(43, 78, 255, 0.2), rgba(16, 28, 62, 0.85)) !important;
+  color: #eef4ff !important;
+  font-family: var(--font-poppins), sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease !important;
+}
+
+#detailBox .detail-desc-open-btn:hover {
+  border-color: rgba(243, 210, 122, 0.72) !important;
+  background: linear-gradient(135deg, rgba(43, 78, 255, 0.34), rgba(22, 38, 82, 0.94)) !important;
+  color: #ffffff !important;
+}
+
+#detailBox.desc-open .detail-desc-open-btn {
+  border-color: rgba(243, 210, 122, 0.6) !important;
+  background: linear-gradient(135deg, rgba(243, 210, 122, 0.16), rgba(20, 32, 68, 0.9)) !important;
+  color: #fde68a !important;
+}
+
+#detailBox .detail-desc-open-btn .ddob-txt {
+  flex: 1 1 auto !important;
+  text-align: left !important;
+}
+
+/* Panel Kertas Deskripsi (Menurun ke Bawah, Tanpa Scroll Kanan, Nyaman 2000+ Kata) */
+#detailBox .detail-paper-head {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 13px 16px !important;
+  background: linear-gradient(180deg, rgba(20, 34, 72, 0.95) 0%, rgba(12, 22, 48, 0.98) 100%) !important;
+  border-bottom: 1px solid rgba(165, 224, 255, 0.2) !important;
+}
+
+#detailBox .dph-meta {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+#detailBox .dph-kicker {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  color: #f3d27a !important;
+  text-transform: uppercase !important;
+}
+
+#detailBox .dph-title {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+#detailBox .dph-close {
+  flex-shrink: 0 !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(208, 240, 255, 0.35) !important;
+  background: rgba(8, 13, 30, 0.72) !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+#detailBox .dph-close:hover {
+  border-color: #fde047 !important;
+  color: #fde047 !important;
+}
+
+#detailBox .dph-back-mob {
+  flex-shrink: 0 !important;
+  padding: 6px 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(165, 224, 255, 0.35) !important;
+  background: rgba(43, 78, 255, 0.24) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+
+#detailBox .detail-paper-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 16px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(111, 139, 255, 0.44) transparent !important;
+}
+
+/* Permukaan Kertas Catatan Premium */
+#detailBox .detail-paper-sheet {
+  min-height: 100% !important;
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(22, 34, 68, 0.56) 0%, rgba(11, 19, 42, 0.72) 100%) !important;
+  border: 1px solid rgba(165, 224, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: #ebf2ff !important;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.82 !important;
+  letter-spacing: 0.004em !important;
+  white-space: pre-line !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  box-sizing: border-box !important;
+}
+
+#detailBox .detail-paper-foot {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 16px !important;
+  border-top: 1px solid rgba(165, 224, 255, 0.16) !important;
+  background: rgba(7, 12, 27, 0.94) !important;
+}
+
+#detailBox .dpf-info {
+  font-size: 11.5px !important;
+  color: #9bb0d6 !important;
+  font-weight: 600 !important;
+}
+
+#detailBox .dpf-back-btn {
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(165, 224, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2ebff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+#detailBox .dpf-back-btn:hover {
+  border-color: rgba(243, 210, 122, 0.65) !important;
+  color: #fde68a !important;
 }
 
 #detailBox .detail-scarcity-alert {
@@ -2064,6 +2360,65 @@ html body .hot-product-banner {
   background: linear-gradient(135deg, #2b4eff, #1839e0) !important;
   color: #ffffff !important;
   box-shadow: 0 6px 20px rgba(43, 78, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Mode HP (< 720px): Kertas Deskripsi Lebar Penuh Menurun ke Bawah + Bar Beli Tetap Nempel di Bawah */
+@media (max-width: 719px) {
+  #detailModal #detailBox.desc-open {
+    width: min(560px, 95vw) !important;
+    height: 86vh !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-col {
+    display: flex !important;
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-product-col {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    max-height: none !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-product-col .detail-scroll,
+  #detailModal #detailBox.desc-open .detail-product-col .detail-close-x {
+    display: none !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-foot {
+    display: flex !important;
+    padding: 6px 14px !important;
+    justify-content: center !important;
+    background: rgba(7, 12, 27, 0.85) !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-foot .dpf-back-btn {
+    display: none !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-foot .dpf-info {
+    font-size: 11px !important;
+    text-align: center !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-body {
+    padding: 12px !important;
+  }
+
+  #detailModal #detailBox.desc-open .detail-paper-sheet {
+    padding: 14px 15px !important;
+    font-size: 13.5px !important;
+    line-height: 1.75 !important;
+  }
 }
 
 @media (max-width: 768px) {

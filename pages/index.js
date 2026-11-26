@@ -13,7 +13,7 @@ import { HOME_INLINE_CSS } from '../lib/home-inline-css.generated';
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261127wa1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261127color1", "/site-scripts/home-08.js?v=20261127ux2", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261127desc1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261127color1", "/site-scripts/home-08.js?v=20261127desc2", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -3284,7 +3284,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         {"\r\n  "}
 
-        <div className="modal" id="detailBox" style={{ width: "min(640px,94vw)" }} />
+        <div className="modal" id="detailBox" />
 
         {"\r\n"}
 

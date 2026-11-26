@@ -127,9 +127,176 @@
             ? ' <span style="font-size:13px;color:var(--mut);text-decoration:line-through;margin-left:8px;">Rp ' + originalPrice.toLocaleString("id-ID") + "</span>"
             : "");
       }
+      updateDescCounters();
     } catch (_) {}
   }
   window.updateLivePreview = updateLivePreview;
+
+  function countWords(text) {
+    const clean = String(text || "").trim();
+    return clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+  }
+
+  function updateDescCounters() {
+    [["descInput", "descStatEdit"], ["addDesc", "descStatAdd"]].forEach(([inputId, statId]) => {
+      const inp = document.getElementById(inputId);
+      const stat = document.getElementById(statId);
+      if (!inp || !stat) return;
+      const val = inp.value || "";
+      const words = countWords(val);
+      stat.textContent = words.toLocaleString("id-ID") + " kata • " + val.length.toLocaleString("id-ID") + " karakter";
+    });
+  }
+
+  let activePaperTargetId = null;
+
+  function ensureAdminDescPaperModal() {
+    let overlay = document.getElementById("adminDescPaperModal");
+    if (overlay) return overlay;
+    overlay = document.createElement("div");
+    overlay.id = "adminDescPaperModal";
+    overlay.className = "adp-overlay";
+    overlay.innerHTML = `
+      <div class="adp-modal" id="adpModalBox" role="dialog" aria-modal="true" aria-label="Kertas Deskripsi Produk">
+        <div class="adp-head">
+          <div class="adp-head-title">
+            <small>📄 KERTAS TULIS DESKRIPSI (MENURUN KE BAWAH)</small>
+            <strong id="adpProdTitle">Deskripsi Produk</strong>
+          </div>
+          <button type="button" class="adp-close-x" id="adpCloseBtn" aria-label="Tutup kertas">✕</button>
+        </div>
+        <div class="adp-tools">
+          <button type="button" class="adp-tool-btn" data-insert="• ">• Poin</button>
+          <button type="button" class="adp-tool-btn" data-insert="✅ ">✅ Ceklis</button>
+          <button type="button" class="adp-tool-btn" data-insert="⚡ ">⚡ Highlight</button>
+          <button type="button" class="adp-tool-btn" data-insert="━━━━━━━━━━━━━━━━━━\n">━━ Pemisah</button>
+          <button type="button" class="adp-tool-btn" id="adpTogglePreviewBtn">👁️ Preview Pembeli</button>
+        </div>
+        <div class="adp-grid">
+          <div class="adp-pane write-pane">
+            <div class="adp-pane-lbl">✍️ Tulis Deskripsi (Bebas 2000+ Kata, Tekan Enter untuk Baris Baru)</div>
+            <textarea id="adpTextarea" class="adp-textarea" placeholder="Tulis spesifikasi lengkap produk menurun ke bawah...\n\nContoh:\n✅ Level Max\n✅ Data Polos Anti-Hackback\n✅ Proses Kilat 1-5 Menit"></textarea>
+          </div>
+          <div class="adp-pane preview-pane">
+            <div class="adp-pane-lbl">👁️ Preview Kertas di Web Pembeli</div>
+            <div id="adpPreviewSheet" class="adp-preview-sheet"></div>
+          </div>
+        </div>
+        <div class="adp-foot">
+          <span class="adp-foot-stat" id="adpFootStat">0 kata • 0 karakter • 1 baris</span>
+          <div class="adp-foot-acts">
+            <button type="button" class="adp-btn-cancel" id="adpCancelBtn">Batal</button>
+            <button type="button" class="adp-btn-apply" id="adpApplyBtn">✓ Pakai Deskripsi Ini</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const ta = overlay.querySelector("#adpTextarea");
+    const preview = overlay.querySelector("#adpPreviewSheet");
+    const footStat = overlay.querySelector("#adpFootStat");
+    const box = overlay.querySelector("#adpModalBox");
+    const togglePrevBtn = overlay.querySelector("#adpTogglePreviewBtn");
+
+    function syncPaperPreview() {
+      const val = ta.value || "";
+      const words = countWords(val);
+      const lines = val ? val.split(/\r?\n/).length : 1;
+      preview.textContent = val.trim() || "(Belum ada teks deskripsi — mulai ketik di kolom kiri)";
+      footStat.textContent = words.toLocaleString("id-ID") + " kata • " + val.length.toLocaleString("id-ID") + " karakter • " + lines.toLocaleString("id-ID") + " baris";
+    }
+
+    ta.addEventListener("input", syncPaperPreview);
+
+    overlay.querySelectorAll(".adp-tool-btn[data-insert]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const snippet = btn.getAttribute("data-insert").replace(/\\n/g, "\n");
+        const start = ta.selectionStart || 0;
+        const end = ta.selectionEnd || 0;
+        const before = ta.value.slice(0, start);
+        const after = ta.value.slice(end);
+        const needNewline = before.length > 0 && !before.endsWith("\n") ? "\n" : "";
+        const ins = needNewline + snippet;
+        ta.value = before + ins + after;
+        const pos = before.length + ins.length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+        syncPaperPreview();
+      });
+    });
+
+    togglePrevBtn.addEventListener("click", () => {
+      const isPrev = box.classList.toggle("show-preview");
+      togglePrevBtn.textContent = isPrev ? "✍️ Kembali Menulis" : "👁️ Preview Pembeli";
+    });
+
+    function closePaper() {
+      overlay.classList.remove("open");
+      box.classList.remove("show-preview");
+      togglePrevBtn.textContent = "👁️ Preview Pembeli";
+      activePaperTargetId = null;
+    }
+
+    overlay.addEventListener("click", (ev) => {
+      if (ev.target === overlay) closePaper();
+    });
+    overlay.querySelector("#adpCloseBtn").addEventListener("click", closePaper);
+    overlay.querySelector("#adpCancelBtn").addEventListener("click", closePaper);
+    overlay.querySelector("#adpApplyBtn").addEventListener("click", () => {
+      if (activePaperTargetId) {
+        const target = document.getElementById(activePaperTargetId);
+        if (target) {
+          target.value = ta.value;
+          target.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+      updateDescCounters();
+      closePaper();
+    });
+
+    overlay._syncPaperPreview = syncPaperPreview;
+    return overlay;
+  }
+
+  function openAdminDescPaper(targetId) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    const overlay = ensureAdminDescPaperModal();
+    activePaperTargetId = targetId;
+    const ta = overlay.querySelector("#adpTextarea");
+    const titleEl = overlay.querySelector("#adpProdTitle");
+    const prodName = targetId === "addDesc"
+      ? (document.getElementById("addName")?.value.trim() || "Produk Baru")
+      : (document.getElementById("nameInput")?.value.trim() || document.getElementById("itemSel")?.value || "Edit Produk");
+    if (titleEl) titleEl.textContent = prodName;
+    ta.value = target.value || "";
+    overlay._syncPaperPreview();
+    overlay.classList.add("open");
+    setTimeout(() => ta.focus(), 40);
+  }
+  window.openAdminDescPaper = openAdminDescPaper;
+
+  function enhanceDescFields() {
+    [
+      { id: "descInput", statId: "descStatEdit" },
+      { id: "addDesc", statId: "descStatAdd" },
+    ].forEach(({ id, statId }) => {
+      const ta = document.getElementById(id);
+      if (!ta || ta.dataset.paperEnhanced) return;
+      ta.dataset.paperEnhanced = "1";
+      ta.setAttribute("rows", "5");
+      ta.setAttribute("wrap", "soft");
+      const bar = document.createElement("div");
+      bar.className = "admin-desc-bar";
+      bar.innerHTML =
+        '<div class="admin-desc-bar-left"><span class="admin-desc-stat" id="' + statId + '">0 kata • 0 karakter</span></div>' +
+        '<button type="button" class="admin-desc-paper-trigger" onclick="openAdminDescPaper(\'' + id + '\')">📄 Buka Kertas Tulis (2000+ Kata)</button>';
+      ta.parentNode.insertBefore(bar, ta);
+      ta.addEventListener("input", updateDescCounters);
+    });
+    updateDescCounters();
+  }
 
   function mount() {
     ["accSpin", "accTestimoni", "accServer"].forEach((id) => {
@@ -150,7 +317,10 @@
     });
 
     const productSelect = document.getElementById("itemSel");
-    if (productSelect) productSelect.addEventListener("change", () => setTimeout(updateLivePreview, 0));
+    if (productSelect) productSelect.addEventListener("change", () => setTimeout(updateLivePreview, 60));
+
+    enhanceDescFields();
+    setTimeout(updateDescCounters, 600);
 
     let savedTab = "produk";
     try { savedTab = sessionStorage.getItem(TAB_KEY) || "produk"; } catch (_) {}

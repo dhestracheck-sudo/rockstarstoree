@@ -1182,7 +1182,11 @@ let detailCur = null;
 function openDetail(page, i, j){
   try { if (window.playClickSound) window.playClickSound(); } catch(e){}
 
-  detailCur = { page: page, i: i, j: j, k: 0 };
+  detailCur = { page: page, i: i, j: j, k: 0, descOpen: false };
+  try {
+    const _db = document.getElementById("detailBox");
+    if (_db) _db.classList.remove("desc-open");
+  } catch(e) {}
 
   try {
 
@@ -1218,10 +1222,57 @@ function openDetail(page, i, j){
 function closeDetail(){
 
   document.getElementById("detailModal").style.display = "none";
+  try {
+    const db = document.getElementById("detailBox");
+    if (db) db.classList.remove("desc-open");
+  } catch(e) {}
 
   detailCur = null;
 
 }
+
+function escDetailText(s){
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function countDescWords(s){
+  const clean = String(s || "").trim();
+  if(!clean) return 0;
+  return clean.split(/\s+/).filter(Boolean).length;
+}
+
+function toggleDetailDescSheet(force){
+  const db = document.getElementById("detailBox");
+  if(!db) return;
+  const next = (typeof force === "boolean") ? force : !db.classList.contains("desc-open");
+  db.classList.toggle("desc-open", next);
+  if(detailCur) detailCur.descOpen = next;
+  const btn = document.getElementById("detailDescToggleBtn");
+  if(btn){
+    const txt = btn.querySelector(".ddob-txt");
+    const arr = btn.querySelector(".ddob-arrow");
+    if(txt) txt.textContent = next ? "Tutup Kertas Deskripsi" : "Baca Deskripsi Lengkap";
+    if(arr) arr.textContent = next ? "✕" : "⤢";
+    btn.setAttribute("aria-expanded", String(next));
+  }
+  if(next){
+    const body = db.querySelector(".detail-paper-body");
+    if(body) body.scrollTop = 0;
+  }
+}
+window.toggleDetailDescSheet = toggleDetailDescSheet;
+function closeDetailPaperBtn(){
+  if(window.innerWidth < 720){
+    closeDetail();
+  } else {
+    toggleDetailDescSheet(false);
+  }
+}
+window.closeDetailPaperBtn = closeDetailPaperBtn;
 
 /* ===== Per-item Product Schema Injection (Rich Snippets) ===== */
 
@@ -1323,83 +1374,157 @@ function renderDetail(){
 
 
 
-  document.getElementById("detailBox").innerHTML = `
+  const rawDesc = String(item.deskripsi || "").trim();
+  const fallbackDesc = `${category.name} • ${item.stock === 0 ? tr("habis_txt") : tr("stock") + " " + (item.stock || "-")}${item.sold ? " • 🔥 " + item.sold + " " + tr("sold_w") : ""} • ${tr("kilat")}`;
+  const displayDesc = rawDesc || fallbackDesc;
+  const descEsc = escDetailText(displayDesc);
+  const nameEsc = escDetailText(item.name);
+  const wordCount = countDescWords(displayDesc);
+  const descOpen = Boolean(detailCur && detailCur.descOpen);
+  const detailBoxEl = document.getElementById("detailBox");
+  if(detailBoxEl) detailBoxEl.classList.toggle("desc-open", descOpen);
 
-    <button type="button" class="detail-close-x" onclick="closeDetail()" aria-label="Tutup detail produk">✕</button>
+  detailBoxEl.innerHTML = `
 
-    <div class="detail-scroll">
+    <div class="detail-grid">
 
-      <div style="position:relative;">
+      <div class="detail-product-col">
 
-        <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${item.name}" loading="lazy" decoding="async" onerror="imgErr(this)">
+        <button type="button" class="detail-close-x" onclick="closeDetail()" aria-label="Tutup detail produk">✕</button>
 
-        <span class="viewpill">👁 ${Number(item.dilihat || 0).toLocaleString("id-ID")}</span>
+        <div class="detail-scroll">
 
-        ${item.stock === 0 ? `<div class="soldstamp"><b>SOLD</b></div>` : ``}
+          <div style="position:relative;">
 
-        ${files.length > 1 ? `
+            <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${nameEsc}" loading="lazy" decoding="async" onerror="imgErr(this)">
 
-        <button class="mnav l" onclick="detailGoto(${(k - 1 + files.length) % files.length})">❮</button>
+            <span class="viewpill">👁 ${Number(item.dilihat || 0).toLocaleString("id-ID")}</span>
 
-        <button class="mnav r" onclick="detailGoto(${(k + 1) % files.length})">❯</button>` : ``}
+            ${item.stock === 0 ? `<div class="soldstamp"><b>SOLD</b></div>` : ``}
 
-      </div>
+            ${files.length > 1 ? `
 
-      ${files.length > 1 ? `<div class="dthumbs">` + files.map((f, idx) =>
+            <button class="mnav l" onclick="detailGoto(${(k - 1 + files.length) % files.length})">❮</button>
 
-        thumbTag(f, `class="${idx === k ? 'on' : ''}" onclick="detailGoto(${idx})" loading="lazy"`)
+            <button class="mnav r" onclick="detailGoto(${(k + 1) % files.length})">❯</button>` : ``}
 
-      ).join("") + `</div>` : ``}
+          </div>
 
-      <h2 class="detail-title">${item.name}</h2>
+          ${files.length > 1 ? `<div class="dthumbs">` + files.map((f, idx) =>
 
-      <div class="stars" style="margin-top:4px;">${starsOf(item)}</div>
+            thumbTag(f, `class="${idx === k ? 'on' : ''}" onclick="detailGoto(${idx})" loading="lazy"`)
 
-      ${(item.stock > 0 && item.stock <= 5) ? `<div class="detail-scarcity-alert"><span>🔥 <b>STOK MENIPIS:</b> Tersisa <b>${item.stock} item</b> lagi — buruan checkout sebelum habis!</span></div>` : ``}
+          ).join("") + `</div>` : ``}
 
-      ${item.deskripsi ? `<p class="detaildesc">${item.deskripsi}</p>` : `<p class="detaildesc">${category.name} • ${item.stock === 0 ? tr("habis_txt") : tr("stock") + " " + (item.stock || "-")}${item.sold ? " • 🔥 " + item.sold + " " + tr("sold_w") : ""} • ${tr("kilat")}</p>`}
+          <h2 class="detail-title">${nameEsc}</h2>
 
-      <div class="detailmeta">
+          <div class="stars" style="margin-top:4px;">${starsOf(item)}</div>
 
-        ${item.sold ? `<span class="sold">🔥 ${item.sold} ${tr("sold_w")}</span>` : ``}
+          ${(item.stock > 0 && item.stock <= 5) ? `<div class="detail-scarcity-alert"><span>🔥 <b>STOK MENIPIS:</b> Tersisa <b>${item.stock} item</b> lagi — buruan checkout sebelum habis!</span></div>` : ``}
 
-        ${item.stock === 0 ? `<span style="color:var(--red);font-weight:600;">${tr("habis_txt")}</span>` : (item.stock ? `<span class="stock">${tr("stock")} ${item.stock}</span>` : ``)}
+          <div class="detail-desc-preview-card">
 
-      </div>
+            <div class="detail-desc-preview-head">
 
-      ${stockBarHTML(item)}
+              <span class="ddp-label">📋 Deskripsi Produk</span>
 
-      <div class="kilat" style="margin-top:10px;"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
+              <span class="ddp-count">${wordCount.toLocaleString("id-ID")} kata</span>
 
-      <div id="togetherBox" style="margin-top:12px;"></div>
+            </div>
 
-    </div>
+            <p class="detaildesc detaildesc-clamp">${descEsc}</p>
 
-    <div class="detail-sticky-foot">
+            <button type="button" class="detail-desc-open-btn" id="detailDescToggleBtn" aria-expanded="${descOpen ? "true" : "false"}" onclick="toggleDetailDescSheet()">
 
-      <div class="detail-foot-price">
+              <span class="ddob-ico" aria-hidden="true">📄</span>
 
-        <div class="detailprice" style="margin:0;">
+              <span class="ddob-txt">${descOpen ? "Tutup Kertas Deskripsi" : "Baca Deskripsi Lengkap"}</span>
 
-          <span class="now">${formatCurrency(item.price)}</span>${item.originalPrice ? `<span class="was">${formatCurrency(item.originalPrice)}</span>` : ``}
+              <span class="ddob-arrow" aria-hidden="true">${descOpen ? "✕" : "⤢"}</span>
 
-          ${rmFmt(item.price) ? `<div class="rm" style="font-size:12px;margin-top:1px;">${rmFmt(item.price)}</div>` : ``}
+            </button>
+
+          </div>
+
+          <div class="detailmeta">
+
+            ${item.sold ? `<span class="sold">🔥 ${item.sold} ${tr("sold_w")}</span>` : ``}
+
+            ${item.stock === 0 ? `<span style="color:var(--red);font-weight:600;">${tr("habis_txt")}</span>` : (item.stock ? `<span class="stock">${tr("stock")} ${item.stock}</span>` : ``)}
+
+          </div>
+
+          ${stockBarHTML(item)}
+
+          <div class="kilat" style="margin-top:10px;"><span>${tr("kilat")}</span><span>${tr("safe")}</span><span class="vbadge"><i>✓</i>${tr("verified")}</span></div>
+
+          <div id="togetherBox" style="margin-top:12px;"></div>
 
         </div>
 
-        ${off ? `<span class="badge-off" style="position:static;flex-shrink:0;">-${off}%</span>` : ``}
+        <div class="detail-sticky-foot">
+
+          <div class="detail-foot-price">
+
+            <div class="detailprice" style="margin:0;">
+
+              <span class="now">${formatCurrency(item.price)}</span>${item.originalPrice ? `<span class="was">${formatCurrency(item.originalPrice)}</span>` : ``}
+
+              ${rmFmt(item.price) ? `<div class="rm" style="font-size:12px;margin-top:1px;">${rmFmt(item.price)}</div>` : ``}
+
+            </div>
+
+            ${off ? `<span class="badge-off" style="position:static;flex-shrink:0;">-${off}%</span>` : ``}
+
+          </div>
+
+          <div class="mactions" style="margin-top:10px;">
+
+            <button class="ghost detail-ico-btn" title="Wishlist" aria-label="Simpan ke wishlist" onclick="toggleWish(detailCur.page,detailCur.i,detailCur.j,this)">${isWished(item.name) ? "❤️" : "🤍"}</button>
+
+            <button class="ghost detail-ico-btn" title="Salin Link Produk" aria-label="Salin link produk" onclick="shareDetailProduct(this)">🔗</button>
+
+            <button class="go detail-buy-btn" ${item.stock === 0 ? 'style="opacity:.5;"' : ''} onclick="detailAdd()">${item.stock === 0 ? tr("sold_out_btn") : cardAddLabel()}</button>
+
+          </div>
+
+        </div>
 
       </div>
 
-      <div class="mactions" style="margin-top:10px;">
+      <aside class="detail-paper-col" id="detailPaperCol" aria-label="Deskripsi Lengkap Produk">
 
-        <button class="ghost detail-ico-btn" title="Wishlist" aria-label="Simpan ke wishlist" onclick="toggleWish(detailCur.page,detailCur.i,detailCur.j,this)">${isWished(item.name) ? "❤️" : "🤍"}</button>
+        <div class="detail-paper-head">
 
-        <button class="ghost detail-ico-btn" title="Salin Link Produk" aria-label="Salin link produk" onclick="shareDetailProduct(this)">🔗</button>
+          <button type="button" class="dph-back-mob" onclick="toggleDetailDescSheet(false)" aria-label="Kembali ke produk">← Produk</button>
 
-        <button class="go detail-buy-btn" ${item.stock === 0 ? 'style="opacity:.5;"' : ''} onclick="detailAdd()">${item.stock === 0 ? tr("sold_out_btn") : cardAddLabel()}</button>
+          <div class="dph-meta">
 
-      </div>
+            <span class="dph-kicker">📄 KERTAS DESKRIPSI LENGKAP</span>
+
+            <strong class="dph-title">${nameEsc}</strong>
+
+          </div>
+
+          <button type="button" class="dph-close" onclick="closeDetailPaperBtn()" aria-label="Tutup">✕</button>
+
+        </div>
+
+        <div class="detail-paper-body">
+
+          <div class="detail-paper-sheet">${descEsc}</div>
+
+        </div>
+
+        <div class="detail-paper-foot">
+
+          <span class="dpf-info">${wordCount.toLocaleString("id-ID")} kata • ${displayDesc.length.toLocaleString("id-ID")} karakter • Scroll ke bawah ↓</span>
+
+          <button type="button" class="dpf-back-btn" onclick="toggleDetailDescSheet(false)">Tutup Kertas ✕</button>
+
+        </div>
+
+      </aside>
 
     </div>`;
 

@@ -12,9 +12,19 @@
     try {
       if(id === "checkoutModal"){ closeCheckoutPreview(); return; }
       if(id === "waChannelModal" && typeof window.closeWaChannelModal === "function"){ window.closeWaChannelModal(); return; }
+      if(id === "detailModal"){
+        const db = document.getElementById("detailBox");
+        if(db && db.classList.contains("desc-open") && typeof window.toggleDetailDescSheet === "function"){
+          window.toggleDetailDescSheet(false);
+          return;
+        }
+      }
       const el = document.getElementById(id);
       if(el) el.style.display = "none";
-      if(id === "detailModal"){ detailCur = null; }
+      if(id === "detailModal"){
+        try { const db = document.getElementById("detailBox"); if(db) db.classList.remove("desc-open"); } catch(e){}
+        detailCur = null;
+      }
     } catch(e){}
   }
   try { history.pushState({ rs: 1 }, ""); } catch(e){}
