@@ -137,16 +137,16 @@
   background-repeat: no-repeat !important;
   background-position: 42% 52% !important;
   background-size: cover !important;
-  opacity: 0.72 !important;
+  opacity: 0.94 !important;
   transition: opacity 0.28s ease !important;
 }
 .banners .banner:nth-child(1):hover .banner-frost {
-  opacity: 0.88 !important;
+  opacity: 1 !important;
 }
 .banners .banner:nth-child(1) .banner-frost::before {
   background:
-    radial-gradient(ellipse 76% 72% at 50% 52%, rgba(12, 14, 40, 0.78) 0%, rgba(16, 18, 48, 0.56) 62%, rgba(18, 26, 62, 0.34) 100%),
-    linear-gradient(180deg, rgba(12, 14, 38, 0.56) 0%, rgba(14, 18, 46, 0.36) 54%, rgba(10, 14, 34, 0.56) 100%) !important;
+    radial-gradient(ellipse 72% 64% at 50% 54%, rgba(8, 10, 30, 0.56) 0%, rgba(10, 14, 38, 0.32) 60%, rgba(12, 18, 46, 0.14) 100%),
+    linear-gradient(180deg, rgba(8, 10, 30, 0.34) 0%, rgba(8, 12, 34, 0.16) 52%, rgba(6, 10, 26, 0.42) 100%) !important;
 }
 .banners .banner:nth-child(1):hover {
   border-color: rgba(186, 230, 253, 0.56) !important;
@@ -163,16 +163,16 @@
   background-repeat: no-repeat !important;
   background-position: center 44% !important;
   background-size: cover !important;
-  opacity: 0.7 !important;
+  opacity: 0.94 !important;
   transition: opacity 0.28s ease !important;
 }
 .banners .banner:nth-child(2):hover .banner-frost {
-  opacity: 0.86 !important;
+  opacity: 1 !important;
 }
 .banners .banner:nth-child(2) .banner-frost::before {
   background:
-    radial-gradient(ellipse 76% 72% at 50% 52%, rgba(6, 13, 30, 0.78) 0%, rgba(8, 20, 44, 0.56) 62%, rgba(10, 26, 52, 0.36) 100%),
-    linear-gradient(180deg, rgba(6, 13, 30, 0.58) 0%, rgba(8, 18, 42, 0.36) 54%, rgba(6, 14, 30, 0.54) 100%) !important;
+    radial-gradient(ellipse 72% 64% at 50% 54%, rgba(6, 12, 28, 0.56) 0%, rgba(8, 18, 40, 0.32) 60%, rgba(10, 22, 46, 0.16) 100%),
+    linear-gradient(180deg, rgba(6, 12, 28, 0.36) 0%, rgba(8, 16, 36, 0.16) 52%, rgba(6, 12, 26, 0.42) 100%) !important;
 }
 .banners .banner:nth-child(2):hover {
   border-color: rgba(186, 230, 253, 0.5) !important;
@@ -189,16 +189,16 @@
   background-repeat: no-repeat !important;
   background-position: right 10px bottom -8px !important;
   background-size: auto 112% !important;
-  opacity: 0.76 !important;
+  opacity: 0.95 !important;
   transition: opacity 0.28s ease !important;
 }
 .banners .banner:nth-child(3):hover .banner-frost {
-  opacity: 0.92 !important;
+  opacity: 1 !important;
 }
 .banners .banner:nth-child(3) .banner-frost::before {
   background:
-    radial-gradient(ellipse 68% 66% at 44% 52%, rgba(6, 13, 32, 0.68) 0%, rgba(8, 19, 46, 0.4) 64%, rgba(8, 22, 54, 0.14) 100%),
-    linear-gradient(115deg, rgba(6, 14, 34, 0.54) 0%, rgba(10, 26, 62, 0.2) 58%, rgba(56, 224, 255, 0.08) 100%) !important;
+    radial-gradient(ellipse 64% 58% at 44% 54%, rgba(6, 13, 32, 0.46) 0%, rgba(8, 19, 46, 0.24) 62%, rgba(8, 22, 54, 0.06) 100%),
+    linear-gradient(115deg, rgba(6, 14, 34, 0.34) 0%, rgba(10, 26, 62, 0.12) 58%, rgba(56, 224, 255, 0.08) 100%) !important;
 }
 .banners .banner:nth-child(3):hover {
   border-color: rgba(165, 224, 255, 0.62) !important;
@@ -215,16 +215,16 @@
   background-repeat: no-repeat !important;
   background-position: center 22% !important;
   background-size: cover !important;
-  opacity: 0.72 !important;
+  opacity: 0.94 !important;
   transition: opacity 0.28s ease !important;
 }
 .banners .banner:nth-child(4):hover .banner-frost {
-  opacity: 0.88 !important;
+  opacity: 1 !important;
 }
 .banners .banner:nth-child(4) .banner-frost::before {
   background:
-    radial-gradient(ellipse 74% 70% at 50% 52%, rgba(7, 11, 28, 0.74) 0%, rgba(10, 16, 44, 0.46) 64%, rgba(14, 22, 56, 0.22) 100%),
-    linear-gradient(155deg, rgba(16, 14, 46, 0.48) 0%, rgba(7, 11, 28, 0.36) 55%, rgba(16, 34, 78, 0.34) 100%) !important;
+    radial-gradient(ellipse 72% 64% at 50% 54%, rgba(7, 11, 28, 0.52) 0%, rgba(10, 16, 44, 0.28) 62%, rgba(14, 22, 56, 0.1) 100%),
+    linear-gradient(155deg, rgba(14, 14, 42, 0.28) 0%, rgba(7, 11, 28, 0.18) 55%, rgba(14, 30, 72, 0.22) 100%) !important;
 }
 .banners .banner:nth-child(4):hover {
   border-color: rgba(180, 210, 255, 0.52) !important;
@@ -309,8 +309,8 @@
   font-weight: 700 !important;
   letter-spacing: 1.4px !important;
   text-transform: uppercase !important;
-  color: #f3d27a !important;
-  text-shadow: 0 0 10px rgba(243, 210, 122, 0.35) !important;
+  color: #fde68a !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.98) !important;
   background: transparent !important;
   padding: 0 !important;
   border-radius: 0 !important;
@@ -330,7 +330,7 @@
   letter-spacing: -0.3px !important;
   margin: 0 !important;
   line-height: 1.25 !important;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8), 0 0 18px rgba(165, 224, 255, 0.16) !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.96), 0 1px 3px rgba(0, 0, 0, 0.98) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -373,22 +373,22 @@
   .banners .banner:nth-child(1) .banner-frost {
     background-position: 44% 54% !important;
     background-size: cover !important;
-    opacity: 0.68 !important;
+    opacity: 0.92 !important;
   }
   .banners .banner:nth-child(2) .banner-frost {
     background-position: center 42% !important;
     background-size: cover !important;
-    opacity: 0.66 !important;
+    opacity: 0.92 !important;
   }
   .banners .banner:nth-child(3) .banner-frost {
     background-position: center bottom -6px !important;
     background-size: auto 108% !important;
-    opacity: 0.68 !important;
+    opacity: 0.94 !important;
   }
   .banners .banner:nth-child(4) .banner-frost {
     background-position: 62% 20% !important;
     background-size: cover !important;
-    opacity: 0.68 !important;
+    opacity: 0.92 !important;
   }
   .banners .banner .banner-frost::after {
     background-position:
