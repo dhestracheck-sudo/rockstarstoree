@@ -174,9 +174,25 @@
   box-shadow: 0 16px 38px -4px rgba(0, 0, 0, 0.82), 0 0 26px rgba(56, 148, 255, 0.32), 0 0 18px rgba(165, 224, 255, 0.2) !important;
 }
 
-/* 4D. Joki Roblox (Arctic Indigo Frost) */
+/* 4D. Joki Roblox (Arctic Indigo Frost + Latar Anime Lightning Roblox WebP) */
 .banners .banner:nth-child(4) {
   background: linear-gradient(155deg, rgba(22, 20, 58, 0.94) 0%, rgba(7, 11, 28, 0.98) 62%, rgba(16, 30, 68, 0.95) 100%) !important;
+}
+.banners .banner:nth-child(4) .banner-frost {
+  background-image: url("/banner-joki-bg.webp?v=20261128joki") !important;
+  background-repeat: no-repeat !important;
+  background-position: center 22% !important;
+  background-size: cover !important;
+  opacity: 0.72 !important;
+  transition: opacity 0.28s ease !important;
+}
+.banners .banner:nth-child(4):hover .banner-frost {
+  opacity: 0.88 !important;
+}
+.banners .banner:nth-child(4) .banner-frost::before {
+  background:
+    radial-gradient(ellipse 74% 70% at 50% 52%, rgba(7, 11, 28, 0.74) 0%, rgba(10, 16, 44, 0.46) 64%, rgba(14, 22, 56, 0.22) 100%),
+    linear-gradient(155deg, rgba(16, 14, 46, 0.48) 0%, rgba(7, 11, 28, 0.36) 55%, rgba(16, 34, 78, 0.34) 100%) !important;
 }
 .banners .banner:nth-child(4):hover {
   border-color: rgba(180, 210, 255, 0.52) !important;
@@ -325,6 +341,11 @@
   .banners .banner:nth-child(3) .banner-frost {
     background-position: center bottom -6px !important;
     background-size: auto 108% !important;
+    opacity: 0.68 !important;
+  }
+  .banners .banner:nth-child(4) .banner-frost {
+    background-position: 62% 20% !important;
+    background-size: cover !important;
     opacity: 0.68 !important;
   }
   .banners .banner .banner-frost::after {
