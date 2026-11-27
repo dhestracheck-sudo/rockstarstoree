@@ -1,6 +1,6 @@
 .bubbles-back, .bubbles-back .bubble { display: none !important; }
 
-/* Efek salju kristal (Crystal Snowflakes) - Glow sudah tertanam di dalam SVG sehingga 0% beban GPU filter di HP kentang */
+/* Efek salju kristal + tulisan jatuh "END YEAR SALE" (Pure SVG + CSS GPU transform, 0% filter/JS lag di HP kentang) */
 .snow-flakes,
 .sakura-petals {
   position: fixed;
@@ -8,7 +8,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.72;
+  opacity: 0.78;
   contain: strict;
 }
 .snow-flakes i,
@@ -27,16 +27,26 @@
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
-.snow-flakes i:nth-child(odd),
-.sakura-petals i:nth-child(odd),
-.snow-flakes i:nth-child(even),
-.sakura-petals i:nth-child(even) {
+.snow-flakes i:not(.snow-sale):nth-child(odd),
+.sakura-petals i:not(.snow-sale):nth-child(odd),
+.snow-flakes i:not(.snow-sale):nth-child(even),
+.sakura-petals i:not(.snow-sale):nth-child(even) {
   background-image: url("/snowflake-1.svg");
 }
-.snow-flakes i:nth-child(3n),
-.sakura-petals i:nth-child(3n) {
+.snow-flakes i:not(.snow-sale):nth-child(3n),
+.sakura-petals i:not(.snow-sale):nth-child(3n) {
   opacity: 0.85;
 }
+
+/* Tulisan jatuh END YEAR SALE (SVG ringan ~1.5 KB, tidak muter 360° agar selalu mudah dibaca) */
+.snow-flakes i.snow-sale {
+  top: -10%;
+  width: 138px;
+  height: 33px;
+  background-image: url("/end-year-sale-drop.svg");
+  animation: snow-sale-fall var(--d, 13.5s) linear var(--dl, 0s) infinite;
+}
+
 @keyframes snow-fall {
   0% {
     opacity: 0;
@@ -57,7 +67,30 @@
   }
 }
 
-/* Bintang berkelip, lapisan paling belakang */
+@keyframes snow-sale-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8vh, 0) rotate(-5deg);
+  }
+  8% {
+    opacity: var(--op, 0.86);
+  }
+  35% {
+    transform: translate3d(var(--sw, 16px), 34vh, 0) rotate(5deg);
+  }
+  70% {
+    transform: translate3d(calc(var(--sw, 16px) * -0.65), 72vh, 0) rotate(-4deg);
+  }
+  92% {
+    opacity: var(--op, 0.82);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sw, 16px) * 0.35), 108vh, 0) rotate(4deg);
+  }
+}
+
+/* Bintang berkelip Winter × New Year (biru es + emas sampanye, lapisan paling belakang) */
 .stars-back {
   position: fixed;
   inset: 0;
@@ -78,23 +111,33 @@
   will-change: transform, opacity;
   animation: star-twinkle var(--d, 3.5s) ease-in-out var(--dl, 0s) infinite;
 }
+.stars-back i:nth-child(3n) {
+  background: #fde68a;
+}
 @keyframes star-twinkle {
   0%, 100% { opacity: 0.15; transform: scale3d(0.8, 0.8, 1); }
-  50% { opacity: 0.9; transform: scale3d(1.2, 1.2, 1); }
+  50% { opacity: 0.92; transform: scale3d(1.25, 1.25, 1); }
 }
 
+/* HP Kentang Budget: tetap maksimal 6 partikel (4 salju + 2 tulisan jatuh END YEAR SALE) */
 @media (max-width: 768px) {
   .snow-flakes,
   .sakura-petals {
-    opacity: 0.62;
+    opacity: 0.68;
   }
-  .snow-flakes i,
-  .sakura-petals i {
+  .snow-flakes i:not(.snow-sale),
+  .sakura-petals i:not(.snow-sale) {
     width: calc(var(--s, 20px) * 1.0);
     height: calc(var(--s, 20px) * 1.0);
   }
-  .snow-flakes i:nth-child(2n),
-  .sakura-petals i:nth-child(2n) { display: none; }
+  .snow-flakes i.snow-sale {
+    width: 112px;
+    height: 27px;
+  }
+  .snow-flakes i.snow-desk,
+  .sakura-petals i.snow-desk {
+    display: none;
+  }
   .stars-back i:nth-child(n + 5) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

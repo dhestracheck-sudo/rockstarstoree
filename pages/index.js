@@ -23,7 +23,7 @@ import {
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128max1", "/site-scripts/home-08.js?v=20261128max1", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128nyw1", "/site-scripts/home-08.js?v=20261128nyw1", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -1516,7 +1516,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
           <span className="run" data-i18n-html="run_html">
 
-            {"⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {"❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1524,7 +1524,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             </a>
 
-            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1532,7 +1532,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             </a>
 
-            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1540,7 +1540,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             </a>
 
-            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -2692,6 +2692,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
                 </a>
                 <a href="/topup-robux" className="banner banner-winter" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
                   <span className="banner-frost" aria-hidden="true" />
+                  <span className="banner-ny-chip" aria-hidden="true">{"❄️ END YEAR SALE"}</span>
                   <small>ROBUX • GAMEPASS</small>
                   <h3>Top Up Robux</h3>
                   <p>Paket Robux aman bayar via QRIS, DANA, GoPay, OVO, MYR & Binance.</p>
@@ -2712,6 +2713,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
                 </a>
                 <a href="/joki-roblox" className="banner banner-winter" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
                   <span className="banner-frost" aria-hidden="true" />
+                  <span className="banner-ny-chip" aria-hidden="true">{"❄️ END YEAR SALE"}</span>
                   <small>JOKI SEPUH BERBAGAI MAP</small>
                   <h3>Jasa Joki Manual</h3>
                   <p>Push level, koin max, & event manual 100% tanpa script ilegal.</p>
@@ -3842,10 +3844,10 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
             aria-label="Join Saluran WhatsApp Rockstar.Store — Solusi Sepuh Roblox"
           >
             <img
-              src="/wa-channel-popup.webp?v=20261127gold"
-              srcSet="/optimized/wa-channel-popup-520.webp?v=20261127gold 520w, /wa-channel-popup.webp?v=20261127gold 760w"
+              src="/wa-channel-popup.webp?v=20261128nyw"
+              srcSet="/optimized/wa-channel-popup-520.webp?v=20261128nyw 520w, /wa-channel-popup.webp?v=20261128nyw 760w"
               sizes="(max-width: 480px) 344px, 400px"
-              alt="Join Saluran WhatsApp Rockstar.Store — Solusi Sepuh Roblox"
+              alt="Join Saluran WhatsApp Rockstar.Store — New Year Winter End Year Sale"
               width={760}
               height={760}
               loading="lazy"
@@ -3854,7 +3856,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
           </a>
           <div className="wac-footer">
             <p className="wac-title" id="wacModalTitle">
-              {"Mau Info Promo & Stok Roblox Terbaru?"}
+              {"Mau Info Promo End Year Sale & Stok Roblox Terbaru?"}
               <br />
               {"Join Ke Saluran WhatsApp Sekarang!"}
             </p>

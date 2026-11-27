@@ -2,6 +2,11 @@ export default function MegaSlider() {
   return (
     <section className="mega" role="region" aria-roledescription="carousel" aria-label="Promosi Rockstar.Store">
       <div className="mega-track" id="megaTrack" aria-live="off">
+        <div className="mega-ny-ribbon" aria-hidden="true">
+          <span className="mny-ice">{"❄️ END YEAR SALE"}</span>
+          <span className="mny-sep">{"•"}</span>
+          <span className="mny-gold">{"NEW YEAR WINTER 🎆"}</span>
+        </div>
         <div className="mega-slide s0 on" role="group" aria-roledescription="slide" aria-label="Slide 1 dari 8">
           <div className="mega-fig left">
             <img src="figur-8062.webp" srcSet="/optimized/figur-8062-260.webp 260w, /optimized/figur-8062-400.webp 400w, /figur-8062.webp 524w" sizes="(max-width: 760px) 105px, 260px" alt="Rockstar" width="524" height="700" loading="eager" fetchPriority="high" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
@@ -421,8 +426,8 @@ export default function MegaSlider() {
         }
         .mega-dots .mega-dot.on {
           width: 26px;
-          background: #5a78ff;
-          box-shadow: 0 0 12px #5a78ff;
+          background: linear-gradient(90deg, #bae6fd 0%, #fde047 100%);
+          box-shadow: 0 0 12px rgba(253, 224, 71, 0.62);
         }
         .mega-dots .mega-dot:focus-visible {
           outline: 2px solid #fff;

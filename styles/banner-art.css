@@ -47,22 +47,22 @@
   -webkit-tap-highlight-color: transparent !important;
 }
 
-/* 2. Top-Light Frost Reflection Bar (Kilau Es Kristal di Tepian Atas) */
+/* 2. Top-Light Frost & Champagne Gold Reflection Bar (Kilau Es + New Year Gold) */
 .banners .banner::before {
   content: "" !important;
   position: absolute !important;
   top: 0 !important;
-  left: 12% !important;
-  right: 12% !important;
-  height: 1.5px !important;
-  background: linear-gradient(90deg, transparent, rgba(165, 224, 255, 0.88), rgba(255, 255, 255, 0.96), rgba(243, 210, 122, 0.72), transparent) !important;
+  left: 10% !important;
+  right: 10% !important;
+  height: 1.8px !important;
+  background: linear-gradient(90deg, transparent, rgba(165, 224, 255, 0.9), rgba(255, 255, 255, 0.98), rgba(253, 224, 71, 0.92), transparent) !important;
   pointer-events: none !important;
-  opacity: 0.92 !important;
-  box-shadow: 0 0 8px rgba(165, 224, 255, 0.65) !important;
+  opacity: 0.95 !important;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.48), 0 0 8px rgba(165, 224, 255, 0.55) !important;
   z-index: 2 !important;
 }
 
-/* 3. Ambient Arctic Aurora Backdrop */
+/* 3. Ambient Arctic Aurora & Champagne New Year Glow */
 .banners .banner::after {
   content: "" !important;
   display: block !important;
@@ -70,14 +70,16 @@
   inset: 0 !important;
   transform: none !important;
   border-radius: inherit !important;
-  background: radial-gradient(ellipse 85% 65% at 50% 0%, rgba(165, 224, 255, 0.18), rgba(111, 139, 255, 0.08) 54%, transparent 78%) !important;
+  background:
+    radial-gradient(ellipse 75% 58% at 50% 0%, rgba(165, 224, 255, 0.2), rgba(111, 139, 255, 0.08) 54%, transparent 78%),
+    radial-gradient(ellipse 46% 36% at 88% 8%, rgba(253, 224, 71, 0.14), transparent 70%) !important;
   pointer-events: none !important;
-  opacity: 0.85 !important;
+  opacity: 0.9 !important;
   transition: opacity 0.3s ease !important;
   z-index: 0 !important;
 }
 
-/* 3B. Clipped Frost & Crystal Snowflake Overlay Layer */
+/* 3B. Clipped Frost & Crystal Snowflake + New Year Firework Overlay Layer */
 .banners .banner .banner-frost {
   position: absolute !important;
   inset: 0 !important;
@@ -87,34 +89,66 @@
   z-index: 1 !important;
 }
 
-/* Embun es lembut + kilau kaca diagonal winter */
+/* Embun es lembut + kilau kaca diagonal winter-new-year */
 .banners .banner .banner-frost::before {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
   background:
-    radial-gradient(ellipse 60% 34% at 14% 0%, rgba(224, 244, 255, 0.18), transparent 72%),
-    radial-gradient(ellipse 55% 32% at 88% 0%, rgba(186, 230, 253, 0.16), transparent 70%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.05) 0%, transparent 38%, rgba(165, 224, 255, 0.05) 72%, transparent 100%) !important;
+    radial-gradient(ellipse 60% 34% at 14% 0%, rgba(224, 244, 255, 0.2), transparent 72%),
+    radial-gradient(ellipse 55% 32% at 88% 0%, rgba(253, 224, 71, 0.14), transparent 70%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.05) 0%, transparent 38%, rgba(165, 224, 255, 0.06) 72%, transparent 100%) !important;
   pointer-events: none !important;
 }
 
-/* Kristal salju halus di sudut banner (memakai /snowflake-1.svg yang sudah ter-cache) */
+/* Kembang api New Year + kristal salju halus (SVG ultra-ringan ter-cache, 0% beban GPU) */
 .banners .banner .banner-frost::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
-  background-image: url("/snowflake-1.svg"), url("/snowflake-1.svg"), url("/snowflake-1.svg") !important;
+  background-image:
+    url("/newyear-firework.svg"),
+    url("/snowflake-1.svg"),
+    url("/snowflake-1.svg"),
+    url("/newyear-firework.svg") !important;
   background-repeat: no-repeat !important;
-  background-position: calc(100% - 10px) calc(100% - 8px), 10px 10px, calc(100% - 54px) 16px !important;
-  background-size: 46px 46px, 24px 24px, 16px 16px !important;
-  opacity: 0.15 !important;
+  background-position:
+    calc(100% - 8px) calc(100% - 6px),
+    10px 10px,
+    calc(100% - 62px) 14px,
+    12px calc(100% - 10px) !important;
+  background-size: 56px 56px, 26px 26px, 16px 16px, 28px 28px !important;
+  opacity: 0.22 !important;
   transition: opacity 0.28s ease !important;
   pointer-events: none !important;
 }
 
 .banners .banner:hover .banner-frost::after {
-  opacity: 0.25 !important;
+  opacity: 0.34 !important;
+}
+
+/* 3C. Mini End Year Sale Chip untuk Banner Tanpa Tiket 42% (Top Up & Joki) */
+.banners .banner .banner-ny-chip {
+  position: absolute !important;
+  top: -10px !important;
+  right: 14px !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #102454 0%, #091330 100%) !important;
+  border: 1px solid rgba(253, 224, 71, 0.65) !important;
+  color: #fef08a !important;
+  font-family: var(--font-poppins), sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.65px !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65), 0 0 10px rgba(186, 230, 253, 0.22) !important;
 }
 
 /* 4. Winter Color Identities (Tiap Kategori Tetap Berkarakter + Sentuhan Frost) */
@@ -297,9 +331,21 @@
     -webkit-backdrop-filter: none !important;
   }
   .banners .banner .banner-frost::after {
-    background-position: calc(100% - 6px) calc(100% - 6px), 8px 8px, calc(100% - 40px) 12px !important;
-    background-size: 34px 34px, 18px 18px, 12px 12px !important;
-    opacity: 0.14 !important;
+    background-position:
+      calc(100% - 4px) calc(100% - 4px),
+      6px 8px,
+      calc(100% - 42px) 12px,
+      8px calc(100% - 6px) !important;
+    background-size: 38px 38px, 18px 18px, 12px 12px, 20px 20px !important;
+    opacity: 0.2 !important;
+  }
+  .banners .banner .banner-ny-chip {
+    top: -9px !important;
+    right: 8px !important;
+    padding: 3px 8px !important;
+    font-size: 7.5px !important;
+    letter-spacing: 0.45px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6) !important;
   }
   .banners .banner .banner-promo-ticket {
     top: -10px !important;
@@ -788,3 +834,173 @@
     font-size: 11.5px !important;
   }
 }
+
+/* ==========================================================================
+   ROCKSTAR.STORE — 1 WEB FULL THEME: END YEAR SALE × WINTER SNOW
+   Arctic Frost Crystal + Champagne Gold Fireworks (0% GPU Filter / HP Kentang Safe)
+   ========================================================================== */
+
+/* 1. Mega Hero Slider (Seluruh 8 Slide Bertema New Year × Winter Snow) */
+body .mega-track {
+  border: 1px solid rgba(186, 230, 253, 0.36) !important;
+  border-top: 1.5px solid rgba(253, 224, 71, 0.72) !important;
+  box-shadow: 0 24px 66px rgba(0, 0, 0, 0.62),
+              0 0 34px rgba(125, 211, 252, 0.18),
+              inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Lapisan ornamen kembang api emas & kristal salju pada setiap slide hero */
+body .mega-slide::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background-image:
+    url("/newyear-firework.svg"),
+    url("/newyear-firework.svg"),
+    url("/snowflake-1.svg"),
+    url("/snowflake-1.svg"),
+    url("/snowflake-1.svg"),
+    radial-gradient(ellipse 64% 38% at 50% 0%, rgba(186, 230, 253, 0.18), transparent 72%),
+    radial-gradient(ellipse 40% 42% at 92% 14%, rgba(253, 224, 71, 0.14), transparent 70%),
+    radial-gradient(ellipse 38% 40% at 8% 14%, rgba(253, 224, 71, 0.12), transparent 70%) !important;
+  background-repeat: no-repeat !important;
+  background-position:
+    calc(100% - 26px) 22px,
+    30px 26px,
+    22% 14px,
+    78% calc(100% - 24px),
+    18% calc(100% - 22px),
+    center top,
+    right top,
+    left top !important;
+  background-size:
+    92px 92px,
+    78px 78px,
+    30px 30px,
+    34px 34px,
+    24px 24px,
+    100% 100%,
+    100% 100%,
+    100% 100% !important;
+  opacity: 0.72 !important;
+}
+
+/* Pastikan figur karakter & konten slide berada di atas ornamen frost/kembang api */
+body .mega-slide .mega-in,
+body .mega-slide .mega-fig {
+  z-index: 2 !important;
+}
+
+/* Pita End Year Sale × New Year Winter di pojok kanan atas Mega Hero Slider */
+body .mega-ny-ribbon {
+  position: absolute !important;
+  top: 11px !important;
+  right: 14px !important;
+  z-index: 6 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(13, 30, 72, 0.92) 0%, rgba(8, 16, 40, 0.94) 100%) !important;
+  border: 1px solid rgba(253, 224, 71, 0.62) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(224, 244, 255, 0.28) !important;
+  font-family: var(--font-poppins), sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.75px !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+body .mega-ny-ribbon .mny-ice {
+  color: #e0f2fe !important;
+}
+
+body .mega-ny-ribbon .mny-sep {
+  color: rgba(186, 230, 253, 0.55) !important;
+}
+
+body .mega-ny-ribbon .mny-gold {
+  color: #fde047 !important;
+}
+
+@media (max-width: 768px) {
+  body .mega-slide::after {
+    background-position:
+      calc(100% - 10px) 14px,
+      10px 18px,
+      28% 8px,
+      82% calc(100% - 16px),
+      14% calc(100% - 14px),
+      center top,
+      right top,
+      left top !important;
+    background-size:
+      54px 54px,
+      46px 46px,
+      20px 20px,
+      22px 22px,
+      16px 16px,
+      100% 100%,
+      100% 100%,
+      100% 100% !important;
+    opacity: 0.6 !important;
+  }
+  body .mega-ny-ribbon {
+    top: 7px !important;
+    right: 8px !important;
+    padding: 3px 8px !important;
+    font-size: 8.5px !important;
+    letter-spacing: 0.45px !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
+  }
+  body .mega-ny-ribbon .mny-sep,
+  body .mega-ny-ribbon .mny-gold {
+    display: none !important;
+  }
+}
+
+/* 2. Global Top Announcement Bar & Header (Arctic Sapphire + Champagne Gold Trim) */
+body .topwrap .announce {
+  background: linear-gradient(90deg, #071333 0%, #0e245c 35%, #122c6a 50%, #0e245c 65%, #071333 100%) !important;
+  border-bottom: 1px solid rgba(253, 224, 71, 0.36) !important;
+}
+
+body .topwrap header {
+  border-bottom: 1px solid rgba(186, 230, 253, 0.2) !important;
+}
+
+/* 3. Hero Kicker Pill & Flash Sale Section (Frost-Gold Cohesion) */
+body .hero-kicker {
+  border-color: rgba(253, 224, 71, 0.46) !important;
+  box-shadow: 0 0 18px rgba(186, 230, 253, 0.14) !important;
+}
+
+body .flashsec .flashhead {
+  border: 1px solid rgba(186, 230, 253, 0.28) !important;
+  border-top: 1.5px solid rgba(253, 224, 71, 0.72) !important;
+  background: linear-gradient(135deg, rgba(14, 28, 64, 0.94) 0%, rgba(8, 15, 36, 0.96) 100%) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(186, 230, 253, 0.12) !important;
+}
+
+/* 4. Product Cards, Category Cards & Brand Payment Frost-Gold Edge */
+body .item {
+  border-color: rgba(186, 230, 253, 0.16) !important;
+}
+
+body .item:hover {
+  border-color: rgba(253, 224, 71, 0.52) !important;
+}
+
+body .brand-payment {
+  border-top: 1px solid rgba(186, 230, 253, 0.18) !important;
+}
+
+body footer {
+  border-top: 1px solid rgba(253, 224, 71, 0.24) !important;
+}
+
