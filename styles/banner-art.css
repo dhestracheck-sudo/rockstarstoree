@@ -211,7 +211,7 @@
   background: linear-gradient(155deg, rgba(22, 20, 58, 0.94) 0%, rgba(7, 11, 28, 0.98) 62%, rgba(16, 30, 68, 0.95) 100%) !important;
 }
 .banners .banner:nth-child(4) .banner-frost {
-  background-image: url("/banner-joki-bg.webp?v=20261128joki") !important;
+  background-image: url("/banner-joki-bg.webp?v=20261128joki2") !important;
   background-repeat: no-repeat !important;
   background-position: center 22% !important;
   background-size: cover !important;
@@ -362,8 +362,6 @@
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 18px 12px !important;
     margin: 16px 0 22px !important;
-    content-visibility: auto !important;
-    contain-intrinsic-size: auto 290px !important;
   }
   .banners .banner {
     padding: 22px 10px 15px !important;
