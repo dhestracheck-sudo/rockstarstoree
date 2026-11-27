@@ -62,19 +62,19 @@ export default function App({ Component, pageProps }) {
 
               <i style={{ "--x": "4%", "--s": "20px", "--d": "10.5s", "--dl": "-2.5s", "--sw": "24px", "--op": "0.92" }} />
 
-              <i className="snow-sale" style={{ "--x": "6%", "--d": "13.2s", "--dl": "-1.8s", "--sw": "16px", "--op": "0.88" }} />
+              <i className="snow-sale" style={{ "--x": "7%", "--d": "13.2s", "--dl": "-1.8s", "--sw": "16px", "--op": "0.84" }} />
 
               <i className="snow-desk" style={{ "--x": "19%", "--s": "26px", "--d": "8.8s", "--dl": "-6.2s", "--sw": "-22px", "--op": "0.98" }} />
 
               <i style={{ "--x": "30%", "--s": "18px", "--d": "12s", "--dl": "-8.8s", "--sw": "24px", "--op": "0.88" }} />
 
-              <i className="snow-sale snow-desk" style={{ "--x": "32%", "--d": "14.6s", "--dl": "-7.4s", "--sw": "-16px", "--op": "0.84" }} />
+              <i className="snow-sale snow-desk" style={{ "--x": "34%", "--d": "14.6s", "--dl": "-7.4s", "--sw": "-16px", "--op": "0.82" }} />
 
               <i className="snow-desk" style={{ "--x": "45%", "--s": "28px", "--d": "8.2s", "--dl": "-1.5s", "--sw": "-24px", "--op": "0.98" }} />
 
               <i style={{ "--x": "57%", "--s": "22px", "--d": "10.2s", "--dl": "-4.8s", "--sw": "20px", "--op": "0.92" }} />
 
-              <i className="snow-sale" style={{ "--x": "55%", "--d": "12.8s", "--dl": "-5.6s", "--sw": "-14px", "--op": "0.88" }} />
+              <i className="snow-sale" style={{ "--x": "70%", "--d": "12.8s", "--dl": "-5.6s", "--sw": "-14px", "--op": "0.84" }} />
 
               <i className="snow-desk" style={{ "--x": "72%", "--s": "24px", "--d": "9.2s", "--dl": "-7.4s", "--sw": "-22px", "--op": "0.96" }} />
 

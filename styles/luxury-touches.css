@@ -2753,6 +2753,7 @@ html body .mega-dots i.on {
 
 html body #megaTrack .mega-slide.s-ey {
   background: #140724 !important;
+  contain: layout paint style !important;
 }
 
 /* Latar foto Roblox New Year Fireworks responsif (24 KB mobile / 55 KB desktop, 0% beban Supabase) */
@@ -2790,8 +2791,7 @@ html body #megaTrack .mega-slide.s-ey::before {
 }
 
 html body #megaTrack .mega-slide.s-ey::after {
-  opacity: 0.16 !important;
-  z-index: 1 !important;
+  display: none !important;
 }
 
 html body #megaTrack .mega-slide.s-ey .mega-fig {
@@ -2867,6 +2867,13 @@ html body #megaTrack .mega-slide.s-ey .ey-btn-ice {
   html body #megaTrack:has(.s-ey.on) .mega-ny-ribbon {
     opacity: 0 !important;
     visibility: hidden !important;
+  }
+  html body #megaTrack .mega-slide.s-ey::before {
+    display: none !important;
+    animation: none !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .mega-fig img {
+    filter: none !important;
   }
   html body #megaTrack .mega-slide.s-ey {
     height: 174px !important;

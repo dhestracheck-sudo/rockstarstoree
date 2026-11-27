@@ -38,12 +38,12 @@
   opacity: 0.85;
 }
 
-/* Tulisan jatuh END YEAR SALE (SVG ringan ~1.5 KB, tidak muter 360° agar selalu mudah dibaca) */
+/* Tulisan jatuh 3D END YEAR SALE (WebP transparan ultra-ringan ~11 KB, tidak muter 360° agar selalu jelas terbaca) */
 .snow-flakes i.snow-sale {
-  top: -10%;
-  width: 138px;
-  height: 33px;
-  background-image: url("/end-year-sale-drop.svg");
+  top: -12%;
+  width: 82px;
+  height: 68px;
+  background-image: url("/end-year-sale-drop.webp?v=202611283d");
   animation: snow-sale-fall var(--d, 13.5s) linear var(--dl, 0s) infinite;
 }
 
@@ -131,8 +131,8 @@
     height: calc(var(--s, 20px) * 1.0);
   }
   .snow-flakes i.snow-sale {
-    width: 112px;
-    height: 27px;
+    width: 62px;
+    height: 52px;
   }
   .snow-flakes i.snow-desk,
   .sakura-petals i.snow-desk {
