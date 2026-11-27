@@ -35,8 +35,8 @@ function b64ToBlob(b64, mime){
 }
 function safeName(s){ return String(s || "foto").replace(/[^\w.\-]+/g, "_").slice(0, 80); }
 function makeThumb(blob, maxEdge, quality){
-  maxEdge = Number(maxEdge) > 0 ? Number(maxEdge) : 640;
-  quality = Number(quality) > 0 ? Number(quality) : 0.88;
+  maxEdge = Number(maxEdge) > 0 ? Number(maxEdge) : 840;
+  quality = Number(quality) > 0 ? Number(quality) : 0.86;
   return new Promise(resolve => {
     try {
       const url = URL.createObjectURL(blob);
@@ -44,10 +44,15 @@ function makeThumb(blob, maxEdge, quality){
       im.onload = () => {
         try {
           URL.revokeObjectURL(url);
-          const sc = Math.min(1, maxEdge / Math.max(im.naturalWidth, im.naturalHeight));
+          const w0 = im.naturalWidth || 1, h0 = im.naturalHeight || 1;
+          const longEdge = Math.max(w0, h0), shortEdge = Math.min(w0, h0);
+          // Jaga sisi terpendek >= 480px (maks sisi panjang 840px) agar foto 16:9 di kotak 1:1 layar 3x AMOLED tetap super tajam tapi ringan
+          const scLong = maxEdge / longEdge;
+          const scShort = shortEdge > 0 ? Math.min(1, 480 / shortEdge) : scLong;
+          const sc = Math.min(1, Math.max(scLong, Math.min(scShort, 960 / longEdge)));
           const cv = document.createElement("canvas");
-          cv.width = Math.max(1, Math.round(im.naturalWidth * sc));
-          cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
+          cv.width = Math.max(1, Math.round(w0 * sc));
+          cv.height = Math.max(1, Math.round(h0 * sc));
           const ctx = cv.getContext("2d");
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
@@ -60,7 +65,35 @@ function makeThumb(blob, maxEdge, quality){
     } catch(e){ resolve(null); }
   });
 }
-function makeTinyThumb(blob){ return makeThumb(blob, 160, 0.78); }
+function makeTinyThumb(blob){
+  // Crop kotak 200x200 center-cover WebP q82 (~6-8 KB) agar Hot Product tajam 3x Retina tanpa membengkakkan Supabase
+  return new Promise(resolve => {
+    try {
+      const url = URL.createObjectURL(blob);
+      const im = new Image();
+      im.onload = () => {
+        try {
+          URL.revokeObjectURL(url);
+          const w0 = im.naturalWidth || 1, h0 = im.naturalHeight || 1;
+          const side = Math.min(w0, h0);
+          const sx = Math.floor((w0 - side) / 2);
+          const sy = Math.floor((h0 - side) / 2);
+          const out = Math.min(200, side);
+          const cv = document.createElement("canvas");
+          cv.width = Math.max(1, out);
+          cv.height = Math.max(1, out);
+          const ctx = cv.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(im, sx, sy, side, side, 0, 0, cv.width, cv.height);
+          cv.toBlob(b => resolve(b || null), "image/webp", 0.82);
+        } catch(e){ resolve(null); }
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      im.src = url;
+    } catch(e){ resolve(null); }
+  });
+}
 const ADMIN_PIN = "112233"; // <-- GANTI PIN INI
 const ADMIN_V = "v2026.10.28.1";
 document.getElementById("adminV").textContent = "(" + ADMIN_V + ")";

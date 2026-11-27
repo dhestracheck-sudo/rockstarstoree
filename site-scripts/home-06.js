@@ -13,6 +13,11 @@
       if(id === "checkoutModal"){ closeCheckoutPreview(); return; }
       if(id === "waChannelModal" && typeof window.closeWaChannelModal === "function"){ window.closeWaChannelModal(); return; }
       if(id === "detailModal"){
+        const lb = document.getElementById("detailLightbox");
+        if(lb && lb.style.display === "flex" && typeof window.closeDetailLightbox === "function"){
+          window.closeDetailLightbox();
+          return;
+        }
         const db = document.getElementById("detailBox");
         if(db && db.classList.contains("desc-open") && typeof window.toggleDetailDescSheet === "function"){
           window.toggleDetailDescSheet(false);

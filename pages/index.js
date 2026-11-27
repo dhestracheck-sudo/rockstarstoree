@@ -23,7 +23,7 @@ import {
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261127desc1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261127color1", "/site-scripts/home-08.js?v=20261127desc2", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128max1", "/site-scripts/home-08.js?v=20261128max1", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -1672,7 +1672,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
           <div className="searchwrap">
 
-            <input type="text" id="searchInput" aria-label="Cari produk Roblox" placeholder="Cari item, misal: moon bloom, robux..." data-i18n-ph="search_ph" autoComplete="off" onKeyDown={(event) => { if(event.key==='Enter')closeMnav() }} />
+            <input type="text" id="searchInput" aria-label="Cari produk Roblox" placeholder="Cari akun, pet, robux..." data-i18n-ph="search_ph" autoComplete="off" onKeyDown={(event) => { if(event.key==='Enter')closeMnav() }} />
 
             <button type="button" id="searchClearBtn" className="search-clear-btn" aria-label="Hapus pencarian" style={{ display: "none" }} onClick={() => { if (typeof window !== "undefined" && window.clearSearchInput) window.clearSearchInput(); }}>{"✕"}</button>
 
@@ -2891,7 +2891,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
         {"\r\n  "}
         <button className="bnitem bnitem-home" data-page="home" onClick={(event) => { bnGo('home') }} title="Beranda">
           <div className="bnhome-bubble">
-            <img src="/optimized/ROCKSTARLOGO-72.webp" alt="Rockstar Store" className="bnhome-logo" width="46" height="46" />
+            <img src="/optimized/ROCKSTARLOGO-220.webp" srcSet="/optimized/ROCKSTARLOGO-72.webp 72w, /optimized/ROCKSTARLOGO-220.webp 220w" sizes="50px" alt="Rockstar Store" className="bnhome-logo" width="46" height="46" decoding="async" />
           </div>
           <span className="bnlbl" data-i18n="nav_home">{"Beranda"}</span>
         </button>
@@ -3486,7 +3486,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
           <article className="cb-card" role="listitem">
             <div className="cb-thumb">
               <span className="cb-num">{"1"}</span>
-              <img src="/optimized/cara-order-1.webp" alt="Langkah 1: Pilih item lalu klik + Keranjang" width={480} height={368} loading="lazy" decoding="async" fetchPriority="low" />
+              <img src="/optimized/cara-order-1.webp" srcSet="/optimized/cara-order-1.webp 480w, /CARA%20ORDER%201.webp 882w" sizes="(max-width: 760px) 220px, 300px" alt="Langkah 1: Pilih item lalu klik + Keranjang" width={480} height={368} loading="lazy" decoding="async" fetchPriority="low" />
             </div>
             <div className="cb-body">
               <h3 data-i18n="s1t">{"Pilih Item"}</h3>

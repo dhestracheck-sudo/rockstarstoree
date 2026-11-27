@@ -2511,3 +2511,230 @@ html body .hot-product-banner {
   }
 }
 
+/* ===== 16. MAKSIMAL UI/UX + HD CLARITY + LIGHTBOX ZOOM + CLEAN 2-COL CARDS ===== */
+
+/* 16A. Hapus "Kabut Gelap 60%" pada foto kartu produk agar warna & ketajaman asli 100% HD Pop (0 KB, 0 GPU lag) */
+html body .item .thumb::after {
+  background: linear-gradient(180deg, transparent 72%, rgba(6, 9, 19, 0.24) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 16B. Badge jumlah foto rapi (📷 N) & bersihkan tabrakan dots/panah pada kartu 2-kolom HP */
+.item .thumb .photo-cnt-pill {
+  display: none;
+  position: absolute !important;
+  bottom: 5px !important;
+  right: 32px !important;
+  z-index: 4 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  background: rgba(6, 10, 24, 0.82) !important;
+  border: 1px solid rgba(165, 224, 255, 0.32) !important;
+  color: #f1f6ff !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 640px) {
+  .item .mthumb .mdots,
+  .item .mthumb .mnav {
+    display: none !important;
+  }
+  .item .mthumb .photo-cnt-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+}
+
+/* 16C. Galeri Thumbnail Detail Produk (.dthumbs) 1 Baris Scroll Horizontal Rapi di HP (Hemat ~140px Layar!) */
+#detailBox .dthumbs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  gap: 7px !important;
+  margin-top: 9px !important;
+  padding: 2px 2px 5px !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(111, 139, 255, 0.42) transparent !important;
+}
+
+#detailBox .dthumbs::-webkit-scrollbar {
+  height: 4px !important;
+}
+
+#detailBox .dthumbs::-webkit-scrollbar-thumb {
+  background: rgba(111, 139, 255, 0.42) !important;
+  border-radius: 999px !important;
+}
+
+#detailBox .dthumbs img {
+  flex: 0 0 54px !important;
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 9px !important;
+  object-fit: cover !important;
+  background: #05080f !important;
+}
+
+/* 16D. Tombol Sortir 1 Baris Horizontal Rapi di HP (👑 Sultan Tidak Jatuh ke Baris 2) */
+@media (max-width: 640px) {
+  .rs-sort-bar {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 2px 2px 4px !important;
+    gap: 6px !important;
+  }
+  .rs-sort-bar::-webkit-scrollbar {
+    display: none !important;
+  }
+  .rs-sort-pill {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* 16E. Keranjang Lebih Nyaman di Jari Anak-Anak + Thumbnail Produk */
+#cartModal .mrow .cart-thumb {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  border-radius: 9px !important;
+  object-fit: cover !important;
+  background: #05080f !important;
+  border: 1px solid rgba(165, 224, 255, 0.22) !important;
+  flex-shrink: 0 !important;
+}
+
+#cartModal .cqty-btn {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 16px !important;
+}
+
+#cartModal .mrow .del {
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+}
+
+#cartModal .mactions button {
+  min-height: 44px !important;
+  font-size: 13.5px !important;
+}
+
+/* 16F. Tap-to-Zoom Fullscreen HD Lightbox di Detail Produk (0 Request Tambahan ke Supabase) */
+#detailBox .detailimg {
+  cursor: zoom-in !important;
+}
+
+#detailBox .detail-zoom-pill {
+  position: absolute !important;
+  bottom: 8px !important;
+  right: 8px !important;
+  z-index: 6 !important;
+  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(165, 224, 255, 0.45) !important;
+  background: rgba(6, 10, 24, 0.82) !important;
+  color: #f1f6ff !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+}
+
+#detailBox .detail-zoom-pill:hover {
+  border-color: #f3d27a !important;
+  color: #fde68a !important;
+}
+
+.detail-lb-overlay {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10100 !important;
+  background: rgba(3, 6, 16, 0.96) !important;
+  flex-direction: column !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.detail-lb-overlay .dlb-top {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 4px 6px 10px !important;
+}
+
+.detail-lb-overlay .dlb-cap {
+  color: #f1f6ff !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.detail-lb-overlay .dlb-close {
+  flex-shrink: 0 !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(208, 240, 255, 0.5) !important;
+  background: rgba(15, 23, 48, 0.9) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+
+.detail-lb-overlay .dlb-stage {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.detail-lb-overlay .dlb-img {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7) !important;
+}
+
+.detail-lb-overlay .dlb-nav {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 4 !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(208, 240, 255, 0.4) !important;
+  background: rgba(8, 14, 32, 0.86) !important;
+  color: #ffffff !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+
+.detail-lb-overlay .dlb-nav.l { left: 8px !important; }
+.detail-lb-overlay .dlb-nav.r { right: 8px !important; }

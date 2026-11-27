@@ -194,6 +194,29 @@
 .flashsec .fnav.fl { left: 4px; }
 .flashsec .fnav.fr { right: 4px; }
 
+@media (min-width: 769px) {
+  body .flashsec .flashhead {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    padding: 9px 16px !important;
+  }
+  body .flashsec .flashhead h3,
+  body .flashsec .flashhead .fomo,
+  body .flashsec .flashhead .arrow,
+  body .flashsec .flashhead .timer {
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  body .flashsec .flashhead::after {
+    margin-left: 4px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
 .flashsec .flashhead::after {
   content: "Geser 👉";
   margin-left: auto;
@@ -201,6 +224,7 @@
   font-weight: 700;
   color: #9fc4ff;
   white-space: nowrap;
+  flex-shrink: 0;
   will-change: transform, opacity;
   animation: swipe-hint 1.8s ease-in-out infinite;
 }

@@ -939,6 +939,8 @@ function itemCard(categories, i, j){
 
       <button class="wishbtn${isWished(item.name) ? " on" : ""}" data-wish="${encodeURIComponent(item.name)}" onclick="event.stopPropagation();toggleWish('${page}',${i},${j})">${isWished(item.name) ? "❤️" : "🤍"}</button>
 
+      ${item.images.length > 1 ? `<span class="photo-cnt-pill" aria-label="${item.images.length} foto">📷 ${item.images.length}</span>` : ``}
+
       ${thumbTag(item.images[0], `id="carousel-${i}-${j}" alt="${item.name}" loading="lazy"`)}
 
       <button class="mnav l" onclick="event.stopPropagation();carouselPrev(${i},${j})">❮</button>
@@ -1089,32 +1091,36 @@ function paintItems(preserveScrollPosition){
       </div>`
     : ``;
 
+  const readyTotal = category.items.filter(it => (Number(it.stock) || 0) > 0).length;
+  const countSub = (readyTotal > 0 && readyTotal < category.items.length)
+    ? `${readyTotal} ready • ${category.items.length} total`
+    : `${category.items.length} item`;
+
   document.getElementById("pageTitle").innerHTML = `<button class="backbtn" onclick="render()">${tr("back")}</button>` + catHero + `
 
-    <h2>${category.name}</h2><p>${category.items.length} item</p>` + quickCatPillsHTML + sortBarHTML;
+    <h2>${category.name}</h2><p>${countSub}</p>` + quickCatPillsHTML + sortBarHTML;
 
   const sortedIndices = category.items.map((_, idx) => idx);
-  if (currentSortMode !== 'default') {
-    sortedIndices.sort((idxA, idxB) => {
-      const a = category.items[idxA];
-      const b = category.items[idxB];
-      const availA = (Number(a.stock) || 0) > 0 ? 1 : 0;
-      const availB = (Number(b.stock) || 0) > 0 ? 1 : 0;
-      if (availB !== availA) return availB - availA;
-      if (currentSortMode === 'popular') {
-        const soldDiff = (Number(b.sold) || 0) - (Number(a.sold) || 0);
-        if (soldDiff !== 0) return soldDiff;
-        return (Number(b.dilihat) || 0) - (Number(a.dilihat) || 0);
-      }
-      if (currentSortMode === 'cheap') {
-        return (Number(a.price) || 0) - (Number(b.price) || 0);
-      }
-      if (currentSortMode === 'expensive') {
-        return (Number(b.price) || 0) - (Number(a.price) || 0);
-      }
-      return idxA - idxB;
-    });
-  }
+  // Selalu prioritaskan stok READY di paling atas (SOLD otomatis turun ke bawah)
+  sortedIndices.sort((idxA, idxB) => {
+    const a = category.items[idxA];
+    const b = category.items[idxB];
+    const availA = (Number(a.stock) || 0) > 0 ? 1 : 0;
+    const availB = (Number(b.stock) || 0) > 0 ? 1 : 0;
+    if (availB !== availA) return availB - availA;
+    if (currentSortMode === 'popular') {
+      const soldDiff = (Number(b.sold) || 0) - (Number(a.sold) || 0);
+      if (soldDiff !== 0) return soldDiff;
+      return (Number(b.dilihat) || 0) - (Number(a.dilihat) || 0);
+    }
+    if (currentSortMode === 'cheap') {
+      return (Number(a.price) || 0) - (Number(b.price) || 0);
+    }
+    if (currentSortMode === 'expensive') {
+      return (Number(b.price) || 0) - (Number(a.price) || 0);
+    }
+    return idxA - idxB;
+  });
 
   document.getElementById("products").innerHTML =
 
@@ -1261,7 +1267,15 @@ function toggleDetailDescSheet(force){
   }
   if(next){
     const body = db.querySelector(".detail-paper-body");
-    if(body) body.scrollTop = 0;
+    if(body){
+      body.scrollTop = 0;
+      requestAnimationFrame(function(){
+        const hint = db.querySelector(".dpf-scroll-hint");
+        if(hint){
+          hint.style.display = (body.scrollHeight > body.clientHeight + 8) ? "inline" : "none";
+        }
+      });
+    }
   }
 }
 window.toggleDetailDescSheet = toggleDetailDescSheet;
@@ -1273,6 +1287,68 @@ function closeDetailPaperBtn(){
   }
 }
 window.closeDetailPaperBtn = closeDetailPaperBtn;
+
+function openDetailLightbox(idx){
+  if(!detailCur) return;
+  try {
+    const cats = catsOf(detailCur.page);
+    const category = cats[detailCur.i];
+    const item = category.items[detailCur.j];
+    const files = (item.images && item.images.length) ? item.images : [(item.img || category.img)];
+    const k = Math.max(0, Math.min(typeof idx === "number" ? idx : (detailCur.k || 0), files.length - 1));
+    let lb = document.getElementById("detailLightbox");
+    if(!lb){
+      lb = document.createElement("div");
+      lb.id = "detailLightbox";
+      lb.className = "detail-lb-overlay";
+      lb.setAttribute("role", "dialog");
+      lb.setAttribute("aria-modal", "true");
+      lb.setAttribute("aria-label", "Preview Foto Full HD");
+      lb.addEventListener("click", function(ev){ if(ev.target === lb) closeDetailLightbox(); });
+      document.body.appendChild(lb);
+    }
+    lb.dataset.idx = String(k);
+    const navHtml = files.length > 1
+      ? `<button type="button" class="dlb-nav l" onclick="stepDetailLightbox(-1)" aria-label="Foto sebelumnya">❮</button>
+         <button type="button" class="dlb-nav r" onclick="stepDetailLightbox(1)" aria-label="Foto berikutnya">❯</button>`
+      : ``;
+    lb.innerHTML = `
+      <div class="dlb-top">
+        <span class="dlb-cap">${escDetailText(item.name)}${files.length > 1 ? ` · ${k + 1}/${files.length}` : ``}</span>
+        <button type="button" class="dlb-close" onclick="closeDetailLightbox()" aria-label="Tutup zoom">✕</button>
+      </div>
+      <div class="dlb-stage">
+        ${navHtml}
+        <img class="dlb-img" src="${fixImg(files[k])}" alt="${escDetailText(item.name)}" decoding="async" onerror="imgErr(this)">
+      </div>`;
+    lb.style.display = "flex";
+  } catch(e){}
+}
+function stepDetailLightbox(delta){
+  if(!detailCur) return;
+  const cats = catsOf(detailCur.page);
+  const category = cats[detailCur.i];
+  const item = category.items[detailCur.j];
+  const files = (item.images && item.images.length) ? item.images : [(item.img || category.img)];
+  const lb = document.getElementById("detailLightbox");
+  const cur = lb ? Number(lb.dataset.idx || 0) : (detailCur.k || 0);
+  const next = (cur + delta + files.length) % files.length;
+  detailCur.k = next;
+  openDetailLightbox(next);
+}
+function closeDetailLightbox(){
+  const lb = document.getElementById("detailLightbox");
+  if(lb) lb.style.display = "none";
+}
+window.openDetailLightbox = openDetailLightbox;
+window.stepDetailLightbox = stepDetailLightbox;
+window.closeDetailLightbox = closeDetailLightbox;
+document.addEventListener("keydown", function(ev){
+  if(ev.key === "Escape"){
+    const lb = document.getElementById("detailLightbox");
+    if(lb && lb.style.display === "flex"){ closeDetailLightbox(); }
+  }
+});
 
 /* ===== Per-item Product Schema Injection (Rich Snippets) ===== */
 
@@ -1396,9 +1472,11 @@ function renderDetail(){
 
           <div style="position:relative;">
 
-            <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${nameEsc}" loading="lazy" decoding="async" onerror="imgErr(this)">
+            <img class="detailimg" src="${fixImg(files[k])}" width="480" height="480" alt="${nameEsc}" loading="lazy" decoding="async" onclick="openDetailLightbox(${k})" title="Klik untuk Zoom Full HD" onerror="imgErr(this)">
 
             <span class="viewpill">👁 ${Number(item.dilihat || 0).toLocaleString("id-ID")}</span>
+
+            <button type="button" class="detail-zoom-pill" onclick="openDetailLightbox(${k})" aria-label="Perbesar foto Full HD">🔍 Zoom HD</button>
 
             ${item.stock === 0 ? `<div class="soldstamp"><b>SOLD</b></div>` : ``}
 
@@ -1518,7 +1596,7 @@ function renderDetail(){
 
         <div class="detail-paper-foot">
 
-          <span class="dpf-info">${wordCount.toLocaleString("id-ID")} kata • ${displayDesc.length.toLocaleString("id-ID")} karakter • Scroll ke bawah ↓</span>
+          <span class="dpf-info">${wordCount.toLocaleString("id-ID")} kata • ${displayDesc.length.toLocaleString("id-ID")} karakter<span class="dpf-scroll-hint" style="display:none;"> • Scroll ke bawah ↓</span></span>
 
           <button type="button" class="dpf-back-btn" onclick="toggleDetailDescSheet(false)">Tutup Kertas ✕</button>
 
@@ -2324,7 +2402,8 @@ function checkout(){
 
     totalPrice += sub;
 
-    let itemImage = fixImg(item.img || item.categoryImg);
+    let itemImage = fixImg(item.img || (item.images && item.images[0]) || item.categoryImg);
+    let itemThumb = thumbOf(itemImage);
 
     const qtyTag = g.qty > 1 ? ` <span style="color:#f3d27a;">(${g.qty}×)</span>` : "";
 
@@ -2332,19 +2411,29 @@ function checkout(){
 
       <div class="mrow">
 
-        <img src="${itemImage}" alt="${item.name}" width="56" height="56" loading="lazy" decoding="async" onerror="imgErr(this)">
+        <img src="${itemThumb}" data-full="${itemImage}" alt="${escDetailText(item.name)}" width="56" height="56" loading="lazy" decoding="async" onerror="thumbErr(this)">
 
-        <div class="grow"><strong>${index+1}. ${item.name}${qtyTag}</strong><br>${formatCurrency(sub)}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
+        <div class="grow"><strong>${index+1}. ${escDetailText(item.name)}${qtyTag}</strong><br>${formatCurrency(sub)}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
       </div>`;
 
   });
 
+  const isAccountOnly = cart.length > 0 && cart.every(p => String(p.page || "") === "akun");
+  const inputLabel = isAccountOnly
+    ? "📝 Nama / Catatan Pembeli (Opsional untuk Beli Akun):"
+    : "🎮 Username Roblox (Untuk Pengiriman Item / Topup):";
+  const inputPlaceholder = isAccountOnly
+    ? "Boleh kosong atau tulis catatan untuk admin"
+    : "Contoh: BREAKxBooy (tanpa @)";
+
   let savedRbxUser = "";
-  try { savedRbxUser = String(localStorage.getItem("rs_rbx_user") || "").replace(/"/g, "&quot;"); } catch(e){}
+  if(!isAccountOnly){
+    try { savedRbxUser = String(localStorage.getItem("rs_rbx_user") || "").replace(/^@+/, "").replace(/"/g, "&quot;"); } catch(e){}
+  }
   previewHTML += `<div class="mtotal">💰 TOTAL: Rp ${totalPrice.toLocaleString("id-ID")}<br><span>📦 ${cart.length} item</span></div>
-    <div style="margin:10px 0 4px;text-align:left;background:rgba(16,28,56,0.75);border:1px solid rgba(114,151,255,0.3);border-radius:10px;padding:9px 12px;">
-      <label for="checkoutRbxUser" style="display:block;font-size:11.5px;font-weight:700;color:#9bb5ff;margin-bottom:5px;">🎮 Username Roblox (Untuk Pengiriman Item / Topup):</label>
-      <input id="checkoutRbxUser" type="text" value="${savedRbxUser}" placeholder="Contoh: @BREAKxBooy" autocomplete="off" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(153,178,255,0.28);background:#081020;color:#fff;font-size:13.5px;outline:none;box-sizing:border-box;">
+    <div style="margin:10px 0 4px;text-align:left;background:rgba(16,28,56,0.75);border:1px solid rgba(114,151,255,0.3);border-radius:10px;padding:10px 12px;">
+      <label for="checkoutRbxUser" style="display:block;font-size:12px;font-weight:700;color:#9bb5ff;margin-bottom:6px;">${inputLabel}</label>
+      <input id="checkoutRbxUser" type="text" value="${savedRbxUser}" placeholder="${inputPlaceholder}" autocomplete="off" style="width:100%;min-height:42px;padding:9px 11px;border-radius:9px;border:1px solid rgba(153,178,255,0.32);background:#081020;color:#fff;font-size:14px;outline:none;box-sizing:border-box;">
     </div>`;
   previewHTML += `<div style="margin:10px 0;padding:10px 12px;border-radius:11px;background:rgba(37,99,235,0.14);border:1px solid rgba(96,165,250,0.32);font-size:12px;color:#cbd5e1;line-height:1.5;text-align:left;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:4px;">
@@ -2379,8 +2468,9 @@ function closeCheckoutPreview(){ const m = document.getElementById('checkoutModa
 function sendToAdmin(){
   if(cart.length==0){ alert(tr("kosong")); return; }
   const rbxInp = document.getElementById("checkoutRbxUser");
-  const rbxUser = rbxInp ? String(rbxInp.value || "").trim() : "";
-  try { if(rbxUser) localStorage.setItem("rs_rbx_user", rbxUser); } catch(e){}
+  const isAccountOnly = cart.length > 0 && cart.every(p => String(p.page || "") === "akun");
+  const rbxUser = rbxInp ? String(rbxInp.value || "").trim().replace(/^@+/, "") : "";
+  try { if(rbxUser && !isAccountOnly) localStorage.setItem("rs_rbx_user", rbxUser); } catch(e){}
   if(typeof gtag === "function"){
     const totalValue = cart.reduce((s, p) => s + (p.price || 0), 0);
     gtag("event", "kirim_ke_admin", { jumlah_item: cart.length, value: totalValue, currency: "IDR" }); if (window.RS_Pixels) RS_Pixels.mapEvent("kirim_ke_admin", { jumlah_item: cart.length, value: totalValue, currency: "IDR" });
@@ -2392,7 +2482,7 @@ function sendToAdmin(){
     const qtySuffix = g.qty > 1 ? " x" + g.qty : "";
     text += "- " + g.item.name + qtySuffix + " (Rp " + sub.toLocaleString("id-ID") + ")%0A";
   });
-  if(rbxUser){ text += "Username Roblox: " + encodeURIComponent(rbxUser) + "%0A"; }
+  if(rbxUser){ text += (isAccountOnly ? "Catatan / Nama: " : "Username Roblox: ") + encodeURIComponent(rbxUser) + "%0A"; }
   if(cart.length > 3){ catatOrder(rbxUser); closeCheckoutPreview(); window.open("https://wa.me/6289664299571?text="+text); return; }
   // Aturan nomor khusus hanya untuk item non-akun (nama akun mengandung "steal" tapi tetap ke admin utama).
   // Keranjang lama tanpa info halaman tetap pakai aturan lama.
@@ -2466,12 +2556,16 @@ function openCartModal(){
     const maxStock = Number(item.stock);
     const atMax = Number.isFinite(maxStock) && maxStock > 0 && g.qty >= maxStock;
     const unitHint = g.qty > 1 ? `<small style="color:#94a3b8;font-weight:600;margin-left:5px;">(${g.qty}× ${formatCurrency(item.price)})</small>` : "";
+    const cartFullImg = fixImg(item.img || (item.images && item.images[0]) || item.categoryImg);
+    const cartThumbImg = thumbOf(cartFullImg);
 
     html += `
 
       <div class="mrow">
 
-        <div class="grow"><strong>${gi+1}. ${item.name}</strong><br><span style="color:var(--blue2);font-weight:600;">${formatCurrency(sub)}</span>${unitHint}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
+        <img class="cart-thumb" src="${cartThumbImg}" data-full="${cartFullImg}" alt="${escDetailText(item.name)}" width="48" height="48" loading="lazy" decoding="async" onerror="thumbErr(this)">
+
+        <div class="grow"><strong>${gi+1}. ${escDetailText(item.name)}</strong><br><span style="color:var(--blue2);font-weight:600;">${formatCurrency(sub)}</span>${unitHint}${rmFmt(sub) ? `<br><small class="rm">${rmFmt(sub)}</small>` : ``}</div>
 
         <div class="cart-row-acts">
           <div class="cqty-wrap" aria-label="Atur jumlah">

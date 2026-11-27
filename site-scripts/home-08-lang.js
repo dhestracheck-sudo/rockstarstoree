@@ -5,7 +5,7 @@ const I18N = {
 
 id: {
 
-search_ph: "Cari item, misal: moon bloom, robux...", cart: "🛒 Keranjang",
+search_ph: "Cari akun, pet, robux...", cart: "🛒 Keranjang",
 
 kicker: "#1 STORE BRAINROT TERLENGKAP DI INDONESIA DAN MALAYSIA",
 
@@ -41,7 +41,7 @@ hubungi: "Hubungi admin untuk harga", more_a: "Lihat Selengkapnya", more_b: "lag
 
 tutup: "Tutup", lihat: "Lihat", checkout: "Checkout", batal: "Batal", cart_title: "📋 Keranjang Saya",
 
-lanjut: "Lanjut Belanja", preview: "📸 Preview Pesanan", kirim: "✓ Kirim ke Admin",
+lanjut: "Lanjut Belanja", preview: "🧾 Ringkasan Pesanan", kirim: "✓ Kirim ke Admin",
 
 kosong: "Keranjang kosong!", habis_alert: "Maaf, item ini sudah habis!",
 
@@ -85,7 +85,7 @@ nav_testi: "Testimoni", rc_bub: "Butuh bantuan? Chat <b>Min Rock</b> aja 💬",
 
 en: {
 
-search_ph: "Search items, e.g.: moon bloom, robux...", cart: "🛒 Cart",
+search_ph: "Search accounts, pets, robux...", cart: "🛒 Cart",
 
 kicker: "#1 MOST COMPLETE BRAINROT STORE IN INDONESIA AND MALAYSIA",
 
@@ -585,6 +585,6 @@ function toggleCurrencyMenu(e){
 
 function formatCurrency(idr){
   var num = Math.round(Number(idr) || 0).toLocaleString("id-ID");
-  return '<small class="curr-prefix">Rp</small>' + num;
+  return '<small class="curr-prefix">Rp </small>' + num;
 }
 
