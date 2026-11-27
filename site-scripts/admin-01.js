@@ -94,9 +94,22 @@ function makeTinyThumb(blob){
     } catch(e){ resolve(null); }
   });
 }
-const ADMIN_PIN = "112233"; // <-- GANTI PIN INI
-const ADMIN_V = "v2026.10.28.1";
+const ADMIN_V = "v2026.11.28-PRO";
 document.getElementById("adminV").textContent = "(" + ADMIN_V + ")";
+
+function adminImgVariant(url, prefix){
+  const u = String(url || "").trim();
+  if(!u) return "";
+  const m = u.match(/^(.*\/storage\/v1\/object\/public\/foto\/)(?:thumb_|tiny_)?([^/?#]+)([?#].*)?$/i);
+  if(!m) return u;
+  return m[1] + prefix + "_" + m[2] + (m[3] || "");
+}
+function adminTinyImg(url){ return adminImgVariant(url, "tiny"); }
+function adminThumbImg(url){ return adminImgVariant(url, "thumb"); }
+
+function notifyToast(msg, type){
+  if(typeof window.showAdminToast === "function") window.showAdminToast(msg, type);
+}
 
 function CURSHEET(){
   const s = document.getElementById("sheetSel");
@@ -120,32 +133,57 @@ function stickSync(){
 }
 window.addEventListener("resize", stickSync);
 
-function unlock(){
+async function unlock(isAutoRestore){
   const pinEl = document.getElementById("pinInput");
   const errEl = document.getElementById("pinError");
-  const val = pinEl ? pinEl.value : "";
-  if(val === ADMIN_PIN){
-    if(errEl) errEl.textContent = "";
-    try { sessionStorage.setItem(ADMIN_SESSION_PIN_KEY, val); } catch(_){}
-    const pinCard = document.getElementById("pinCard");
-    if(pinCard) pinCard.style.display = "none";
-    const ab = document.getElementById("analTopBtn");
-    if(ab) ab.style.display = "inline-flex";
-    const lb = document.getElementById("lockAdminBtn");
-    if(lb) lb.style.display = "inline-flex";
-    const sb = document.getElementById("sheetBar");
-    if(sb) sb.style.display = "flex";
-    const ws = document.getElementById("adminWorkspace");
-    if(ws) ws.style.display = "block";
-    stickSync();
-    loadItems();
-    let curTab = "produk";
-    try { curTab = sessionStorage.getItem("rs_admin_active_tab_v1") || "produk"; } catch(_){}
-    if(typeof window.openAdminTab === "function") window.openAdminTab(curTab);
-  } else {
-    if(errEl) errEl.textContent = "PIN salah. Coba lagi.";
-    else alert("PIN salah.");
-    if(pinEl){ pinEl.focus(); pinEl.select(); }
+  const btn = document.getElementById("unlockBtn");
+  const val = String(pinEl ? pinEl.value : "").trim();
+  if(!val){
+    if(errEl) errEl.textContent = "Masukkan PIN terlebih dahulu.";
+    if(pinEl) pinEl.focus();
+    return;
+  }
+  if(btn){ btn.disabled = true; btn.textContent = "Memeriksa PIN..."; }
+  if(errEl) errEl.textContent = "";
+  try {
+    const resp = await fetch("/api/admin-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: val }),
+      cache: "no-store"
+    });
+    const data = await resp.json().catch(() => ({ ok: false }));
+    if(resp.ok && data && data.ok){
+      try { sessionStorage.setItem(ADMIN_SESSION_PIN_KEY, val); } catch(_){}
+      const pinCard = document.getElementById("pinCard");
+      if(pinCard) pinCard.style.display = "none";
+      const ab = document.getElementById("analTopBtn");
+      if(ab) ab.style.display = "inline-flex";
+      const lb = document.getElementById("lockAdminBtn");
+      if(lb) lb.style.display = "inline-flex";
+      const sb = document.getElementById("sheetBar");
+      if(sb) sb.style.display = "flex";
+      const ws = document.getElementById("adminWorkspace");
+      if(ws) ws.style.display = "block";
+      stickSync();
+      loadItems();
+      let curTab = "produk";
+      try { curTab = sessionStorage.getItem("rs_admin_active_tab_v1") || "produk"; } catch(_){}
+      if(typeof window.openAdminTab === "function") window.openAdminTab(curTab);
+      if(!isAutoRestore) notifyToast("🔓 Panel Admin terbuka!", "ok");
+    } else {
+      if(isAutoRestore){
+        try { sessionStorage.removeItem(ADMIN_SESSION_PIN_KEY); } catch(_){}
+        if(pinEl) pinEl.value = "";
+      } else {
+        if(errEl) errEl.textContent = (data && data.error) || "PIN salah. Coba lagi.";
+        if(pinEl){ pinEl.focus(); pinEl.select(); }
+      }
+    }
+  } catch(e){
+    if(errEl) errEl.textContent = "Gagal menghubungi server verifikasi. Cek koneksi.";
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = "Buka Panel"; }
   }
 }
 
@@ -611,6 +649,7 @@ function saveAll(){
   const name = document.getElementById("itemSel").value;
   const st = document.getElementById("statusAll");
   const btn = document.getElementById("saveAllBtn");
+  const stickyBtn = document.getElementById("dirtySaveBtn");
   if(!name){ st.innerHTML = '<span class="err">Pilih barang dulu.</span>'; return; }
   const curObj = ALL_ITEMS.find(x => String(x.name || "").trim() === name);
   const priceRaw = document.getElementById("priceInput").value;
@@ -620,79 +659,139 @@ function saveAll(){
   const descRaw = document.getElementById("descInput").value.trim();
   const newName = document.getElementById("nameInput").value.trim();
   const newCat = (document.getElementById("editCatSel")?.value || "").trim();
-  const jobs = [];
+
+  const patch = {};
+  const changedLabels = [];
+
   if(priceRaw !== ""){
-    if(!(Number(priceRaw) > 0)){ st.innerHTML = '<span class="err">Harga tidak valid.</span>'; return; }
-    jobs.push({ col: 2, value: Number(priceRaw), label: "harga" });
+    const v = Number(priceRaw);
+    if(!(v > 0)){ st.innerHTML = '<span class="err">Harga tidak valid.</span>'; notifyToast("Harga harus lebih dari 0.", "err"); return; }
+    if(!curObj || Number(curObj.price) !== v){ patch.price = v; changedLabels.push("harga"); }
   }
   if(stockRaw !== ""){
-    if(isNaN(Number(stockRaw))){ st.innerHTML = '<span class="err">Stok tidak valid.</span>'; return; }
-    jobs.push({ col: 3, value: Number(stockRaw), label: "stok" });
+    const v = Number(stockRaw);
+    if(isNaN(v) || v < 0){ st.innerHTML = '<span class="err">Stok tidak valid.</span>'; notifyToast("Stok tidak valid.", "err"); return; }
+    if(!curObj || Number(curObj.stock) !== v){
+      patch.stock = v;
+      patch.soldout = v <= 0 ? "YA" : "";
+      changedLabels.push("stok");
+    }
   }
   if(soldRaw !== ""){
-    if(isNaN(Number(soldRaw))){ st.innerHTML = '<span class="err">Terjual tidak valid.</span>'; return; }
-    jobs.push({ col: "sold", value: Number(soldRaw), label: "terjual" });
+    const v = Number(soldRaw);
+    if(isNaN(v) || v < 0){ st.innerHTML = '<span class="err">Terjual tidak valid.</span>'; notifyToast("Terjual tidak valid.", "err"); return; }
+    if(!curObj || Number(curObj.sold || 0) !== v){ patch.sold = v; changedLabels.push("terjual"); }
   }
   if(coretRaw !== ""){
-    if(isNaN(Number(coretRaw)) || Number(coretRaw) < 0){ st.innerHTML = '<span class="err">Harga coret tidak valid.</span>'; return; }
-    jobs.push({ col: "coret", value: Number(coretRaw), label: "coret" });
+    const v = Number(coretRaw);
+    if(isNaN(v) || v < 0){ st.innerHTML = '<span class="err">Harga coret tidak valid.</span>'; notifyToast("Harga coret tidak valid.", "err"); return; }
+    if(!curObj || Number(curObj.coret || 0) !== v){ patch.coret = v; changedLabels.push("coret"); }
   } else if(curObj && Number(curObj.coret) > 0){
-    jobs.push({ col: "coret", value: 0, label: "coret" });
+    patch.coret = 0; changedLabels.push("coret");
   }
-  jobs.push({ col: "deskripsi", value: descRaw, label: "deskripsi" });
+  if(!curObj || String(curObj.deskripsi || "").trim() !== descRaw){
+    patch.deskripsi = descRaw; changedLabels.push("deskripsi");
+  }
   if(newCat && curObj && newCat !== String(curObj.kategori || "").trim()){
-    jobs.push({ col: "kategori", value: newCat, label: "kategori" });
+    patch.kategori = newCat; changedLabels.push("kategori");
   }
-  if(newName && newName !== name) jobs.push({ col: 1, value: newName, label: "nama" });
-  if(!jobs.length){ st.innerHTML = '<span class="err">Tidak ada perubahan (isi dulu yang mau diganti).</span>'; return; }
+  if(newName && newName !== name){
+    patch.name = newName; changedLabels.push("nama");
+  }
+
+  if(!changedLabels.length){
+    st.innerHTML = '<span class="ok">✓ Tidak ada perubahan baru.</span>';
+    notifyToast("Semua data sudah tersimpan.", "info");
+    if(typeof window.syncAdminDirtyState === "function") window.syncAdminDirtyState();
+    return;
+  }
+
+  const t0 = Date.now();
   btn.disabled = true;
-  st.textContent = "Menyimpan 1/" + jobs.length + "...";
-  let chain = Promise.resolve(true);
-  const gagal = [];
-  jobs.forEach((jb, idx) => {
-    chain = chain.then(ok => {
-      st.textContent = "Menyimpan " + (idx+1) + "/" + jobs.length + " (" + jb.label + ")...";
-      // nama barang bisa berubah di tengah jalan: selalu pakai nama terbaru
-      const cur = (idx > 0 && jobs[idx-1].col === 1) ? jobs[idx-1].value : document.getElementById("itemSel").value;
-      return postRetry({ action: "set", item_name: idx === 0 ? name : cur, col: jb.col, value: jb.value, sheet: CURSHEET() }, 3).then(d => {
-        if(d.result === "success") return true;
-        return verifySet(idx === 0 ? name : cur, jb.col, jb.value).then(sama => {
-          if(sama){ jb.verified = true; return true; }
-          gagal.push(jb.label + " (" + (d.result || "?") + ")");
-          return false;
-        });
-      });
-    });
-  });
-  chain.then(() => {
+  if(stickyBtn) stickyBtn.disabled = true;
+  st.textContent = "Menyimpan " + changedLabels.join(", ") + " (1× kilat)...";
+
+  postRetry({ action: "setmany", item_name: name, patch: patch, sheet: CURSHEET() }, 3).then(d => {
     btn.disabled = false;
-    if(!gagal.length){
-      const v = jobs.some(jb => jb.verified) ? ' (terverifikasi)' : '';
-      st.innerHTML = '<span class="ok">✅ Semua tersimpan berbarengan!' + v + '</span>';
-      let finalName = name;
-      jobs.forEach(jb => {
-        if(jb.col === 1){
-          updItem(finalName, { name: jb.value });
-          const sel = document.getElementById("itemSel");
-          const opt = Array.from(sel.options).find(p => p.value === finalName);
-          if(opt){ opt.value = jb.value; opt.textContent = String(jb.value).slice(0, 70); }
-          finalName = jb.value;
-          sel.value = finalName;
-        }
-        else if(jb.col === 2) updItem(finalName, { price: jb.value });
-        else if(jb.col === 3) updItem(finalName, { stock: jb.value });
-        else if(jb.col === "sold") updItem(finalName, { sold: jb.value });
-        else if(jb.col === "coret") updItem(finalName, { coret: jb.value });
-        else if(jb.col === "deskripsi") updItem(finalName, { deskripsi: jb.value });
-        else if(jb.col === "kategori") updItem(finalName, { kategori: jb.value });
-      });
+    if(stickyBtn) stickyBtn.disabled = false;
+    if(d && d.result === "success"){
+      const elapsed = ((Date.now() - t0) / 1000).toFixed(2);
+      const finalName = patch.name || name;
+      if(patch.name){
+        const sel = document.getElementById("itemSel");
+        const opt = Array.from(sel.options).find(p => p.value === name);
+        if(opt){ opt.value = finalName; opt.textContent = String(finalName).slice(0, 70); }
+        updItem(name, patch);
+        sel.value = finalName;
+      } else {
+        updItem(name, patch);
+      }
       document.getElementById("nameInput").value = finalName;
       syncAfterProduct(finalName);
+      st.innerHTML = '<span class="ok">✅ Tersimpan ' + changedLabels.length + ' perubahan (' + elapsed + ' dtk)!</span>';
+      notifyToast("✅ Tersimpan (" + changedLabels.join(", ") + ") • " + elapsed + " dtk", "ok");
+      if(typeof window.syncAdminDirtyState === "function") window.syncAdminDirtyState();
+      if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
     } else {
-      st.innerHTML = '<span class="err">Gagal: ' + gagal.join(" | ") + ' — tekan 🔄 Muat ulang lalu coba lagi.</span>';
+      const errMsg = (d && d.result) || "gagal simpan";
+      st.innerHTML = '<span class="err">Gagal: ' + errMsg + ' — tekan 🔄 Muat ulang lalu coba lagi.</span>';
+      notifyToast("❌ " + errMsg, "err");
     }
-  }).catch(() => { btn.disabled = false; st.innerHTML = '<span class="err">Gagal kirim, cek koneksi.</span>'; });
+  }).catch(() => {
+    btn.disabled = false;
+    if(stickyBtn) stickyBtn.disabled = false;
+    st.innerHTML = '<span class="err">Gagal kirim, cek koneksi.</span>';
+    notifyToast("❌ Gagal kirim, cek koneksi internet.", "err");
+  });
 }
+
+function quickToggleSold(){
+  const name = document.getElementById("itemSel")?.value || "";
+  if(!name) return;
+  const curObj = ALL_ITEMS.find(x => String(x.name || "").trim() === name);
+  if(!curObj) return;
+  const curStk = Number(curObj.stock);
+  const isSold = (Number.isFinite(curStk) && curStk <= 0) || /^(ya|y|yes|habis|sold)/i.test(String(curObj.soldout || "").trim());
+  const nextStock = isSold ? 1 : 0;
+  const nextSoldout = isSold ? "" : "YA";
+  const btn = document.getElementById("quickSoldBtn");
+  if(btn) btn.disabled = true;
+  postRetry({ action: "setmany", item_name: name, patch: { stock: nextStock, soldout: nextSoldout }, sheet: CURSHEET() }, 2).then(d => {
+    if(btn) btn.disabled = false;
+    if(d && d.result === "success"){
+      updItem(name, { stock: nextStock, soldout: nextSoldout });
+      const stockIn = document.getElementById("stockInput");
+      if(stockIn) stockIn.value = nextStock;
+      syncAfterProduct(name);
+      if(typeof window.syncAdminDirtyState === "function") window.syncAdminDirtyState();
+      if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
+      notifyToast(nextStock === 0 ? "🔴 Ditandai HABIS / SOLD!" : "🟢 Diaktifkan READY (Stok 1)!", "ok");
+    } else {
+      notifyToast("❌ Gagal ubah status stok.", "err");
+    }
+  }).catch(() => { if(btn) btn.disabled = false; notifyToast("❌ Gagal koneksi.", "err"); });
+}
+window.quickToggleSold = quickToggleSold;
+
+function duplicateCurrentProduct(){
+  const name = document.getElementById("itemSel")?.value || "";
+  const o = ALL_ITEMS.find(x => String(x.name || "").trim() === name);
+  if(!o){ notifyToast("Pilih produk dulu untuk diduplikat.", "warn"); return; }
+  if(typeof window.toggleAddProdDrawer === "function") window.toggleAddProdDrawer(true);
+  const setVal = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  setVal("addName", name + " (Copy)");
+  setVal("addCatSel", String(o.kategori || "").trim());
+  setVal("addPrice", Number(o.price) || "");
+  setVal("addStock", Math.max(1, Number(o.stock) || 1));
+  setVal("addCoret", Number(o.coret) > 0 ? Number(o.coret) : "");
+  setVal("addDesc", String(o.deskripsi || ""));
+  const descEl = document.getElementById("addDesc");
+  if(descEl) descEl.dispatchEvent(new Event("input", { bubbles: true }));
+  const nmEl = document.getElementById("addName");
+  if(nmEl){ setTimeout(() => { nmEl.focus(); nmEl.select(); }, 60); }
+  notifyToast("📋 Data disalin ke form Produk Baru — tinggal ubah nama & foto!", "info");
+}
+window.duplicateCurrentProduct = duplicateCurrentProduct;
 
 function renameItem(){
   // digabung ke saveAll (tombol hijau) — fungsi lama tidak dipakai
@@ -743,11 +842,18 @@ function updateProductCatalogSelection(){
   priceEl.textContent = product ? "Rp " + (Number(product.price) || 0).toLocaleString("id-ID") : "";
   const src = product ? imgRawOf(name).v.split("|").map(s => s.trim()).filter(Boolean)[0] || "" : "";
   if(src){
-    imageEl.src = src;
+    const tinySrc = adminTinyImg(src);
+    const thumbSrc = adminThumbImg(src);
+    imageEl.dataset.fbStep = "0";
+    imageEl.src = tinySrc;
     imageEl.alt = "Foto " + name;
     imageEl.hidden = false;
     fallbackEl.hidden = true;
-    imageEl.onerror = () => { imageEl.hidden = true; fallbackEl.hidden = false; };
+    imageEl.onerror = () => {
+      if(imageEl.dataset.fbStep === "0" && thumbSrc && thumbSrc !== tinySrc){ imageEl.dataset.fbStep = "1"; imageEl.src = thumbSrc; }
+      else if(imageEl.dataset.fbStep !== "2" && src !== imageEl.src){ imageEl.dataset.fbStep = "2"; imageEl.src = src; }
+      else { imageEl.hidden = true; fallbackEl.hidden = false; }
+    };
   } else {
     imageEl.removeAttribute("src");
     imageEl.alt = "";
@@ -764,6 +870,7 @@ function renderProductCatalog(filter){
 
   const query = String(filter || "").trim().toLowerCase();
   const stockFilter = (typeof window !== "undefined" && window.ADMIN_STOCK_FILTER) ? window.ADMIN_STOCK_FILTER : "all";
+  const catFilter = (typeof window !== "undefined" && window.ADMIN_CAT_FILTER) ? String(window.ADMIN_CAT_FILTER).trim() : "";
   const selectedName = document.getElementById("itemSel")?.value || "";
   const products = ALL_ITEMS.filter(o => {
     const name = String(o.name || "").trim();
@@ -773,8 +880,16 @@ function renderProductCatalog(filter){
     if(stockFilter === "ready" && isSold) return false;
     if(stockFilter === "sold" && !isSold) return false;
     const category = String(o.kategori || "").trim();
+    if(catFilter && category !== catFilter) return false;
     return !query || name.toLowerCase().includes(query) || category.toLowerCase().includes(query);
   });
+  // Urutkan produk READY di paling atas pada daftar admin juga agar lebih cepat ditemukan
+  products.sort((a, b) => {
+    const aSold = ((Number.isFinite(Number(a.stock)) && Number(a.stock) <= 0) || /^(ya|y|yes|habis|sold)/i.test(String(a.soldout || "").trim())) ? 1 : 0;
+    const bSold = ((Number.isFinite(Number(b.stock)) && Number(b.stock) <= 0) || /^(ya|y|yes|habis|sold)/i.test(String(b.soldout || "").trim())) ? 1 : 0;
+    return aSold - bSold;
+  });
+  window.__ADMIN_FILTERED_NAMES = products.map(o => String(o.name || "").trim());
 
   grid.replaceChildren();
   products.forEach(o => {
@@ -794,10 +909,18 @@ function renderProductCatalog(filter){
     const src = imgRawOf(name).v.split("|").map(s => s.trim()).filter(Boolean)[0] || "";
     if(src){
       const image = document.createElement("img");
-      image.src = src;
+      const tinySrc = adminTinyImg(src);
+      const thumbSrc = adminThumbImg(src);
+      image.dataset.fbStep = "0";
+      image.src = tinySrc;
       image.alt = "";
       image.loading = "lazy";
-      image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+      image.decoding = "async";
+      image.onerror = () => {
+        if(image.dataset.fbStep === "0" && thumbSrc && thumbSrc !== tinySrc){ image.dataset.fbStep = "1"; image.src = thumbSrc; }
+        else if(image.dataset.fbStep !== "2" && src !== image.src){ image.dataset.fbStep = "2"; image.src = src; }
+        else { image.hidden = true; fallback.hidden = false; }
+      };
       fallback.hidden = true;
       media.appendChild(image);
     }
@@ -852,11 +975,26 @@ function closeProductCatalog(){ setProductCatalogOpen(false); }
 function chooseCatalogProduct(name){
   const sel = document.getElementById("itemSel");
   if(!sel || !Array.from(sel.options).some(option => option.value === name)) return;
+  if(sel.value !== name && typeof window.hasAdminUnsavedChanges === "function" && window.hasAdminUnsavedChanges()){
+    if(!confirm("Ada perubahan yang belum disimpan pada produk ini. Buang perubahan dan pindah produk?")) return;
+  }
   sel.value = name;
   sel.dispatchEvent(new Event("change", { bubbles:true }));
   closeProductCatalog();
   renderProductCatalog(document.getElementById("itemSearch")?.value || "");
 }
+
+function stepCatalogProduct(delta){
+  const names = (Array.isArray(window.__ADMIN_FILTERED_NAMES) && window.__ADMIN_FILTERED_NAMES.length)
+    ? window.__ADMIN_FILTERED_NAMES
+    : Array.from(document.getElementById("itemSel")?.options || []).map(o => o.value);
+  if(!names.length) return;
+  const cur = document.getElementById("itemSel")?.value || "";
+  const idx = names.indexOf(cur);
+  const nextIdx = idx < 0 ? 0 : (idx + delta + names.length) % names.length;
+  chooseCatalogProduct(names[nextIdx]);
+}
+window.stepCatalogProduct = stepCatalogProduct;
 
 document.addEventListener("click", event => {
   const card = document.getElementById("mainCard");
@@ -1444,23 +1582,35 @@ function slideMain(i){
 }
 
 let stageQueue = [];
-function stageFiles(){
-  const inp = document.getElementById("slideFileInput");
-  const files = Array.from(inp.files || []);
+function addFilesToStage(rawFiles, sourceLabel){
+  const files = Array.from(rawFiles || []).filter(f => f && (!f.type || f.type.indexOf("image/") === 0));
+  if(!files.length) return 0;
   const st = document.getElementById("statusSlide");
   const room = 20 - curSlides().length - stageQueue.length;
   if(files.length > room){
-    st.innerHTML = '<span class="err">Antrean penuh (sisa ' + Math.max(room, 0) + '). Upload dulu yang ada.</span>';
-    inp.value = "";
-    return;
+    if(st) st.innerHTML = '<span class="err">Antrean penuh (sisa ' + Math.max(room, 0) + '). Upload dulu yang ada.</span>';
+    notifyToast("Antrean foto penuh (sisa " + Math.max(room, 0) + " slot).", "warn");
+    return 0;
   }
+  let added = 0;
   files.forEach(f => {
     if(f.size > 8 * 1024 * 1024){ return; }
     stageQueue.push(f);
+    added++;
   });
-  inp.value = "";
   renderStage();
-  if(files.length) st.textContent = stageQueue.length + " foto di antrean — klik Tambah Foto Ini untuk upload berurutan.";
+  if(added){
+    if(st) st.textContent = stageQueue.length + " foto di antrean — klik Upload Foto ke Produk.";
+    notifyToast((sourceLabel || "📸") + " " + added + " foto masuk antrean upload!", "info");
+  }
+  return added;
+}
+window.addFilesToStage = addFilesToStage;
+
+function stageFiles(){
+  const inp = document.getElementById("slideFileInput");
+  addFilesToStage(inp ? inp.files : [], "📸");
+  if(inp) inp.value = "";
 }
 function renderStage(){
   const box = document.getElementById("stageList");
@@ -1649,50 +1799,84 @@ function addProduct(){
   const stockRaw = document.getElementById("addStock").value;
   const coretRaw = document.getElementById("addCoret").value;
   const descVal = document.getElementById("addDesc").value.trim();
-  const f = document.getElementById("addFile").files[0];
+  const files = Array.from(document.getElementById("addFile").files || []).filter(x => x && x.size <= 8 * 1024 * 1024).slice(0, 20);
   const st = document.getElementById("statusAdd");
   const btn = document.getElementById("addBtn");
-  if(!nm){ st.innerHTML = '<span class="err">Isi nama produk dulu.</span>'; return; }
-  if(!kat){ st.innerHTML = '<span class="err">Pilih kategorinya dulu.</span>'; return; }
-  if(!(price > 0)){ st.innerHTML = '<span class="err">Isi harga dulu.</span>'; return; }
-  if(stockRaw === "" || isNaN(Number(stockRaw))){ st.innerHTML = '<span class="err">Isi stok dulu.</span>'; return; }
+  if(!nm){ st.innerHTML = '<span class="err">Isi nama produk dulu.</span>'; notifyToast("Isi nama produk dulu.", "warn"); return; }
+  if(!kat){ st.innerHTML = '<span class="err">Pilih kategorinya dulu.</span>'; notifyToast("Pilih kategori dulu.", "warn"); return; }
+  if(!(price > 0)){ st.innerHTML = '<span class="err">Isi harga dulu.</span>'; notifyToast("Harga harus lebih dari 0.", "warn"); return; }
+  if(stockRaw === "" || isNaN(Number(stockRaw))){ st.innerHTML = '<span class="err">Isi stok dulu.</span>'; notifyToast("Isi stok dulu.", "warn"); return; }
   btn.disabled = true;
   st.textContent = "Menambah produk...";
   const coretVal = (coretRaw !== "" && !isNaN(Number(coretRaw))) ? Number(coretRaw) : 0;
-  postOne({ action: "add", item_name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: "", image: "", sold: 0, sheet: CURSHEET() }).then(d => {
+  postOne({ action: "add", item_name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: Number(stockRaw) <= 0 ? "YA" : "", image: "", sold: 0, sheet: CURSHEET() }).then(async d => {
     if(needAdd_(d, st, btn)) return;
     if(d.result !== "success"){
-      st.textContent = "Memeriksa ke Sheet...";
-      verifyExists(nm).then(ex => {
+      st.textContent = "Memeriksa ke database...";
+      const ex = await verifyExists(nm);
+      if(!ex){
         btn.disabled = false;
-        if(ex){ st.innerHTML = '<span class="ok">✅ Produk ternyata sudah masuk! (terverifikasi)</span>'; addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: "", image: "", sold: 0 }); document.getElementById("itemSel").value = nm; syncAfterProduct(nm); }
-        else st.innerHTML = '<span class="err">Gagal: ' + (d.result || "?") + '</span>';
-      });
-      return;
+        st.innerHTML = '<span class="err">Gagal: ' + (d.result || "?") + '</span>';
+        notifyToast("❌ Gagal tambah produk: " + (d.result || "?"), "err");
+        return;
+      }
     }
-    if(!f){
+    if(!files.length){
       st.innerHTML = '<span class="ok">✅ Produk ditambah! Tambah fotonya via panel slide.</span>';
+      notifyToast("✅ Produk baru tersimpan!", "ok");
       document.getElementById("addName").value = "";
       btn.disabled = false;
-      addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: "", image: "", sold: 0 });
+      addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: Number(stockRaw) <= 0 ? "YA" : "", image: "", sold: 0 });
       document.getElementById("itemSel").value = nm;
       syncAfterProduct(nm);
+      if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
       return;
     }
-    if(f.size > 8 * 1024 * 1024){ st.innerHTML = '<span class="err">Maksimal 8 MB (produk sudah ditambah).</span>'; btn.disabled = false; addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: "", image: "", sold: 0 }); document.getElementById("itemSel").value = nm; syncAfterProduct(nm); return; }
-    st.textContent = "Produk ok, memeriksa & mengupload foto...";
-    sendUpload(f, { action: "upload", item_name: nm, filename: f.name, mime: f.type || "image/jpeg", sheet: CURSHEET() }).then(u => {
-      const img = (u.result === "success") ? u.url : "";
-      if(u.result === "success") st.innerHTML = '<span class="ok">✅ Produk + foto ditambah!</span>';
-      else if(String(u.result || "").indexOf("file rusak") !== -1) st.innerHTML = '<span class="err">Produk ditambah, tapi file rusak / bukan gambar — tambah ulang via panel slide pakai JPG/PNG.</span>';
-      else st.innerHTML = '<span class="err">Produk ditambah, foto gagal: ' + (u.result || "?") + '</span>';
+    let doneUp = 0;
+    st.textContent = "Produk masuk! Mengupload 0/" + files.length + " foto (paralel)...";
+    try {
+      const urls = await Promise.all(files.map(f => prepImage(f).then(p => {
+        if(!p.ok) throw new Error("file rusak: " + f.name);
+        const path = Date.now() + "_" + Math.floor(Math.random() * 1e6) + "_" + safeName(p.name);
+        const blob = b64ToBlob(p.base64, p.mime);
+        const putFull = fetch(SB_URL + "/storage/v1/object/foto/" + path, {
+          method: "PUT",
+          headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": p.mime, "cache-control": "31536000", "x-upsert": "true" },
+          body: blob
+        });
+        const putThumb = makeThumb(blob).then(tb => tb ? fetch(SB_URL + "/storage/v1/object/foto/thumb_" + path, {
+          method: "PUT", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "image/webp", "cache-control": "31536000", "x-upsert": "true" }, body: tb
+        }).catch(() => {}) : null);
+        const putTiny = makeTinyThumb(blob).then(tb => tb ? fetch(SB_URL + "/storage/v1/object/foto/tiny_" + path, {
+          method: "PUT", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "image/webp", "cache-control": "31536000", "x-upsert": "true" }, body: tb
+        }).catch(() => {}) : null);
+        return Promise.all([putFull, putThumb, putTiny]).then(rs => {
+          if(!rs[0].ok) throw new Error("upload gagal: " + f.name);
+          doneUp++;
+          st.textContent = "Mengupload " + doneUp + "/" + files.length + " foto...";
+          return SB_URL + "/storage/v1/object/public/foto/" + path;
+        });
+      })));
+      const fullJoined = urls.join("|");
+      await postRetry({ action: "set", item_name: nm, col: "image", value: fullJoined, sheet: CURSHEET() }, 2);
+      st.innerHTML = '<span class="ok">✅ Produk + ' + urls.length + ' foto berhasil ditambah!</span>';
+      notifyToast("✅ Produk + " + urls.length + " foto tersimpan!", "ok");
       document.getElementById("addName").value = "";
       document.getElementById("addFile").value = "";
       btn.disabled = false;
-      addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: "", image: img, sold: 0 });
+      addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: Number(stockRaw) <= 0 ? "YA" : "", image: fullJoined, sold: 0 });
       document.getElementById("itemSel").value = nm;
       syncAfterProduct(nm);
-    });
+      if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
+    } catch(err){
+      st.innerHTML = '<span class="err">Produk masuk, tapi foto gagal: ' + (err.message || "?") + '</span>';
+      notifyToast("⚠️ Produk masuk, sebagian foto gagal upload.", "warn");
+      btn.disabled = false;
+      addLocalRow({ name: nm, kategori: kat, price: price, coret: coretVal, deskripsi: descVal, stock: Number(stockRaw), soldout: Number(stockRaw) <= 0 ? "YA" : "", image: "", sold: 0 });
+      document.getElementById("itemSel").value = nm;
+      syncAfterProduct(nm);
+      if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
+    }
   });
 }
 
@@ -1768,6 +1952,25 @@ async function sbAction(action, tbl, body, signal){
 }
 
 async function _sbActionInner(action, tbl, body, signal){
+  if(action === "setmany"){
+    var mName = String(body.item_name || body.name || "").trim();
+    var rawPatch = body.patch || {};
+    if(!mName) return { result: "error: item_name kosong" };
+    var allowed = ["name","kategori","price","coret","deskripsi","stock","soldout","image","sold","dilihat"];
+    var cleanPatch = {};
+    Object.keys(rawPatch).forEach(function(k){
+      if(allowed.indexOf(k) !== -1) cleanPatch[k] = rawPatch[k];
+    });
+    if(!Object.keys(cleanPatch).length) return { result: "success" };
+    var rm = await fetch(SB_URL + "/rest/v1/" + tbl + "?name=eq." + encodeURIComponent(mName), {
+      method: "PATCH", headers: sbH({ Prefer: "return=representation" }),
+      body: JSON.stringify(cleanPatch), signal: signal
+    });
+    if(!rm.ok) return { result: "error: gagal simpan (" + rm.status + ")" };
+    var am = await rm.json();
+    if(Array.isArray(am) && am.length) return { result: "success" };
+    return { result: "error: barang tidak ketemu: " + mName };
+  }
   if(action === "set"){
     var name = String(body.item_name || body.name || "").trim();
     var col = sbCol(body.col);
@@ -2515,9 +2718,10 @@ function triggerLiveSpinFromAdmin(){
 
 (function autoRestoreAdminSession(){
   try {
-    if(sessionStorage.getItem(ADMIN_SESSION_PIN_KEY) === ADMIN_PIN){
+    const saved = sessionStorage.getItem(ADMIN_SESSION_PIN_KEY);
+    if(saved){
       const pinEl = document.getElementById("pinInput");
-      if(pinEl){ pinEl.value = ADMIN_PIN; unlock(); }
+      if(pinEl){ pinEl.value = saved; unlock(true); }
     }
   } catch(_){}
 })();
