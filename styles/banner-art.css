@@ -138,9 +138,25 @@
   box-shadow: 0 16px 38px -4px rgba(0, 0, 0, 0.82), 0 0 26px rgba(138, 130, 255, 0.28), 0 0 18px rgba(165, 224, 255, 0.18) !important;
 }
 
-/* 4B. Top Up (Glacier Sapphire & Champagne Midnight) */
+/* 4B. Top Up (Glacier Sapphire & Champagne Midnight + Latar Kolam Koin Robux WebP) */
 .banners .banner:nth-child(2) {
   background: linear-gradient(155deg, rgba(15, 36, 58, 0.94) 0%, rgba(7, 13, 28, 0.98) 62%, rgba(16, 42, 48, 0.95) 100%) !important;
+}
+.banners .banner:nth-child(2) .banner-frost {
+  background-image: url("/banner-robux-bg.webp?v=20261128robux") !important;
+  background-repeat: no-repeat !important;
+  background-position: center 44% !important;
+  background-size: cover !important;
+  opacity: 0.7 !important;
+  transition: opacity 0.28s ease !important;
+}
+.banners .banner:nth-child(2):hover .banner-frost {
+  opacity: 0.86 !important;
+}
+.banners .banner:nth-child(2) .banner-frost::before {
+  background:
+    radial-gradient(ellipse 76% 72% at 50% 52%, rgba(6, 13, 30, 0.78) 0%, rgba(8, 20, 44, 0.56) 62%, rgba(10, 26, 52, 0.36) 100%),
+    linear-gradient(180deg, rgba(6, 13, 30, 0.58) 0%, rgba(8, 18, 42, 0.36) 54%, rgba(6, 14, 30, 0.54) 100%) !important;
 }
 .banners .banner:nth-child(2):hover {
   border-color: rgba(186, 230, 253, 0.5) !important;
@@ -337,6 +353,11 @@
     border-radius: 16px !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+  .banners .banner:nth-child(2) .banner-frost {
+    background-position: center 42% !important;
+    background-size: cover !important;
+    opacity: 0.66 !important;
   }
   .banners .banner:nth-child(3) .banner-frost {
     background-position: center bottom -6px !important;
