@@ -615,8 +615,6 @@ function render(){
 
           <span class="banner-frost" aria-hidden="true"></span>
 
-          <span class="banner-ny-chip" aria-hidden="true">❄️ END YEAR SALE</span>
-
           <small>ROBUX • GAMEPASS</small>
 
           <h3>${tr("b_top_t")}</h3>
@@ -649,8 +647,6 @@ function render(){
         <div class="banner banner-winter" onclick="goToJoki()">
 
           <span class="banner-frost" aria-hidden="true"></span>
-
-          <span class="banner-ny-chip" aria-hidden="true">❄️ END YEAR SALE</span>
 
           <small>JOKI SEPUH BERBAGAI MAP</small>
 

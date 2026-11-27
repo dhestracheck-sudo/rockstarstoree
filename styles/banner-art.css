@@ -127,30 +127,6 @@
   opacity: 0.58 !important;
 }
 
-/* 3C. Mini End Year Sale Chip untuk Banner Tanpa Tiket 42% (Top Up & Joki) */
-.banners .banner .banner-ny-chip {
-  position: absolute !important;
-  top: -10px !important;
-  right: 14px !important;
-  z-index: 5 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  padding: 4px 10px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(135deg, #102454 0%, #091330 100%) !important;
-  border: 1px solid rgba(253, 224, 71, 0.65) !important;
-  color: #fef08a !important;
-  font-family: var(--font-poppins), sans-serif !important;
-  font-size: 9px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.65px !important;
-  text-transform: uppercase !important;
-  white-space: nowrap !important;
-  pointer-events: none !important;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65), 0 0 10px rgba(186, 230, 253, 0.22) !important;
-}
-
 /* 4. Winter Color Identities (Tiap Kategori Tetap Berkarakter + Sentuhan Frost) */
 /* 4A. Katalog Brainrot (Frost Amethyst & Arctic Midnight) */
 .banners .banner:nth-child(1) {
@@ -338,14 +314,6 @@
       4px calc(100% - 2px) !important;
     background-size: 58px 58px, 18px 18px, 12px 12px, 32px 32px !important;
     opacity: 0.38 !important;
-  }
-  .banners .banner .banner-ny-chip {
-    top: -9px !important;
-    right: 8px !important;
-    padding: 3px 8px !important;
-    font-size: 7.5px !important;
-    letter-spacing: 0.45px !important;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6) !important;
   }
   .banners .banner .banner-promo-ticket {
     top: -10px !important;
