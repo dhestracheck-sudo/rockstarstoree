@@ -148,9 +148,25 @@
   box-shadow: 0 16px 38px -4px rgba(0, 0, 0, 0.82), 0 0 24px rgba(243, 210, 122, 0.22), 0 0 18px rgba(165, 224, 255, 0.16) !important;
 }
 
-/* 4C. Akun Roblox (Glacial Royal Sapphire Frost) */
+/* 4C. Akun Roblox (Glacial Royal Sapphire Frost + Latar Avatar Sepuh 12.5 KB WebP) */
 .banners .banner:nth-child(3) {
   background: linear-gradient(155deg, rgba(13, 33, 76, 0.94) 0%, rgba(6, 13, 30, 0.98) 62%, rgba(16, 46, 94, 0.95) 100%) !important;
+}
+.banners .banner:nth-child(3) .banner-frost {
+  background-image: url("/banner-akun-bg.webp?v=20261128akun") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px bottom -8px !important;
+  background-size: auto 112% !important;
+  opacity: 0.76 !important;
+  transition: opacity 0.28s ease !important;
+}
+.banners .banner:nth-child(3):hover .banner-frost {
+  opacity: 0.92 !important;
+}
+.banners .banner:nth-child(3) .banner-frost::before {
+  background:
+    radial-gradient(ellipse 68% 66% at 44% 52%, rgba(6, 13, 32, 0.68) 0%, rgba(8, 19, 46, 0.4) 64%, rgba(8, 22, 54, 0.14) 100%),
+    linear-gradient(115deg, rgba(6, 14, 34, 0.54) 0%, rgba(10, 26, 62, 0.2) 58%, rgba(56, 224, 255, 0.08) 100%) !important;
 }
 .banners .banner:nth-child(3):hover {
   border-color: rgba(165, 224, 255, 0.62) !important;
@@ -305,6 +321,11 @@
     border-radius: 16px !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+  .banners .banner:nth-child(3) .banner-frost {
+    background-position: center bottom -6px !important;
+    background-size: auto 108% !important;
+    opacity: 0.68 !important;
   }
   .banners .banner .banner-frost::after {
     background-position:
