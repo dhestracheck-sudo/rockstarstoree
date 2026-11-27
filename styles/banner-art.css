@@ -362,6 +362,8 @@
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 18px 12px !important;
     margin: 16px 0 22px !important;
+    content-visibility: auto !important;
+    contain-intrinsic-size: auto 290px !important;
   }
   .banners .banner {
     padding: 22px 10px 15px !important;
@@ -402,7 +404,7 @@
   .banners .banner .banner-promo-ticket {
     top: -10px !important;
     right: 8px !important;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)) !important;
+    filter: none !important;
   }
   .banners .banner .bpt-shell {
     border-radius: 6px !important;

@@ -35,8 +35,8 @@ function b64ToBlob(b64, mime){
 }
 function safeName(s){ return String(s || "foto").replace(/[^\w.\-]+/g, "_").slice(0, 80); }
 function makeThumb(blob, maxEdge, quality){
-  maxEdge = Number(maxEdge) > 0 ? Number(maxEdge) : 840;
-  quality = Number(quality) > 0 ? Number(quality) : 0.86;
+  maxEdge = Number(maxEdge) > 0 ? Number(maxEdge) : 720;
+  quality = Number(quality) > 0 ? Number(quality) : 0.82;
   return new Promise(resolve => {
     try {
       const url = URL.createObjectURL(blob);
@@ -46,10 +46,10 @@ function makeThumb(blob, maxEdge, quality){
           URL.revokeObjectURL(url);
           const w0 = im.naturalWidth || 1, h0 = im.naturalHeight || 1;
           const longEdge = Math.max(w0, h0), shortEdge = Math.min(w0, h0);
-          // Jaga sisi terpendek >= 480px (maks sisi panjang 840px) agar foto 16:9 di kotak 1:1 layar 3x AMOLED tetap super tajam tapi ringan
+          // Jaga sisi terpendek >= 420px (maks sisi panjang 720-820px): >2.3x Retina tajam di HP & hemat ~35% ruang/egress Supabase gratis
           const scLong = maxEdge / longEdge;
-          const scShort = shortEdge > 0 ? Math.min(1, 480 / shortEdge) : scLong;
-          const sc = Math.min(1, Math.max(scLong, Math.min(scShort, 960 / longEdge)));
+          const scShort = shortEdge > 0 ? Math.min(1, 420 / shortEdge) : scLong;
+          const sc = Math.min(1, Math.max(scLong, Math.min(scShort, 820 / longEdge)));
           const cv = document.createElement("canvas");
           cv.width = Math.max(1, Math.round(w0 * sc));
           cv.height = Math.max(1, Math.round(h0 * sc));
@@ -66,7 +66,7 @@ function makeThumb(blob, maxEdge, quality){
   });
 }
 function makeTinyThumb(blob){
-  // Crop kotak 200x200 center-cover WebP q82 (~6-8 KB) agar Hot Product tajam 3x Retina tanpa membengkakkan Supabase
+  // Crop kotak 180x180 center-cover WebP q78 (~4-6 KB): >2.6x Retina tajam di Hot Product/Keranjang & super hemat Supabase gratis
   return new Promise(resolve => {
     try {
       const url = URL.createObjectURL(blob);
@@ -78,7 +78,7 @@ function makeTinyThumb(blob){
           const side = Math.min(w0, h0);
           const sx = Math.floor((w0 - side) / 2);
           const sy = Math.floor((h0 - side) / 2);
-          const out = Math.min(200, side);
+          const out = Math.min(180, side);
           const cv = document.createElement("canvas");
           cv.width = Math.max(1, out);
           cv.height = Math.max(1, out);
@@ -86,13 +86,51 @@ function makeTinyThumb(blob){
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(im, sx, sy, side, side, 0, 0, cv.width, cv.height);
-          cv.toBlob(b => resolve(b || null), "image/webp", 0.82);
+          cv.toBlob(b => resolve(b || null), "image/webp", 0.78);
         } catch(e){ resolve(null); }
       };
       im.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
       im.src = url;
     } catch(e){ resolve(null); }
   });
+}
+function extractSupabaseFotoPath(rawUrl){
+  try {
+    const u = new URL(String(rawUrl || "").trim());
+    const prefix = "/storage/v1/object/public/foto/";
+    if(u.origin !== new URL(SB_URL).origin || u.pathname.indexOf(prefix) !== 0) return "";
+    const p = decodeURIComponent(u.pathname.slice(prefix.length)).replace(/^\/+/, "");
+    return p.replace(/^(?:thumb_|tiny_)/, "");
+  } catch(e){ return ""; }
+}
+function purgeSupabaseStorageUrls(urls, excludeItemName){
+  // Auto-hapus file yatim (full + thumb_ + tiny_) di Supabase Storage agar ruang 1 GB gratis tidak penuh oleh foto bekas hapus
+  try {
+    const arr = Array.isArray(urls) ? urls : [urls];
+    const exSet = new Set((Array.isArray(excludeItemName) ? excludeItemName : [excludeItemName]).map(x => String(x || "").trim()).filter(Boolean));
+    const stillUsed = new Set();
+    if(typeof ALL_ITEMS !== "undefined" && Array.isArray(ALL_ITEMS)){
+      ALL_ITEMS.forEach(it => {
+        if(!it || exSet.has(String(it.name || "").trim())) return;
+        String(it.image || "").split("|").forEach(u => {
+          const p = extractSupabaseFotoPath(u);
+          if(p) stillUsed.add(p);
+        });
+      });
+    }
+    const prefixes = [];
+    arr.forEach(u => {
+      const p = extractSupabaseFotoPath(u);
+      if(!p || stillUsed.has(p)) return;
+      prefixes.push(p, "thumb_" + p, "tiny_" + p);
+    });
+    if(!prefixes.length) return Promise.resolve();
+    return fetch(SB_URL + "/storage/v1/object/foto", {
+      method: "DELETE",
+      headers: sbH(),
+      body: JSON.stringify({ prefixes: Array.from(new Set(prefixes)) })
+    }).catch(() => {});
+  } catch(e){ return Promise.resolve(); }
 }
 const ADMIN_V = "v2026.11.28-PRO";
 document.getElementById("adminV").textContent = "(" + ADMIN_V + ")";
@@ -1562,8 +1600,12 @@ function slideReplace(i){
 function slideDelete(i){
   const arr = curSlides();
   if(!confirm("Hapus slide " + (i+1) + " ?")) return;
-  arr.splice(i, 1);
+  const removed = arr.splice(i, 1);
   saveSlides(arr, '✅ Slide dihapus!');
+  const curName = (document.getElementById("itemSel") && document.getElementById("itemSel").value) || "";
+  if(removed && removed.length && arr.indexOf(removed[0]) === -1){
+    purgeSupabaseStorageUrls(removed, curName);
+  }
 }
 
 function slideMove(i, d){
@@ -2013,25 +2055,33 @@ async function _sbActionInner(action, tbl, body, signal){
   if(action === "delete"){
     var dn = String(body.item_name || body.name || "").trim();
     if(!dn) return { result: "error: item_name kosong" };
+    var oldIt = (typeof ALL_ITEMS !== "undefined" && Array.isArray(ALL_ITEMS)) ? ALL_ITEMS.find(function(x){ return String(x.name || "").trim() === dn; }) : null;
     var r3 = await fetch(SB_URL + "/rest/v1/" + tbl + "?name=eq." + encodeURIComponent(dn), {
       method: "DELETE", headers: sbH(), signal: signal
     });
     if(!r3.ok) return { result: "error: gagal hapus (" + r3.status + ")" };
+    if(oldIt && oldIt.image) purgeSupabaseStorageUrls(String(oldIt.image).split("|"), dn);
     return { result: "success" };
   }
   if(action === "delmany"){
     var names = body.names || body.items || [];
     var ok = 0;
+    var toPurge = [];
     for(var i = 0; i < names.length; i++){
       var x = String(names[i]).trim();
       if(!x) continue;
       try {
+        var oldM = (typeof ALL_ITEMS !== "undefined" && Array.isArray(ALL_ITEMS)) ? ALL_ITEMS.find(function(it){ return String(it.name || "").trim() === x; }) : null;
         var rd = await fetch(SB_URL + "/rest/v1/" + tbl + "?name=eq." + encodeURIComponent(x), {
           method: "DELETE", headers: sbH(), signal: signal
         });
-        if(rd.ok) ok++;
+        if(rd.ok){
+          ok++;
+          if(oldM && oldM.image) String(oldM.image).split("|").forEach(function(u){ if(u) toPurge.push(u); });
+        }
       } catch(e) {}
     }
+    if(toPurge.length) purgeSupabaseStorageUrls(toPurge, names);
     return { result: "success", deleted: ok, total: names.length };
   }
   if(action === "upload"){
@@ -2160,7 +2210,7 @@ function prepImage(f){
       im.onload = () => {
         URL.revokeObjectURL(url);
         try {
-          const MAX = 1600;
+          const MAX = 1280;
           const sc = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
           const cv = document.createElement("canvas");
           cv.width = Math.max(1, Math.round(im.naturalWidth * sc));
@@ -2169,14 +2219,14 @@ function prepImage(f){
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(im, 0, 0, cv.width, cv.height);
-          // Optimasi gambar tajam & ukuran ringan: WebP q85 dengan high smoothing (fallback JPEG bila browser jadul)
+          // Optimasi gambar HD tajam & hemat ruang Supabase gratis (~40% lebih kecil vs 1600px q85): WebP 1280px q82
           let mime = "image/webp";
           let dataUrl = "";
-          try { dataUrl = cv.toDataURL(mime, 0.85); } catch(e) { dataUrl = ""; }
+          try { dataUrl = cv.toDataURL(mime, 0.82); } catch(e) { dataUrl = ""; }
           let nm = String(f.name || "foto").replace(/\.[^.]+$/, "");
           if(!dataUrl || dataUrl === "data:,"){
             mime = "image/jpeg";
-            dataUrl = cv.toDataURL(mime, 0.85);
+            dataUrl = cv.toDataURL(mime, 0.82);
             nm = nm + ".jpg";
           } else {
             nm = nm + ".webp";

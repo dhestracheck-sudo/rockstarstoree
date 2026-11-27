@@ -2882,17 +2882,26 @@ html body #megaTrack .mega-slide.s-ey .ey-cta {
 }
 
 @media (max-width: 760px) {
+  /* HP Kentang GPU Relief: matikan blur overlay modal/drawer, animasi streak semua slide & drop-shadow figur di layar HP */
+  #cartModal.overlay,
+  .mnav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #cartModal.overlay {
+    background: rgba(3, 5, 14, 0.9) !important;
+  }
   html body #megaTrack .mega-slide {
     height: 154px !important;
     min-height: 154px !important;
     max-height: 154px !important;
     box-sizing: border-box !important;
   }
-  html body #megaTrack .mega-slide.s-ey::before {
+  html body #megaTrack .mega-slide::before {
     display: none !important;
     animation: none !important;
   }
-  html body #megaTrack .mega-slide.s-ey .mega-fig img {
+  html body #megaTrack .mega-slide .mega-fig img {
     filter: none !important;
   }
   html body #megaTrack .mega-slide.s-ey {
