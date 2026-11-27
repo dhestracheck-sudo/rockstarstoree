@@ -2,11 +2,6 @@ export default function MegaSlider() {
   return (
     <section className="mega" role="region" aria-roledescription="carousel" aria-label="Promosi Rockstar.Store">
       <div className="mega-track" id="megaTrack" aria-live="off">
-        <div className="mega-ny-ribbon" aria-hidden="true">
-          <span className="mny-ice">{"❄️ END YEAR SALE"}</span>
-          <span className="mny-sep">{"•"}</span>
-          <span className="mny-gold">{"NEW YEAR WINTER 🎆"}</span>
-        </div>
         <div className="mega-slide s-ey on" role="group" aria-roledescription="slide" aria-label="Slide 1 dari 9">
           <img
             className="ey-bg-img"

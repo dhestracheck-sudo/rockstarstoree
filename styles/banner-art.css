@@ -861,41 +861,6 @@ body .mega-slide .mega-fig {
   z-index: 2 !important;
 }
 
-/* Pita End Year Sale × New Year Winter di pojok kanan atas Mega Hero Slider */
-body .mega-ny-ribbon {
-  position: absolute !important;
-  top: 11px !important;
-  right: 14px !important;
-  z-index: 6 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 5px 12px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(13, 30, 72, 0.92) 0%, rgba(8, 16, 40, 0.94) 100%) !important;
-  border: 1px solid rgba(253, 224, 71, 0.62) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(224, 244, 255, 0.28) !important;
-  font-family: var(--font-poppins), sans-serif !important;
-  font-size: 10.5px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.75px !important;
-  text-transform: uppercase !important;
-  white-space: nowrap !important;
-  pointer-events: none !important;
-}
-
-body .mega-ny-ribbon .mny-ice {
-  color: #e0f2fe !important;
-}
-
-body .mega-ny-ribbon .mny-sep {
-  color: rgba(186, 230, 253, 0.55) !important;
-}
-
-body .mega-ny-ribbon .mny-gold {
-  color: #fde047 !important;
-}
-
 @media (max-width: 768px) {
   body .mega-slide::after {
     background-position:
@@ -917,18 +882,6 @@ body .mega-ny-ribbon .mny-gold {
       100% 100%,
       100% 100% !important;
     opacity: 0.66 !important;
-  }
-  body .mega-ny-ribbon {
-    top: 7px !important;
-    right: 8px !important;
-    padding: 3px 8px !important;
-    font-size: 8.5px !important;
-    letter-spacing: 0.45px !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
-  }
-  body .mega-ny-ribbon .mny-sep,
-  body .mega-ny-ribbon .mny-gold {
-    display: none !important;
   }
 }
 

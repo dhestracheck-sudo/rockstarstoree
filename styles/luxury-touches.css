@@ -2864,10 +2864,6 @@ html body #megaTrack .mega-slide.s-ey .ey-btn-ice {
 }
 
 @media (max-width: 760px) {
-  html body #megaTrack:has(.s-ey.on) .mega-ny-ribbon {
-    opacity: 0 !important;
-    visibility: hidden !important;
-  }
   html body #megaTrack .mega-slide.s-ey::before {
     display: none !important;
     animation: none !important;
