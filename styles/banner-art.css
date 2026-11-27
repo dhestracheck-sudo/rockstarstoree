@@ -101,30 +101,30 @@
   pointer-events: none !important;
 }
 
-/* Kembang api New Year + kristal salju halus (SVG ultra-ringan ter-cache, 0% beban GPU) */
+/* Kembang api realistis New Year + kristal salju halus (WebP transparan ~28 KB + SVG ter-cache, 0% beban GPU) */
 .banners .banner .banner-frost::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
   background-image:
-    url("/newyear-firework.svg"),
+    url("/newyear-firework-real.webp"),
     url("/snowflake-1.svg"),
     url("/snowflake-1.svg"),
-    url("/newyear-firework.svg") !important;
+    url("/newyear-firework-real.webp") !important;
   background-repeat: no-repeat !important;
   background-position:
-    calc(100% - 8px) calc(100% - 6px),
+    calc(100% - 4px) calc(100% - 2px),
     10px 10px,
-    calc(100% - 62px) 14px,
-    12px calc(100% - 10px) !important;
-  background-size: 56px 56px, 26px 26px, 16px 16px, 28px 28px !important;
-  opacity: 0.22 !important;
+    calc(100% - 66px) 14px,
+    6px calc(100% - 4px) !important;
+  background-size: 86px 86px, 26px 26px, 16px 16px, 44px 44px !important;
+  opacity: 0.42 !important;
   transition: opacity 0.28s ease !important;
   pointer-events: none !important;
 }
 
 .banners .banner:hover .banner-frost::after {
-  opacity: 0.34 !important;
+  opacity: 0.58 !important;
 }
 
 /* 3C. Mini End Year Sale Chip untuk Banner Tanpa Tiket 42% (Top Up & Joki) */
@@ -332,12 +332,12 @@
   }
   .banners .banner .banner-frost::after {
     background-position:
-      calc(100% - 4px) calc(100% - 4px),
+      calc(100% - 2px) calc(100% - 2px),
       6px 8px,
-      calc(100% - 42px) 12px,
-      8px calc(100% - 6px) !important;
-    background-size: 38px 38px, 18px 18px, 12px 12px, 20px 20px !important;
-    opacity: 0.2 !important;
+      calc(100% - 44px) 12px,
+      4px calc(100% - 2px) !important;
+    background-size: 58px 58px, 18px 18px, 12px 12px, 32px 32px !important;
+    opacity: 0.38 !important;
   }
   .banners .banner .banner-ny-chip {
     top: -9px !important;
@@ -849,7 +849,7 @@ body .mega-track {
               inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 
-/* Lapisan ornamen kembang api emas & kristal salju pada setiap slide hero */
+/* Lapisan ornamen kembang api realistis & kristal salju pada setiap slide hero lainnya */
 body .mega-slide::after {
   content: "" !important;
   position: absolute !important;
@@ -857,8 +857,8 @@ body .mega-slide::after {
   z-index: 1 !important;
   pointer-events: none !important;
   background-image:
-    url("/newyear-firework.svg"),
-    url("/newyear-firework.svg"),
+    url("/newyear-firework-real.webp"),
+    url("/newyear-firework-real.webp"),
     url("/snowflake-1.svg"),
     url("/snowflake-1.svg"),
     url("/snowflake-1.svg"),
@@ -867,8 +867,8 @@ body .mega-slide::after {
     radial-gradient(ellipse 38% 40% at 8% 14%, rgba(253, 224, 71, 0.12), transparent 70%) !important;
   background-repeat: no-repeat !important;
   background-position:
-    calc(100% - 26px) 22px,
-    30px 26px,
+    calc(100% - 18px) 14px,
+    22px 18px,
     22% 14px,
     78% calc(100% - 24px),
     18% calc(100% - 22px),
@@ -876,15 +876,15 @@ body .mega-slide::after {
     right top,
     left top !important;
   background-size:
-    92px 92px,
-    78px 78px,
+    132px 132px,
+    112px 112px,
     30px 30px,
     34px 34px,
     24px 24px,
     100% 100%,
     100% 100%,
     100% 100% !important;
-  opacity: 0.72 !important;
+  opacity: 0.78 !important;
 }
 
 /* Pastikan figur karakter & konten slide berada di atas ornamen frost/kembang api */
@@ -931,8 +931,8 @@ body .mega-ny-ribbon .mny-gold {
 @media (max-width: 768px) {
   body .mega-slide::after {
     background-position:
-      calc(100% - 10px) 14px,
-      10px 18px,
+      calc(100% - 6px) 10px,
+      6px 14px,
       28% 8px,
       82% calc(100% - 16px),
       14% calc(100% - 14px),
@@ -940,15 +940,15 @@ body .mega-ny-ribbon .mny-gold {
       right top,
       left top !important;
     background-size:
-      54px 54px,
-      46px 46px,
+      76px 76px,
+      64px 64px,
       20px 20px,
       22px 22px,
       16px 16px,
       100% 100%,
       100% 100%,
       100% 100% !important;
-    opacity: 0.6 !important;
+    opacity: 0.66 !important;
   }
   body .mega-ny-ribbon {
     top: 7px !important;

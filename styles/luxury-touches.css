@@ -2738,3 +2738,180 @@ html body .item .thumb::after {
 
 .detail-lb-overlay .dlb-nav.l { left: 8px !important; }
 .detail-lb-overlay .dlb-nav.r { right: 8px !important; }
+
+/* ==========================================================================
+   17. POSITION #1 HERO BANNER — END YEAR SALE (CRIMSON RUBY × CHAMPAGNE GOLD × FROST)
+   Psikologi Warna End Year: Crimson Ruby (Urgensi Diskon) + Champagne Gold (Hadiah/Selebrasi)
+   + Arctic Frost (Kesatuan Tema Winter Snow), 100% Pure CSS & HP Kentang Safe
+   ========================================================================== */
+
+html body .mega-dots .mega-dot.on,
+html body .mega-dots i.on {
+  background: linear-gradient(90deg, #bae6fd 0%, #fde047 100%) !important;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.65) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey {
+  background: #140724 !important;
+}
+
+/* Latar foto Roblox New Year Fireworks responsif (24 KB mobile / 55 KB desktop, 0% beban Supabase) */
+html body #megaTrack .mega-slide.s-ey .ey-bg-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 36% !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* Scrim Crimson Ruby × Velvet Midnight: menjaga kembang api & karakter tetap cerah sementara teks emas super kontras */
+html body #megaTrack .mega-slide.s-ey .ey-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background:
+    radial-gradient(ellipse 68% 76% at 50% 48%, rgba(28, 6, 22, 0.72) 0%, rgba(48, 8, 28, 0.44) 58%, rgba(10, 14, 42, 0.24) 100%),
+    linear-gradient(180deg, rgba(14, 6, 30, 0.42) 0%, rgba(42, 6, 24, 0.34) 55%, rgba(9, 10, 28, 0.56) 100%) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey::before {
+  z-index: 1 !important;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 64px,
+    rgba(253, 224, 71, 0.05) 64px 92px,
+    transparent 92px 196px
+  ) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey::after {
+  opacity: 0.16 !important;
+  z-index: 1 !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .mega-fig {
+  z-index: 2 !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .mega-in {
+  z-index: 3 !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-brand {
+  display: inline-block !important;
+  padding: 4px 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(122, 14, 41, 0.88), rgba(27, 5, 20, 0.92)) !important;
+  border: 1px solid rgba(253, 224, 71, 0.68) !important;
+  color: #fef08a !important;
+  letter-spacing: 1.6px !important;
+  text-shadow: 0 0 12px rgba(253, 224, 71, 0.45) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  margin-bottom: 6px !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-title-w {
+  color: #ffffff !important;
+  letter-spacing: 1.5px !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 18px rgba(186, 230, 253, 0.35) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-title-g {
+  background: linear-gradient(180deg, #fffdf0 0%, #fef08a 26%, #fbbf24 55%, #f59e0b 78%, #d97706 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.84)) drop-shadow(0 8px 22px rgba(245, 158, 11, 0.46)) !important;
+  letter-spacing: 0.4px !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-sub {
+  color: #e0f2fe !important;
+  letter-spacing: 1.8px !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-badge {
+  background: rgba(28, 6, 18, 0.78) !important;
+  border: 1px solid rgba(253, 224, 71, 0.62) !important;
+  color: #fffbeb !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.22) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-btn-gold {
+  background: linear-gradient(180deg, #fff19c 0%, #fbbf24 52%, #d97706 100%) !important;
+  color: #1c0b00 !important;
+  font-weight: 900 !important;
+  border: 1px solid rgba(255, 251, 235, 0.72) !important;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45), 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-btn-gold:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 12px 30px rgba(253, 224, 71, 0.58), 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-btn-ice {
+  background: linear-gradient(135deg, rgba(16, 36, 86, 0.92), rgba(8, 18, 46, 0.95)) !important;
+  color: #f0f9ff !important;
+  border: 1px solid rgba(186, 230, 253, 0.62) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52) !important;
+}
+
+@media (max-width: 760px) {
+  html body #megaTrack:has(.s-ey.on) .mega-ny-ribbon {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  html body #megaTrack .mega-slide.s-ey {
+    height: 174px !important;
+    min-height: 174px !important;
+    max-height: 174px !important;
+    padding: 26px 8px 18px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-brand {
+    padding: 2px 9px !important;
+    font-size: 7.5px !important;
+    letter-spacing: 0.7px !important;
+    margin-bottom: 3px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-title-w {
+    font-size: clamp(11px, 3.2vw, 13.5px) !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-title-g {
+    font-size: clamp(17.5px, 5.1vw, 23px) !important;
+    margin: 1px 0 2px !important;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85)) !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-sub {
+    font-size: clamp(7.5px, 2vw, 9.5px) !important;
+    letter-spacing: 0.5px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-desk-only {
+    display: none !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-badges {
+    margin: 4px 0 0 !important;
+    gap: 4px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-badge {
+    font-size: 8px !important;
+    padding: 2px 6px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-cta {
+    display: flex !important;
+    margin-top: 6px !important;
+    gap: 6px !important;
+  }
+  html body #megaTrack .mega-slide.s-ey .ey-btn-gold {
+    padding: 4px 12px !important;
+    font-size: 9.5px !important;
+    border-radius: 999px !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.42) !important;
+  }
+}
