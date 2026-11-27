@@ -1886,8 +1886,31 @@ html body header .brand .brandshine {
   text-shadow: 0 0 12px rgba(47, 109, 255, 0.42) !important;
 }
 
+@keyframes rsLogoGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.07) rotate(6deg);
+  }
+}
+
 html body .mega-logo span {
-  color: #93c5fd !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
+}
+
+html body .mega-logo img,
+html body header .brand img {
+  animation: rsLogoGentle 3.2s ease-in-out infinite !important;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .mega-logo img,
+  html body header .brand img {
+    animation: none !important;
+  }
 }
 
 html body footer.site-footer .site-footer-brand span {
