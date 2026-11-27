@@ -128,9 +128,25 @@
 }
 
 /* 4. Winter Color Identities (Tiap Kategori Tetap Berkarakter + Sentuhan Frost) */
-/* 4A. Katalog Brainrot (Frost Amethyst & Arctic Midnight) */
+/* 4A. Katalog Brainrot (Frost Amethyst & Arctic Midnight + Latar Brainrot World WebP) */
 .banners .banner:nth-child(1) {
   background: linear-gradient(155deg, rgba(24, 26, 66, 0.94) 0%, rgba(8, 14, 34, 0.98) 62%, rgba(18, 38, 80, 0.95) 100%) !important;
+}
+.banners .banner:nth-child(1) .banner-frost {
+  background-image: url("/banner-brainrot-bg.webp?v=20261128br") !important;
+  background-repeat: no-repeat !important;
+  background-position: 42% 52% !important;
+  background-size: cover !important;
+  opacity: 0.72 !important;
+  transition: opacity 0.28s ease !important;
+}
+.banners .banner:nth-child(1):hover .banner-frost {
+  opacity: 0.88 !important;
+}
+.banners .banner:nth-child(1) .banner-frost::before {
+  background:
+    radial-gradient(ellipse 76% 72% at 50% 52%, rgba(12, 14, 40, 0.78) 0%, rgba(16, 18, 48, 0.56) 62%, rgba(18, 26, 62, 0.34) 100%),
+    linear-gradient(180deg, rgba(12, 14, 38, 0.56) 0%, rgba(14, 18, 46, 0.36) 54%, rgba(10, 14, 34, 0.56) 100%) !important;
 }
 .banners .banner:nth-child(1):hover {
   border-color: rgba(186, 230, 253, 0.56) !important;
@@ -353,6 +369,11 @@
     border-radius: 16px !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+  .banners .banner:nth-child(1) .banner-frost {
+    background-position: 44% 54% !important;
+    background-size: cover !important;
+    opacity: 0.68 !important;
   }
   .banners .banner:nth-child(2) .banner-frost {
     background-position: center 42% !important;
