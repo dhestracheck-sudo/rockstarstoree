@@ -2751,6 +2751,16 @@ html body .mega-dots i.on {
   box-shadow: 0 0 12px rgba(253, 224, 71, 0.65) !important;
 }
 
+/* Samakan tinggi SELURUH 9 slide banner berjalan (Desktop 292px / Mobile 154px) — 0px loncat saat pindah slide */
+@media (min-width: 761px) {
+  html body #megaTrack .mega-slide {
+    height: 292px !important;
+    min-height: 292px !important;
+    max-height: 292px !important;
+    box-sizing: border-box !important;
+  }
+}
+
 html body #megaTrack .mega-slide.s-ey {
   background: #140724 !important;
   contain: layout paint style !important;
@@ -2804,15 +2814,15 @@ html body #megaTrack .mega-slide.s-ey .mega-in {
 
 html body #megaTrack .mega-slide.s-ey .ey-brand {
   display: inline-block !important;
-  padding: 4px 14px !important;
+  padding: 3px 13px !important;
   border-radius: 999px !important;
   background: linear-gradient(135deg, rgba(122, 14, 41, 0.88), rgba(27, 5, 20, 0.92)) !important;
   border: 1px solid rgba(253, 224, 71, 0.68) !important;
   color: #fef08a !important;
-  letter-spacing: 1.6px !important;
+  letter-spacing: 1.5px !important;
   text-shadow: 0 0 12px rgba(253, 224, 71, 0.45) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-  margin-bottom: 6px !important;
+  margin-bottom: 4px !important;
 }
 
 html body #megaTrack .mega-slide.s-ey .ey-title-w {
@@ -2863,7 +2873,21 @@ html body #megaTrack .mega-slide.s-ey .ey-btn-ice {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52) !important;
 }
 
+html body #megaTrack .mega-slide.s-ey .ey-badges {
+  margin: 8px 0 2px !important;
+}
+
+html body #megaTrack .mega-slide.s-ey .ey-cta {
+  margin-top: 8px !important;
+}
+
 @media (max-width: 760px) {
+  html body #megaTrack .mega-slide {
+    height: 154px !important;
+    min-height: 154px !important;
+    max-height: 154px !important;
+    box-sizing: border-box !important;
+  }
   html body #megaTrack .mega-slide.s-ey::before {
     display: none !important;
     animation: none !important;
@@ -2872,49 +2896,49 @@ html body #megaTrack .mega-slide.s-ey .ey-btn-ice {
     filter: none !important;
   }
   html body #megaTrack .mega-slide.s-ey {
-    height: 174px !important;
-    min-height: 174px !important;
-    max-height: 174px !important;
-    padding: 26px 8px 18px !important;
+    padding: 12px 8px 16px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-brand {
-    padding: 2px 9px !important;
-    font-size: 7.5px !important;
-    letter-spacing: 0.7px !important;
-    margin-bottom: 3px !important;
+    padding: 1.5px 8px !important;
+    font-size: 7px !important;
+    letter-spacing: 0.6px !important;
+    margin-bottom: 2px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-title-w {
-    font-size: clamp(11px, 3.2vw, 13.5px) !important;
+    font-size: clamp(10.5px, 3vw, 12.5px) !important;
+    line-height: 1.04 !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-title-g {
-    font-size: clamp(17.5px, 5.1vw, 23px) !important;
-    margin: 1px 0 2px !important;
+    font-size: clamp(16px, 4.7vw, 21px) !important;
+    line-height: 1.02 !important;
+    margin: 1px 0 1px !important;
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85)) !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-sub {
-    font-size: clamp(7.5px, 2vw, 9.5px) !important;
-    letter-spacing: 0.5px !important;
+    font-size: clamp(7px, 1.9vw, 8.8px) !important;
+    letter-spacing: 0.4px !important;
+    margin-top: 1px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-desk-only {
     display: none !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-badges {
-    margin: 4px 0 0 !important;
+    margin: 3px 0 0 !important;
     gap: 4px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-badge {
-    font-size: 8px !important;
-    padding: 2px 6px !important;
+    font-size: 7.5px !important;
+    padding: 1.5px 5.5px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-cta {
     display: flex !important;
-    margin-top: 6px !important;
+    margin-top: 4px !important;
     gap: 6px !important;
   }
   html body #megaTrack .mega-slide.s-ey .ey-btn-gold {
-    padding: 4px 12px !important;
-    font-size: 9.5px !important;
+    padding: 3px 11px !important;
+    font-size: 8.5px !important;
     border-radius: 999px !important;
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.42) !important;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.42) !important;
   }
 }
