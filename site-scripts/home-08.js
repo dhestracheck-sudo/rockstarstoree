@@ -194,7 +194,7 @@ function flashItems(){
 
   const out = [];
 
-  ['brainrot', 'topup', 'akun', 'joki'].forEach(page => {
+  ['brainrot', 'akun', 'joki'].forEach(page => {
 
     catsOf(page).forEach((c, i) => {
 
@@ -780,7 +780,7 @@ function searchCatalog(){
 
   const out = [];
 
-  ['brainrot', 'topup', 'akun', 'joki'].forEach(page => {
+  ['brainrot', 'akun', 'joki'].forEach(page => {
 
     const cats = catsOf(page);
 
@@ -3819,7 +3819,8 @@ function loadLiveStock(forceNetwork){
   let hasWarmCache = false;
   try {
     const bCache = loadCached("Brainrot");
-    const tCache = loadCached("Topup");
+    try { localStorage.removeItem("rs_Topup"); } catch(_) {}
+    const tCache = [];
     const aCache = loadCached("Akun");
     const jCache = loadCached("Joki");
     const iCache = loadCached("Info");
@@ -3836,7 +3837,7 @@ function loadLiveStock(forceNetwork){
     }
   } catch(e) {}
 
-  const once = () => Promise.all([fetchSheet("Brainrot", "__stockCb"), fetchSheet("Topup", "__topupCb"), fetchSheet("Akun", "__akunCb"), fetchSheet("Joki", "__jokiCb"), fetchSheet("Info", "__infoCb")]);
+  const once = () => Promise.all([fetchSheet("Brainrot", "__stockCb"), Promise.resolve([]), fetchSheet("Akun", "__akunCb"), fetchSheet("Joki", "__jokiCb"), fetchSheet("Info", "__infoCb")]);
 
   return once().then(res => {
 
@@ -4223,10 +4224,21 @@ const ROBUX_GUIDE_FAQS = [
   }
 ];
 let ROBUX_QTY = 50;
+let ROBUX_ACTIVE_TAB = "robux"; // "robux" | "gamepass"
+let ROBUX_GP_MAP = "Blox Fruits";
 let ROBUX_LOOKUP_TIMER = null;
 let ROBUX_LOOKUP_SEQ = 0;
 let ROBUX_VERIFIED_USER = null;
 const ROBUX_USER_CACHE = {};
+const ROBUX_GP_MAPS = [
+  { id: "Blox Fruits", label: "🍍 Blox Fruits" },
+  { id: "Steal a Brainrot", label: "🧠 Steal a Brainrot" },
+  { id: "Grow a Garden", label: "🌱 Grow a Garden" },
+  { id: "Fisch", label: "🎣 Fisch" },
+  { id: "Brookhaven", label: "🏠 Brookhaven" },
+  { id: "Anime Vanguards", label: "⚔️ Anime Vanguards" },
+  { id: "Map Lainnya", label: "✨ Map Lainnya" }
+];
 
 function getRobuxRate(qty){
   return Number(qty) >= 1000 ? 180 : 200;
@@ -4259,175 +4271,203 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
 
   bodyEl.innerHTML = `
     <div class="rbx-studio-wrap">
-      <section class="rbx-intro-card" aria-label="Info Robux Username Rockstar.Store">
-        <div class="rbx-intro-head">
-          <img src="/ROBUX.webp" alt="Robux" width="42" height="42" loading="eager" decoding="async">
-          <div>
-            <h3>Robux <span>Username</span></h3>
-            <div class="rbx-intro-tags">
-              <span>⚡ Tanpa Login &amp; Password</span>
-              <span>🔥 Hemat Beli &ge;1.000 R$</span>
+      <div class="rbx-tabs" role="tablist" aria-label="Pilih Layanan Top Up Roblox">
+        <button type="button" role="tab" id="rbxTabBtnRobux" class="rbx-tab-btn is-robux${ROBUX_ACTIVE_TAB === "robux" ? " active" : ""}" aria-selected="${ROBUX_ACTIVE_TAB === "robux"}" onclick="switchRobuxStudioTab('robux')">
+          <span class="rbx-tab-ico">💎</span>
+          <span class="rbx-tab-txt"><b>Robux Username</b><small>Tanpa login &amp; password</small></span>
+        </button>
+        <button type="button" role="tab" id="rbxTabBtnGp" class="rbx-tab-btn is-gp${ROBUX_ACTIVE_TAB === "gamepass" ? " active" : ""}" aria-selected="${ROBUX_ACTIVE_TAB === "gamepass"}" onclick="switchRobuxStudioTab('gamepass')">
+          <span class="rbx-tab-ico">🎮</span>
+          <span class="rbx-tab-txt"><b>Gamepass ALL MAP</b><small>Semua map via Admin</small></span>
+        </button>
+      </div>
+
+      <div id="rbxPanelRobux" class="rbx-tab-panel" style="display:${ROBUX_ACTIVE_TAB === "robux" ? "grid" : "none"};">
+        <section class="rbx-intro-card" aria-label="Info Robux Username Rockstar.Store">
+          <div class="rbx-intro-head">
+            <img src="/ROBUX.webp" alt="Robux" width="42" height="42" loading="eager" decoding="async">
+            <div>
+              <h3>Robux <span>Username</span></h3>
+              <div class="rbx-intro-tags">
+                <span>⚡ Tanpa Login &amp; Password</span>
+                <span>🔥 Hemat Beli &ge;1.000 R$</span>
+              </div>
             </div>
           </div>
-        </div>
-        <p class="rbx-intro-desc">
-          Robux dikirim langsung ke username Roblox-mu lewat fitur Send Robux resmi Rockstar.Store. <b>Tanpa gamepass, tanpa login, tanpa password.</b>
-        </p>
-        <ol class="rbx-intro-steps">
-          <li><span>1.</span> Pilih jumlah Robux (mulai 50 R$ sampai 10.000 R$ — beli 1.000 R$ ke atas otomatis lebih hemat)</li>
-          <li><span>2.</span> Masukkan username Roblox kamu (bukan display name) hingga muncul foto avatar &amp; centang hijau ✓</li>
-          <li><span>3.</span> Klik Order via WA Admin Robux, bayar (QRIS / DANA / GoPay / Bank / MYR) — admin langsung kirim ke akunmu!</li>
-        </ol>
-      </section>
+          <p class="rbx-intro-desc">
+            Robux dikirim langsung ke username Roblox-mu lewat fitur Send Robux resmi Rockstar.Store. <b>Tanpa gamepass, tanpa login, tanpa password.</b>
+          </p>
+          <ol class="rbx-intro-steps">
+            <li><span>1.</span> Pilih jumlah Robux (mulai 50 R$ sampai 10.000 R$ — beli 1.000 R$ ke atas otomatis lebih hemat)</li>
+            <li><span>2.</span> Masukkan username Roblox kamu (bukan display name) hingga muncul foto avatar &amp; centang hijau ✓</li>
+            <li><span>3.</span> Klik Order via WA Admin Robux, bayar (QRIS / DANA / GoPay / Bank / MYR) — admin langsung kirim ke akunmu!</li>
+          </ol>
+        </section>
 
-      <section class="rbx-age-notice rbx-age-standalone" role="note" aria-label="Himbauan penerimaan Robux">
-        <div class="rbx-age-head">
-          <span class="rbx-age-shield" aria-hidden="true">🛡️</span>
-          <strong>Akunmu harus bisa menerima Robux</strong>
-        </div>
-        <p>Akun wajib verifikasi usia 18+. Kalau usia akun di bawah 18, wajib tertaut email parental.</p>
-      </section>
-
-      <section class="rbx-card" aria-label="Kalkulator dan Order Top Up Robux">
-        <div class="rbx-step-head">
-          <span class="rbx-step-num">1</span>
-          <span class="rbx-sec-label" style="margin:0;">Pilih Jumlah Robux</span>
-        </div>
-        <div class="rbx-preset-grid" id="rbxPresetGrid" role="group" aria-label="Pilihan cepat jumlah Robux">
-          ${ROBUX_PRESETS.map(p => `
-            <button type="button" class="rbx-preset-btn${p.qty === ROBUX_QTY ? " active" : ""}${p.hot ? " is-hot" : ""}" data-rbx="${p.qty}" onclick="setRobuxQty(${p.qty})">
-              ${p.hot ? `<span class="rbx-preset-tag">HEMAT 🔥</span>` : ""}
-              <span class="rbx-preset-rs">R$</span>
-              <strong>${p.qty.toLocaleString("id-ID")}</strong>
-              <span class="rbx-preset-sub">${p.sub}</span>
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="rbx-dual-row">
-          <label class="rbx-box-field" for="rbxQtyInput">
-            <span class="rbx-box-prefix">R$</span>
-            <input id="rbxQtyInput" type="number" inputmode="numeric" min="50" max="10000" step="10" value="${ROBUX_QTY}" oninput="onRobuxInput(this.value)" onblur="normalizeRobuxInput()" aria-label="Jumlah Robux">
-          </label>
-          <div class="rbx-box-field rbx-box-total" aria-live="polite">
-            <span class="rbx-box-prefix rbx-prefix-rp">Total</span>
-            <strong id="rbxPriceDisplay">Rp 10.000</strong>
+        <section class="rbx-age-notice rbx-age-standalone" role="note" aria-label="Himbauan penerimaan Robux">
+          <div class="rbx-age-head">
+            <span class="rbx-age-shield" aria-hidden="true">🛡️</span>
+            <strong>Akunmu harus bisa menerima Robux</strong>
           </div>
-        </div>
+          <p>Akun wajib verifikasi usia 18+. Kalau usia akun di bawah 18, wajib tertaut email parental.</p>
+        </section>
 
-        <div class="rbx-rate-live" id="rbxRateLive" style="display:none;"></div>
-
-        <div class="rbx-slider-wrap">
-          <input id="rbxRangeSlider" class="rbx-slider" type="range" min="50" max="2000" step="50" value="${Math.min(2000, ROBUX_QTY)}" oninput="setRobuxQty(this.value, true)" aria-label="Geser jumlah Robux">
-          <div class="rbx-slider-marks">
-            <span>50 R$</span>
-            <span class="rbx-mark-mid">1.000 R$ (Hemat 🔥)</span>
-            <span>2.000 R$</span>
-          </div>
-          <p class="rbx-small-note">*Minimal 50 R$, bisa ketik manual hingga 10.000 R$. Beli 1.000 R$ ke atas otomatis lebih hemat.</p>
-        </div>
-
-        <div class="rbx-user-sec">
+        <section class="rbx-card" aria-label="Kalkulator dan Order Top Up Robux">
           <div class="rbx-step-head">
-            <span class="rbx-step-num">2</span>
-            <label class="rbx-sec-label" for="rbxUsernameInput" style="margin:0;">Masukkan Username Roblox <span class="rbx-req">*</span></label>
+            <span class="rbx-step-num">1</span>
+            <span class="rbx-sec-label" style="margin:0;">Pilih Jumlah Robux</span>
           </div>
-          <input id="rbxUsernameInput" class="rbx-text-input" type="text" maxlength="25" autocomplete="username" placeholder="Contoh: SuperFuryyy" value="${escRbxHtml(savedUser)}" oninput="onRobuxUsernameChange(this.value)">
-          <p class="rbx-small-note">Catatan: tulis <b>username</b> (yang ada tanda @ di profil Roblox), bukan display name — tanpa tanda @.</p>
-          <div id="rbxUserStatus" class="rbx-user-status-wrap" aria-live="polite"></div>
-        </div>
-
-        <div class="rbx-warn-box">
-          ⚠️ Cek limit maksimal penerimaan Robux di akun kamu: buka <b>Settings → Account Info</b> → pastikan batas penerimaan cukup untuk jumlah yang dibeli.
-        </div>
-
-        <div class="rbx-help-box">
-          <div class="rbx-help-info">
-            <strong>💬 Bingung cara order atau mau tanya stok Robux?</strong>
-            <span>Hubungi langsung <b>WA Admin Robux: ${ROBUX_ADMIN_DISPLAY} (+62 831-1490-0053)</b></span>
+          <div class="rbx-preset-grid" id="rbxPresetGrid" role="group" aria-label="Pilihan cepat jumlah Robux">
+            ${ROBUX_PRESETS.map(p => `
+              <button type="button" class="rbx-preset-btn${p.qty === ROBUX_QTY ? " active" : ""}${p.hot ? " is-hot" : ""}" data-rbx="${p.qty}" onclick="setRobuxQty(${p.qty})">
+                ${p.hot ? `<span class="rbx-preset-tag">HEMAT 🔥</span>` : ""}
+                <span class="rbx-preset-rs">R$</span>
+                <strong>${p.qty.toLocaleString("id-ID")}</strong>
+                <span class="rbx-preset-sub">${p.sub}</span>
+              </button>
+            `).join("")}
           </div>
-          <a class="rbx-help-wa" href="https://wa.me/${ROBUX_ADMIN_WA}?text=${encodeURIComponent("Halo Admin Robux Rockstar.Store, saya masih bingung & mau tanya seputar Top Up Robux.")}" target="_blank" rel="noopener noreferrer">
-            💬 Chat Admin Robux
-          </a>
-        </div>
 
-        <div id="rbxErrorBox" class="rbx-err-box" style="display:none;" role="alert"></div>
-
-        <div class="rbx-footer-pay">
-          <div class="rbx-step-head" style="margin-bottom:10px;">
-            <span class="rbx-step-num">3</span>
-            <span class="rbx-sec-label" style="margin:0;">Cek Total &amp; Klik Order</span>
-          </div>
-          <div class="rbx-pay-summary">
-            <div class="rbx-pay-left">
-              <span class="rbx-pay-lbl">Total Pembayaran</span>
-              <small id="rbxPayBreakdown">50 Robux (R$)</small>
-            </div>
-            <div class="rbx-pay-right">
-              <s id="rbxPayCoret" class="rbx-pay-coret" style="display:none;"></s>
-              <strong id="rbxPayTotal" class="rbx-pay-total">Rp 10.000</strong>
+          <div class="rbx-dual-row">
+            <label class="rbx-box-field" for="rbxQtyInput">
+              <span class="rbx-box-prefix">R$</span>
+              <input id="rbxQtyInput" type="number" inputmode="numeric" min="50" max="10000" step="10" value="${ROBUX_QTY}" oninput="onRobuxInput(this.value)" onblur="normalizeRobuxInput()" aria-label="Jumlah Robux">
+            </label>
+            <div class="rbx-box-field rbx-box-total" aria-live="polite">
+              <span class="rbx-box-prefix rbx-prefix-rp">Total</span>
+              <strong id="rbxPriceDisplay">Rp 10.000</strong>
             </div>
           </div>
-          <div class="rbx-pay-acts">
-            <button type="button" class="rbx-btn-order" onclick="submitRobuxOrderWa()">
-              ⚡ Lanjutkan Order via WA Admin
+
+          <div class="rbx-rate-live" id="rbxRateLive" style="display:none;"></div>
+
+          <div class="rbx-slider-wrap">
+            <input id="rbxRangeSlider" class="rbx-slider" type="range" min="50" max="2000" step="50" value="${Math.min(2000, ROBUX_QTY)}" oninput="setRobuxQty(this.value, true)" aria-label="Geser jumlah Robux">
+            <div class="rbx-slider-marks">
+              <span>50 R$</span>
+              <span class="rbx-mark-mid">1.000 R$ (Hemat 🔥)</span>
+              <span>2.000 R$</span>
+            </div>
+            <p class="rbx-small-note">*Minimal 50 R$, bisa ketik manual hingga 10.000 R$. Beli 1.000 R$ ke atas otomatis lebih hemat.</p>
+          </div>
+
+          <div class="rbx-user-sec">
+            <div class="rbx-step-head">
+              <span class="rbx-step-num">2</span>
+              <label class="rbx-sec-label" for="rbxUsernameInput" style="margin:0;">Masukkan Username Roblox <span class="rbx-req">*</span></label>
+            </div>
+            <input id="rbxUsernameInput" class="rbx-text-input" type="text" maxlength="25" autocomplete="username" placeholder="Contoh: SuperFuryyy" value="${escRbxHtml(savedUser)}" oninput="onRobuxUsernameChange(this.value)">
+            <p class="rbx-small-note">Catatan: tulis <b>username</b> (yang ada tanda @ di profil Roblox), bukan display name — tanpa tanda @.</p>
+            <div id="rbxUserStatus" class="rbx-user-status-wrap" aria-live="polite"></div>
+          </div>
+
+          <div class="rbx-warn-box">
+            ⚠️ Cek limit maksimal penerimaan Robux di akun kamu: buka <b>Settings → Account Info</b> → pastikan batas penerimaan cukup untuk jumlah yang dibeli.
+          </div>
+
+          <div class="rbx-help-box">
+            <div class="rbx-help-info">
+              <strong>💬 Bingung cara order atau mau tanya stok Robux?</strong>
+              <span>Hubungi langsung <b>WA Admin Robux: ${ROBUX_ADMIN_DISPLAY} (+62 831-1490-0053)</b></span>
+            </div>
+            <a class="rbx-help-wa" href="https://wa.me/${ROBUX_ADMIN_WA}?text=${encodeURIComponent("Halo Admin Robux Rockstar.Store, saya masih bingung & mau tanya seputar Top Up Robux.")}" target="_blank" rel="noopener noreferrer">
+              💬 Chat Admin Robux
+            </a>
+          </div>
+
+          <div id="rbxErrorBox" class="rbx-err-box" style="display:none;" role="alert"></div>
+
+          <div class="rbx-footer-pay">
+            <div class="rbx-step-head" style="margin-bottom:10px;">
+              <span class="rbx-step-num">3</span>
+              <span class="rbx-sec-label" style="margin:0;">Cek Total &amp; Klik Order</span>
+            </div>
+            <div class="rbx-pay-summary">
+              <div class="rbx-pay-left">
+                <span class="rbx-pay-lbl">Total Pembayaran</span>
+                <small id="rbxPayBreakdown">50 Robux (R$)</small>
+              </div>
+              <div class="rbx-pay-right">
+                <s id="rbxPayCoret" class="rbx-pay-coret" style="display:none;"></s>
+                <strong id="rbxPayTotal" class="rbx-pay-total">Rp 10.000</strong>
+              </div>
+            </div>
+            <div class="rbx-pay-acts">
+              <button type="button" class="rbx-btn-order" onclick="submitRobuxOrderWa()">
+                ⚡ Lanjutkan Order via WA Admin
+              </button>
+              <button type="button" class="rbx-btn-cart" onclick="addRobuxToCart()">
+                🛒 + Keranjang
+              </button>
+            </div>
+            <div class="rbx-trust-strip">
+              <span>🔒 Legal &amp; Aman</span>
+              <span>⚡ Proses Kilat</span>
+              <span>💳 QRIS / DANA / GoPay / Bank / MYR</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="rbxPanelGamepass" class="rbx-tab-panel" style="display:${ROBUX_ACTIVE_TAB === "gamepass" ? "grid" : "none"};">
+        <section class="rbx-gp-card" aria-label="Beli Gamepass All Map Roblox">
+          <div class="rbx-gp-head">
+            <span class="rbx-gp-badge">🎮 GAMEPASS ALL MAP ROBLOX</span>
+            <h3>Beli Gamepass Map Favoritmu!</h3>
+            <p>Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Pilih map, isi nama Gamepass &amp; username kamu — Admin Robux langsung bantu cek harga &amp; proses.</p>
+          </div>
+
+          <div class="rbx-gp-field">
+            <div class="rbx-step-head">
+              <span class="rbx-step-num">1</span>
+              <span class="rbx-sec-label" style="margin:0;">Pilih Map Roblox</span>
+            </div>
+            <div class="rbx-gp-map-grid" id="rbxGpMapGrid">
+              ${ROBUX_GP_MAPS.map(m => `
+                <button type="button" class="rbx-gp-map-btn${m.id === ROBUX_GP_MAP ? " active" : ""}" data-gpmap="${escRbxHtml(m.id)}" onclick="pickRobuxGpMap('${escRbxHtml(m.id)}')">
+                  ${m.label}
+                </button>
+              `).join("")}
+            </div>
+            <input id="rbxGpCustomMap" class="rbx-text-input" type="text" maxlength="50" placeholder="Tulis nama map Roblox kamu..." style="display:${ROBUX_GP_MAP === "Map Lainnya" ? "block" : "none"};margin-top:9px;" oninput="clearRobuxGpError()">
+          </div>
+
+          <div class="rbx-gp-field">
+            <div class="rbx-step-head">
+              <span class="rbx-step-num">2</span>
+              <label class="rbx-sec-label" for="rbxGpNameInput" style="margin:0;">Nama Gamepass yang Mau Dibeli <span class="rbx-req">*</span></label>
+            </div>
+            <input id="rbxGpNameInput" class="rbx-text-input" type="text" maxlength="80" placeholder="Contoh: 2x Mastery, VIP, 2x Money, Perm Buddha..." oninput="clearRobuxGpError()">
+          </div>
+
+          <div class="rbx-gp-field">
+            <div class="rbx-step-head">
+              <span class="rbx-step-num">3</span>
+              <label class="rbx-sec-label" for="rbxGpUserInput" style="margin:0;">Username Roblox <span class="rbx-req">*</span></label>
+            </div>
+            <input id="rbxGpUserInput" class="rbx-text-input" type="text" maxlength="25" autocomplete="username" placeholder="Contoh: SuperFuryyy" value="${escRbxHtml(savedUser)}" oninput="onRobuxUsernameChange(this.value)">
+            <p class="rbx-small-note">Tulis <b>username</b> (bukan display name) — avatar otomatis terverifikasi ✓.</p>
+            <div id="rbxGpUserStatus" class="rbx-user-status-wrap" aria-live="polite"></div>
+          </div>
+
+          <div id="rbxGpErrorBox" class="rbx-err-box" style="display:none;" role="alert"></div>
+
+          <div class="rbx-gp-foot">
+            <div class="rbx-gp-num">📱 WA Admin Robux: <b>${ROBUX_ADMIN_DISPLAY} (+62 831-1490-0053)</b></div>
+            <button type="button" class="rbx-gp-btn" onclick="submitRobuxGamepassWa()">
+              💬 Order Gamepass via WA Admin Robux →
             </button>
-            <button type="button" class="rbx-btn-cart" onclick="addRobuxToCart()">
-              🛒 + Keranjang
-            </button>
+            <div class="rbx-trust-strip" style="border-top-color:#2c3278;">
+              <span>🔒 Legal &amp; Aman</span>
+              <span>⚡ Fast Respon</span>
+              <span>💳 QRIS / DANA / GoPay / Bank / MYR</span>
+            </div>
           </div>
-          <div class="rbx-trust-strip">
-            <span>🔒 Legal &amp; Aman</span>
-            <span>⚡ Proses Kilat</span>
-            <span>💳 QRIS / DANA / GoPay / Bank / MYR</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section class="rbx-gp-card" aria-label="Beli Gamepass All Map Roblox">
-        <div class="rbx-gp-head">
-          <span class="rbx-gp-badge">🎮 GAMEPASS ALL MAP ROBLOX</span>
-          <h3>Mau Beli Gamepass Map Favoritmu?</h3>
-          <p>Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Tinggal chat Admin Robux sebutkan nama map, nama Gamepass, dan username kamu.</p>
-        </div>
-        <div class="rbx-gp-maps">
-          <span>🍍 Blox Fruits</span>
-          <span>🧠 Steal a Brainrot</span>
-          <span>🌱 Grow a Garden</span>
-          <span>🎣 Fisch</span>
-          <span>🏠 Brookhaven</span>
-          <span>✨ Semua Map Lainnya</span>
-        </div>
-        <div class="rbx-gp-foot">
-          <div class="rbx-gp-num">📱 WA Admin Robux: <b>${ROBUX_ADMIN_DISPLAY} (+62 831-1490-0053)</b></div>
-          <a class="rbx-gp-btn" href="https://wa.me/${ROBUX_ADMIN_WA}?text=${encodeURIComponent(ROBUX_GAMEPASS_WA_TEXT)}" target="_blank" rel="noopener noreferrer">
-            🎮 Chat Admin Robux — Beli Gamepass All Map →
-          </a>
-        </div>
-      </section>
-
-      <section class="rbx-guide-card" aria-label="Panduan dan FAQ Cara Order Robux">
-        <h3 class="rbx-guide-title">📖 Cara Order Robux (Gampang Banget — 4 Langkah!)</h3>
-        <div class="rbx-guide-grid">
-          <div class="rbx-guide-step">
-            <b>1. Pilih Jumlah Robux</b>
-            <p>Klik kotak angka (50 – 1.000 R$), geser garis kuning, atau ketik sendiri jumlah Robux yang kamu mau.</p>
-          </div>
-          <div class="rbx-guide-step">
-            <b>2. Tulis Username Roblox</b>
-            <p>Ketik username asli kamu (yang pakai @ di profil), lalu tunggu sampai foto avatar &amp; centang hijau <b>Username ditemukan ✓</b> muncul.</p>
-          </div>
-          <div class="rbx-guide-step">
-            <b>3. Klik Tombol Order</b>
-            <p>Tekan tombol kuning <b>Lanjutkan Order via WA Admin</b>. Chat WhatsApp ke Admin Robux otomatis terisi rapi — tinggal kirim!</p>
-          </div>
-          <div class="rbx-guide-step">
-            <b>4. Bayar &amp; Robux Masuk</b>
-            <p>Bayar lewat QRIS, DANA, GoPay, OVO, ShopeePay, Bank, atau MYR, kirim bukti transfer, lalu Admin Robux langsung proses!</p>
-          </div>
-        </div>
-
-        <h3 class="rbx-guide-title" style="margin-top:18px;">❓ FAQ Cara Order (Biar Makin Paham)</h3>
+      <section class="rbx-guide-card" aria-label="FAQ Cara Order Robux dan Gamepass">
+        <h3 class="rbx-guide-title">❓ FAQ Cara Order (Biar Makin Paham)</h3>
         <div class="rbx-faq-list">
           ${ROBUX_GUIDE_FAQS.map(f => `
             <details class="rbx-faq-item">
@@ -4445,25 +4485,18 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
 }
 
 function paintRobuxUserStatus(state, data){
-  const box = document.getElementById("rbxUserStatus");
-  if (!box) return;
-  if (state === "idle") {
-    box.innerHTML = "";
-    return;
-  }
+  let html = "";
   if (state === "loading") {
-    box.innerHTML =
+    html =
       `<div class="rbx-user-card is-loading">` +
       `<span class="rbx-user-spin" aria-hidden="true">⏳</span>` +
       `<div class="rbx-user-meta"><strong>Mencari akun Roblox...</strong><span>Mohon tunggu sebentar</span></div>` +
       `</div>`;
-    return;
-  }
-  if (state === "found" && data) {
+  } else if (state === "found" && data) {
     const av = data.avatarUrl
       ? `<img class="rbx-user-ava" src="${escRbxHtml(data.avatarUrl)}" alt="${escRbxHtml(data.username)}" width="46" height="46" decoding="async">`
       : `<div class="rbx-user-ava rbx-user-ava-fb">👤</div>`;
-    box.innerHTML =
+    html =
       `<div class="rbx-user-card is-found">` +
       av +
       `<div class="rbx-user-meta">` +
@@ -4472,19 +4505,28 @@ function paintRobuxUserStatus(state, data){
       `</div>` +
       `<span class="rbx-user-check" aria-hidden="true">✓</span>` +
       `</div>`;
-    return;
-  }
-  if (state === "notfound") {
-    box.innerHTML =
+  } else if (state === "notfound") {
+    html =
       `<div class="rbx-user-card is-notfound">` +
       `<span class="rbx-user-spin" aria-hidden="true">❌</span>` +
       `<div class="rbx-user-meta"><strong>Username tidak ditemukan</strong><span>Pastikan pakai username (diawali @), bukan display name.</span></div>` +
       `</div>`;
   }
+  ["rbxUserStatus", "rbxGpUserStatus"].forEach(function(id){
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = html;
+  });
 }
 
 function onRobuxUsernameChange(raw){
   clearRobuxError();
+  clearRobuxGpError();
+  // Sinkronkan input username antara Tab Robux & Tab Gamepass
+  const rInp = document.getElementById("rbxUsernameInput");
+  const gInp = document.getElementById("rbxGpUserInput");
+  if (rInp && rInp.value !== raw) rInp.value = raw;
+  if (gInp && gInp.value !== raw) gInp.value = raw;
+
   if (ROBUX_LOOKUP_TIMER) clearTimeout(ROBUX_LOOKUP_TIMER);
   const clean = String(raw || "").trim().replace(/^@+/, "");
   ROBUX_VERIFIED_USER = null;
@@ -4675,6 +4717,77 @@ function addRobuxToCart(){
   }
 }
 
+function switchRobuxStudioTab(tab){
+  ROBUX_ACTIVE_TAB = tab === "gamepass" ? "gamepass" : "robux";
+  const pR = document.getElementById("rbxPanelRobux");
+  const pG = document.getElementById("rbxPanelGamepass");
+  const bR = document.getElementById("rbxTabBtnRobux");
+  const bG = document.getElementById("rbxTabBtnGp");
+  if (pR) pR.style.display = ROBUX_ACTIVE_TAB === "robux" ? "grid" : "none";
+  if (pG) pG.style.display = ROBUX_ACTIVE_TAB === "gamepass" ? "grid" : "none";
+  if (bR) { bR.classList.toggle("active", ROBUX_ACTIVE_TAB === "robux"); bR.setAttribute("aria-selected", String(ROBUX_ACTIVE_TAB === "robux")); }
+  if (bG) { bG.classList.toggle("active", ROBUX_ACTIVE_TAB === "gamepass"); bG.setAttribute("aria-selected", String(ROBUX_ACTIVE_TAB === "gamepass")); }
+}
+
+function pickRobuxGpMap(mapName){
+  ROBUX_GP_MAP = mapName || "Blox Fruits";
+  clearRobuxGpError();
+  document.querySelectorAll("#rbxGpMapGrid .rbx-gp-map-btn").forEach(function(btn){
+    btn.classList.toggle("active", btn.getAttribute("data-gpmap") === ROBUX_GP_MAP);
+  });
+  const customInp = document.getElementById("rbxGpCustomMap");
+  if (customInp) {
+    customInp.style.display = ROBUX_GP_MAP === "Map Lainnya" ? "block" : "none";
+    if (ROBUX_GP_MAP === "Map Lainnya") customInp.focus();
+  }
+}
+
+function clearRobuxGpError(){
+  const err = document.getElementById("rbxGpErrorBox");
+  if (err) { err.style.display = "none"; err.textContent = ""; }
+}
+
+function submitRobuxGamepassWa(){
+  clearRobuxGpError();
+  const customMapInp = document.getElementById("rbxGpCustomMap");
+  const mapFinal = ROBUX_GP_MAP === "Map Lainnya"
+    ? String((customMapInp && customMapInp.value) || "").trim()
+    : ROBUX_GP_MAP;
+  const gpInp = document.getElementById("rbxGpNameInput");
+  const gpName = gpInp ? String(gpInp.value || "").trim() : "";
+  const uInp = document.getElementById("rbxGpUserInput");
+  const rawUser = uInp ? String(uInp.value || "").trim().replace(/^@+/, "") : "";
+
+  const errBox = document.getElementById("rbxGpErrorBox");
+  if (!mapFinal) {
+    if (errBox) { errBox.textContent = "⚠️ Tulis dulu nama map Roblox yang mau dibelikan Gamepass."; errBox.style.display = "block"; }
+    if (customMapInp) customMapInp.focus();
+    return;
+  }
+  if (gpName.length < 2) {
+    if (errBox) { errBox.textContent = "⚠️ Tulis nama Gamepass yang mau kamu beli (contoh: 2x Mastery, VIP, dll)."; errBox.style.display = "block"; }
+    if (gpInp) gpInp.focus();
+    return;
+  }
+  if (rawUser.length < 3) {
+    if (errBox) { errBox.textContent = "⚠️ Masukkan Username Roblox kamu terlebih dahulu (minimal 3 karakter)."; errBox.style.display = "block"; }
+    if (uInp) uInp.focus();
+    return;
+  }
+  const finalUser = (ROBUX_VERIFIED_USER && ROBUX_VERIFIED_USER.username) ? ROBUX_VERIFIED_USER.username : rawUser;
+  try { localStorage.setItem("rs_rbx_user", finalUser); } catch(_) {}
+  try { logAksi("checkout", "Gamepass " + mapFinal + " - " + gpName, "Gamepass", 0, "topup"); } catch(_) {}
+  const lines = [
+    "Halo Admin Robux Rockstar.Store, saya mau beli Gamepass Roblox:",
+    "• Nama Map: " + mapFinal,
+    "• Nama Gamepass: " + gpName,
+    "• Username Roblox: " + finalUser,
+    "",
+    "Mohon info harga & cara pembayarannya ya min!"
+  ];
+  window.open("https://wa.me/" + ROBUX_ADMIN_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+}
+
 window.setRobuxQty = setRobuxQty;
 window.onRobuxInput = onRobuxInput;
 window.normalizeRobuxInput = normalizeRobuxInput;
@@ -4682,3 +4795,7 @@ window.onRobuxUsernameChange = onRobuxUsernameChange;
 window.clearRobuxError = clearRobuxError;
 window.submitRobuxOrderWa = submitRobuxOrderWa;
 window.addRobuxToCart = addRobuxToCart;
+window.switchRobuxStudioTab = switchRobuxStudioTab;
+window.pickRobuxGpMap = pickRobuxGpMap;
+window.clearRobuxGpError = clearRobuxGpError;
+window.submitRobuxGamepassWa = submitRobuxGamepassWa;

@@ -7,7 +7,6 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZJIbLAyJKztU0Z14ZyQpGA_9_QooXth
 
 const PUBLIC_CATALOGS = [
   { tab: "brainrot", table: "brainrot" },
-  { tab: "topup", table: "topup" },
   { tab: "akun", table: "akun" },
   { tab: "joki", table: "joki" },
 ];
