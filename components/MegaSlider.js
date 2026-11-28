@@ -2,7 +2,7 @@ export default function MegaSlider() {
   return (
     <section className="mega" role="region" aria-roledescription="carousel" aria-label="Promosi Rockstar.Store">
       <div className="mega-track" id="megaTrack" aria-live="off">
-        <div className="mega-slide s-ey on" role="group" aria-roledescription="slide" aria-label="Slide 1 dari 9">
+        <div className="mega-slide s-ey on" role="group" aria-roledescription="slide" aria-label="Slide 1 dari 10">
           <img
             className="ey-bg-img"
             src="/banner-newyear-bg.webp?v=20261128nybg"
@@ -60,7 +60,51 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s0" role="group" aria-roledescription="slide" aria-label="Slide 2 dari 9">
+        <div className="mega-slide s-jual" role="group" aria-roledescription="slide" aria-label="Slide 2 dari 10">
+          <div className="mega-fig left">
+            <img src="figur-8064.webp" srcSet="/optimized/figur-8064-260.webp 260w, /optimized/figur-8064-400.webp 400w, /figur-8064.webp 524w" sizes="(max-width: 760px) 100px, 240px" alt="Jual Akun Roblox ke Rockstar.Store" width="524" height="700" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
+          </div>
+          <div className="mega-fig right">
+            <img src="figur-8062.webp" srcSet="/optimized/figur-8062-260.webp 260w, /optimized/figur-8062-400.webp 400w, /figur-8062.webp 524w" sizes="(max-width: 760px) 100px, 240px" alt="Admin Rockstar.Store Terima Beli Akun" width="524" height="700" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
+          </div>
+          <div className="mega-in">
+            <div className="mega-brand ja-sl-brand" data-i18n="slja_br">
+              {"💸 TERIMA BELI AKUN ROBLOX • AMANAH ⚡"}
+            </div>
+            <p className="mega-title-w ja-sl-title-w" data-i18n="slja_t">
+              {"AKUN NGANGGUR?"}
+            </p>
+            <p className="mega-title-g ja-sl-title-g" data-i18n="slja_g">
+              {"JUAL KE ROCKSTAR!"}
+            </p>
+            <p className="mega-sub ja-sl-sub" data-i18n="slja_sub">
+              {"DATA POLOS / TERKAIT EMAIL • HARGA KAMU TENTUKAN"}
+            </p>
+            <div className="mega-badges ja-sl-badges">
+              <span className="mega-badge ja-sl-badge">
+                <span className="ck">{"✓"}</span>
+                <span data-i18n="slja_b1">{"Tentukan Harga Sendiri"}</span>
+              </span>
+              <span className="mega-badge ja-sl-badge">
+                <span className="ck">{"✓"}</span>
+                <span data-i18n="slja_b2">{"No WA 100% Privat"}</span>
+              </span>
+              <span className="mega-badge ja-sl-badge ey-desk-only">
+                <span className="ck">{"✓"}</span>
+                <span data-i18n="slja_b3">{"Admin Berminat Langsung WA"}</span>
+              </span>
+            </div>
+            <div className="mega-cta ja-sl-cta" style={{ justifyContent: "center" }}>
+              <a className="btn-primary ja-sl-btn-main" href="/jual-akun" style={{ textDecoration: "none" }} data-i18n="slja_cta1">
+                {"💸 Jual Akun Sekarang →"}
+              </a>
+              <button type="button" className="btn-primary ja-sl-btn-info ey-desk-only" onClick={() => { if (typeof window !== "undefined" && window.openJualAkunModal) window.openJualAkunModal(); else window.location.href = "/jual-akun"; }} data-i18n="slja_cta2">
+                {"ℹ️ Lihat Cara Jual"}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="mega-slide s0" role="group" aria-roledescription="slide" aria-label="Slide 3 dari 10">
           <div className="mega-fig left">
             <img src="figur-8062.webp" srcSet="/optimized/figur-8062-260.webp 260w, /optimized/figur-8062-400.webp 400w, /figur-8062.webp 524w" sizes="(max-width: 760px) 105px, 260px" alt="Rockstar" width="524" height="700" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
           </div>
@@ -107,7 +151,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide" role="group" aria-roledescription="slide" aria-label="Slide 3 dari 9">
+        <div className="mega-slide" role="group" aria-roledescription="slide" aria-label="Slide 4 dari 10">
           <div className="mega-fig left">
             <img src="figur-kiri.webp" alt="Rockstar" width="524" height="700" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
           </div>
@@ -168,7 +212,7 @@ export default function MegaSlider() {
             </p>
           </div>
         </div>
-        <div className="mega-slide s2" role="group" aria-roledescription="slide" aria-label="Slide 4 dari 9">
+        <div className="mega-slide s2" role="group" aria-roledescription="slide" aria-label="Slide 5 dari 10">
           <div className="mega-fig left">
             <img src="figur-3.webp" srcSet="/optimized/figur-3-240.webp 240w, /optimized/figur-3-400.webp 400w, /figur-3.webp 474w" sizes="(max-width: 768px) 130px, 240px" alt="Roblox" width="474" height="445" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
           </div>
@@ -221,7 +265,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s3" role="group" aria-roledescription="slide" aria-label="Slide 5 dari 9">
+        <div className="mega-slide s3" role="group" aria-roledescription="slide" aria-label="Slide 6 dari 10">
           <div className="mega-fig left">
             <img src="figur-kiri.webp" alt="Rockstar" width="524" height="700" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.parentElement.style.display = "none"; }} />
           </div>
@@ -277,7 +321,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s4" role="group" aria-roledescription="slide" aria-label="Slide 6 dari 9">
+        <div className="mega-slide s4" role="group" aria-roledescription="slide" aria-label="Slide 7 dari 10">
           <div className="mega-in mega-flex">
             <div className="mega-titlebox">
               <div className="mega-brand" data-i18n="sl5_br">
@@ -329,7 +373,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s5" role="group" aria-roledescription="slide" aria-label="Slide 7 dari 9">
+        <div className="mega-slide s5" role="group" aria-roledescription="slide" aria-label="Slide 8 dari 10">
           <div className="mega-in mega-flex">
             <div className="mega-titlebox" style={{ textAlign: "center", alignItems: "center", marginLeft: "auto", marginRight: "auto" }}>
               <div className="mega-brand" data-i18n="sl6_br">
@@ -387,7 +431,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s6" role="group" aria-roledescription="slide" aria-label="Slide 8 dari 9">
+        <div className="mega-slide s6" role="group" aria-roledescription="slide" aria-label="Slide 9 dari 10">
           <div className="mega-in mega-flex">
             <div className="mega-titlebox">
               <div className="mega-brand" data-i18n="sl7_br">
@@ -426,7 +470,7 @@ export default function MegaSlider() {
             </div>
           </div>
         </div>
-        <div className="mega-slide s7" role="group" aria-roledescription="slide" aria-label="Slide 9 dari 9">
+        <div className="mega-slide s7" role="group" aria-roledescription="slide" aria-label="Slide 10 dari 10">
           <div className="mega-in mega-flex">
             <div className="mega-titlebox">
               <div className="mega-brand" data-i18n="sl8_br">

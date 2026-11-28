@@ -23,7 +23,7 @@ import {
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ey1", "/site-scripts/home-08.js?v=20261128nyw2", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ja2", "/site-scripts/home-08.js?v=20261128ja2", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -1516,7 +1516,15 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
           <span className="run" data-i18n-html="run_html">
 
-            {"❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {"❄️ END YEAR SALE 🎆 • 💸 Punya Akun Roblox Nganggur? "}
+
+            <a href="/jual-akun">
+
+              {"Jual Akun di Sini!"}
+
+            </a>
+
+            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1524,7 +1532,15 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             </a>
 
-            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ❄️ END YEAR SALE 🎆 • 💸 Punya Akun Roblox Nganggur? "}
+
+            <a href="/jual-akun">
+
+              {"Jual Akun di Sini!"}
+
+            </a>
+
+            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1532,15 +1548,15 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             </a>
 
-            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ❄️ END YEAR SALE 🎆 • 💸 Punya Akun Roblox Nganggur? "}
 
-            <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
+            <a href="/jual-akun">
 
-              {"Join saluran WA"}
+              {"Jual Akun di Sini!"}
 
             </a>
 
-            {" • ❄️ END YEAR SALE 🎆 • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
+            {" • ⚡ Proses kilat • 💰 Harga termurah • Tiktok @rockstarstoree • "}
 
             <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank">
 
@@ -1700,7 +1716,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             {"\r\n    "}
 
-            <a className="cartbtn" href="/spin" style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.22), rgba(43,78,255,0.35))", border: "1px solid rgba(212,175,55,0.55)", color: "#f3d27a", textDecoration: "none", fontWeight: 800, boxShadow: "0 4px 16px rgba(212,175,55,0.16)" }}><span>{"🎟️ Lucky Spin"}</span></a>
+            <button type="button" className="cartbtn" onClick={() => { if (typeof window !== "undefined" && window.openJualAkunModal) window.openJualAkunModal(); else window.location.href = "/jual-akun"; }} style={{ background: "linear-gradient(135deg, rgba(34,197,94,0.24), rgba(43,78,255,0.34))", border: "1px solid rgba(74,222,128,0.58)", color: "#86efac", fontWeight: 800, boxShadow: "0 4px 14px rgba(34,197,94,0.16)" }}><span>{"💸 Jual Akun"}</span></button>
 
             <button className="cartbtn flashbtn" onClick={(event) => { goFlash() }}>
 
@@ -1805,8 +1821,6 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
         </button>
 
         {"\n  "}
-
-        <a className="mlink" href="/spin" style={{ textDecoration: "none", color: "#f3d27a", fontWeight: 700 }}><span className="lico">{"🎟️"}</span><span>{"Lucky Spin Grand Prize"}</span></a>
 
         <a className="mlink" href="/faq" style={{ textDecoration: "none" }}>
 
@@ -2148,7 +2162,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
         {"\r\n      "}
 
-        <a className="btn-primary" href="/spin" style={{ background: "linear-gradient(135deg, rgba(22, 34, 74, 0.96) 0%, rgba(11, 18, 40, 0.98) 100%)", border: "1px solid rgba(243, 210, 122, 0.55)", color: "#f3d27a", boxShadow: "0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(243, 210, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}>{"Lucky Spin 🎟️"}</a>
+        <button type="button" className="btn-primary" onClick={() => { if (typeof window !== "undefined" && window.openJualAkunModal) window.openJualAkunModal(); else window.location.href = "/jual-akun"; }} style={{ background: "linear-gradient(135deg, rgba(16, 56, 38, 0.96) 0%, rgba(10, 24, 34, 0.98) 100%)", border: "1px solid rgba(74, 222, 128, 0.58)", color: "#86efac", boxShadow: "0 6px 18px rgba(0, 0, 0, 0.42)", display: "inline-flex", alignItems: "center", gap: "6px" }}>{"💸 Jual Akunmu"}</button>
 
         <button id="ctaJoki" className="btn-ghost" onClick={(event) => { goToJoki() }} data-i18n="cta_joki">
 
@@ -2933,10 +2947,10 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
           <span className="bnlbl" data-i18n="nav_joki_bn">{"Joki Sepuh"}</span>
         </button>
         {"\r\n  "}
-        <a className="bnitem" data-page="spin" href="/spin" style={{ textDecoration: "none" }} title="Lucky Spin Grand Prize">
-          <span className="bnico">{"🎟️"}</span>
-          <span className="bnlbl" style={{ color: "#f3d27a", fontWeight: 700 }}>{"Spin"}</span>
-        </a>
+        <button type="button" className="bnitem" data-page="jualakun" onClick={() => { if (typeof window !== "undefined" && window.openJualAkunModal) window.openJualAkunModal(); else window.location.href = "/jual-akun"; }} title="Jual Akun Roblox ke Rockstar.Store">
+          <span className="bnico">{"💸"}</span>
+          <span className="bnlbl" style={{ color: "#86efac", fontWeight: 700 }}>{"Jual Akun"}</span>
+        </button>
         {"\r\n  "}
         <button className="bnitem" data-page="faq" onClick={(event) => { bnGo('faq') }} title="FAQ">
           <span className="bnico">{"❓"}</span>
@@ -3903,6 +3917,29 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
               <input type="checkbox" id="wacDontShow" />
               <span id="wacDontShowText">{"Jangan Tampilkan Lagi"}</span>
             </label>
+          </div>
+        </div>
+      </div>
+
+      {"\r\n\r\n"}
+
+      <div id="jualAkunModal" className="jap-overlay" role="dialog" aria-modal="true" aria-labelledby="japModalTitle" style={{ display: "none" }}>
+        <div className="jap-card">
+          <button type="button" className="jap-close" id="japCloseBtn" aria-label="Tutup popup jual akun" onClick={() => { if (typeof window !== "undefined" && window.closeJualAkunModal) window.closeJualAkunModal(); }}>{"✕"}</button>
+          <div className="jap-head">
+            <img src="/optimized/ROCKSTARLOGO-72.webp" alt="Rockstar.Store" width="44" height="44" loading="lazy" decoding="async" />
+            <span className="jap-eyebrow">{"💸 TERIMA BELI AKUN ROBLOX"}</span>
+            <h2 className="jap-title" id="japModalTitle">{"Punya Akun Roblox Nganggur? Jual ke Rockstar.Store!"}</h2>
+            <p className="jap-sub">{"Proses cepat, amanah, dan harga penawaran kamu sendiri yang tentukan."}</p>
+          </div>
+          <ul className="jap-list">
+            <li><span>{"🛡️"}</span><div><b>{"Data Polos / Terkait Email"}</b><small>{"Kalau terkait email, wajib ingat email terkaitnya."}</small></div></li>
+            <li><span>{"📸"}</span><div><b>{"Kirim Foto Spek & Tulis Detail"}</b><small>{"Foto otomatis dikompres HD ringan (hemat kuota)."}</small></div></li>
+            <li><span>{"💬"}</span><div><b>{"Cepat & Privat via WA"}</b><small>{"Jika admin berminat, kamu akan langsung di-WA."}</small></div></li>
+          </ul>
+          <div className="jap-acts">
+            <a className="jap-cta" href="/jual-akun">{"📝 Isi Formulir Jual Akun Sekarang →"}</a>
+            <button type="button" className="jap-later" onClick={() => { if (typeof window !== "undefined" && window.closeJualAkunModal) window.closeJualAkunModal(); }}>{"Nanti Saja"}</button>
           </div>
         </div>
       </div>

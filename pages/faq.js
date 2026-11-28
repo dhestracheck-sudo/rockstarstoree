@@ -583,7 +583,7 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
             <a href="/joki-roblox">Jasa Joki Manual</a>
             <a href="/topup-robux">Top Up Robux</a>
             <a href="/berita">Berita & Panduan</a>
-            <a href="/spin">Lucky Spin Rp 5.000</a>
+            <a href="/jual-akun">💸 Jual Akun Roblox</a>
           </div>
         </div>
         <style jsx>{`

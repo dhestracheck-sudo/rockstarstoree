@@ -6,7 +6,6 @@ const sitemap = [
   { label: "Joki Sepuh", href: "/joki-roblox", icon: "🏆" },
   { label: "Top Up Robux", href: "/topup-robux", icon: "💎" },
   { label: "Berita & Guide", href: "/berita", icon: "📰" },
-  { label: "Lucky Spin", href: "/spin", icon: "🎡" },
   { label: "FAQ & Cara Beli", href: "/faq", icon: "?" },
   { label: "llms.txt (AI)", href: "/llms.txt", icon: "🤖" },
 ];

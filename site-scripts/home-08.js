@@ -4114,11 +4114,14 @@ setInterval(function(){
     }
     function triggerWacPopup(){
       if(wacOpened) return;
+      var jaM = document.getElementById("jualAkunModal");
+      if(jaM && jaM.style.display === "flex"){ detachWacTriggers(); wacOpened = true; return; }
       detachWacTriggers();
       if(isWaPopupSnoozed()) return;
       wacOpened = true;
       openWaChannelModal();
     }
+    window.__cancelWacAutoPopup = function(){ wacOpened = true; detachWacTriggers(); };
     // Tampilkan saat pengunjung mulai berinteraksi (scroll/sentuh/gerak) atau fallback setelah halaman selesai tenang
     // agar First Paint & LCP halaman utama tetap secepat kilat di HP kentang
     function armWacPopup(){
@@ -4136,4 +4139,31 @@ setInterval(function(){
       window.addEventListener("load", function(){ setTimeout(armWacPopup, 250); }, { once: true });
     }
   }
+})();
+
+/* ===== Pop-Up Jual Akun Ringan (Pengganti Lucky Spin, 0 KB Supabase, HP Kentang Safe) ===== */
+(function initJualAkunModal(){
+  var modal = document.getElementById("jualAkunModal");
+  if(!modal) return;
+  function closeJualAkunModal(){
+    modal.classList.remove("jap-open");
+    modal.style.display = "none";
+    document.body.style.overflow = "";
+  }
+  function openJualAkunModal(){
+    // Pastikan popup WA tidak bentrok atau muncul belakangan saat Pop-Up Jual Akun dibuka
+    try { if(typeof window.__cancelWacAutoPopup === "function") window.__cancelWacAutoPopup(); } catch(_) {}
+    try { if(typeof window.closeWaChannelModal === "function") window.closeWaChannelModal(); } catch(_) {}
+    modal.style.display = "flex";
+    requestAnimationFrame(function(){ modal.classList.add("jap-open"); });
+    document.body.style.overflow = "hidden";
+  }
+  window.openJualAkunModal = openJualAkunModal;
+  window.closeJualAkunModal = closeJualAkunModal;
+  modal.addEventListener("click", function(ev){
+    if(ev.target === modal) closeJualAkunModal();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && modal.style.display === "flex") closeJualAkunModal();
+  });
 })();

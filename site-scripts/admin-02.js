@@ -22,13 +22,8 @@
         lazyLoaded.teks = true;
         try { if (typeof loadTeks === "function") loadTeks(); } catch (_) {}
       }
-      const accSpin = document.getElementById("accSpin");
       const accTesti = document.getElementById("accTestimoni");
       const accServer = document.getElementById("accServer");
-      if (accSpin && accSpin.open && !lazyLoaded.spin) {
-        lazyLoaded.spin = true;
-        try { if (typeof loadSpinAdmin === "function") loadSpinAdmin(); } catch (_) {}
-      }
       if (accTesti && accTesti.open && !lazyLoaded.testimoni) {
         lazyLoaded.testimoni = true;
         try { if (typeof loadTestimoniAdmin === "function") loadTestimoniAdmin(); } catch (_) {}
@@ -645,7 +640,7 @@
   }
 
   function mount() {
-    ["accSpin", "accTestimoni", "accServer"].forEach((id) => {
+    ["accTestimoni", "accServer"].forEach((id) => {
       const det = document.getElementById(id);
       if (!det || det.dataset.bound) return;
       det.dataset.bound = "1";

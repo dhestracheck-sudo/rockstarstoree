@@ -2974,3 +2974,260 @@ html body #megaTrack .mega-slide.s-ey .ey-cta {
     box-shadow: 0 3px 10px rgba(245, 158, 11, 0.42) !important;
   }
 }
+
+/* ==========================================================================
+   SLIDE BANNER JUAL AKUN (.s-jual) & POP-UP JUAL AKUN (#jualAkunModal)
+   Ultra-ringan HP Kentang (0% backdrop-filter di HP, 0 KB beban Supabase)
+   ========================================================================== */
+html body #megaTrack .mega-slide.s-jual {
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 42%, rgba(16, 128, 72, 0.42) 0%, rgba(12, 34, 78, 0.72) 55%, rgba(6, 10, 26, 0.98) 100%),
+    linear-gradient(135deg, #071b24 0%, #0a1738 52%, #13221a 100%) !important;
+  contain: layout paint style !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-brand {
+  display: inline-block !important;
+  padding: 3px 13px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(16, 84, 48, 0.9), rgba(8, 28, 34, 0.94)) !important;
+  border: 1px solid rgba(74, 222, 128, 0.68) !important;
+  color: #bbf7d0 !important;
+  letter-spacing: 1.4px !important;
+  margin-bottom: 4px !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-title-w {
+  color: #ffffff !important;
+  letter-spacing: 1.4px !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-title-g {
+  background: linear-gradient(180deg, #f0fdf4 0%, #86efac 32%, #fde047 68%, #f59e0b 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.82)) !important;
+  letter-spacing: 0.4px !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-sub {
+  color: #d1fae5 !important;
+  letter-spacing: 1.5px !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88) !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-badges {
+  margin: 8px 0 2px !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-badge {
+  background: rgba(8, 28, 28, 0.84) !important;
+  border: 1px solid rgba(74, 222, 128, 0.52) !important;
+  color: #ecfdf5 !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-cta {
+  margin-top: 8px !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-btn-main {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #15803d 100%) !important;
+  color: #03200f !important;
+  font-weight: 900 !important;
+  border: 1px solid rgba(220, 252, 231, 0.72) !important;
+  box-shadow: 0 8px 22px rgba(34, 197, 94, 0.36), 0 4px 10px rgba(0, 0, 0, 0.52) !important;
+}
+html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
+  background: rgba(14, 28, 62, 0.92) !important;
+  color: #e0f2fe !important;
+  border: 1px solid rgba(147, 197, 253, 0.55) !important;
+}
+@media (max-width: 760px) {
+  html body #megaTrack .mega-slide.s-jual {
+    padding: 12px 8px 16px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-brand {
+    padding: 1.5px 8px !important;
+    font-size: 7px !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 2px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-title-w {
+    font-size: clamp(10.5px, 3vw, 12.5px) !important;
+    line-height: 1.04 !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-title-g {
+    font-size: clamp(16px, 4.7vw, 21px) !important;
+    line-height: 1.02 !important;
+    margin: 1px 0 !important;
+    filter: none !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-sub {
+    font-size: clamp(7px, 1.9vw, 8.6px) !important;
+    letter-spacing: 0.35px !important;
+    margin-top: 1px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ey-desk-only {
+    display: none !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-badges {
+    margin: 3px 0 0 !important;
+    gap: 4px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-badge {
+    font-size: 7.5px !important;
+    padding: 1.5px 5.5px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-cta {
+    display: flex !important;
+    margin-top: 4px !important;
+  }
+  html body #megaTrack .mega-slide.s-jual .ja-sl-btn-main {
+    padding: 3px 11px !important;
+    font-size: 8.5px !important;
+    border-radius: 999px !important;
+    box-shadow: 0 3px 10px rgba(34, 197, 94, 0.36) !important;
+  }
+}
+
+/* Pop-Up Jual Akun (#jualAkunModal) — 0% backdrop-filter blur (instant 60fps di HP kentang) */
+.jap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 6, 16, 0.88);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.jap-overlay.jap-open {
+  opacity: 1;
+}
+.jap-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 20px;
+  padding: 22px 20px 20px;
+  background: linear-gradient(160deg, #0d1f36 0%, #091124 62%, #0a1b1f 100%);
+  border: 1.5px solid rgba(74, 222, 128, 0.5);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+  color: #f8fafc;
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.2s ease;
+}
+.jap-overlay.jap-open .jap-card {
+  transform: translateY(0) scale(1);
+}
+.jap-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jap-head {
+  text-align: center;
+}
+.jap-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: block;
+  margin: 0 auto 10px;
+}
+.jap-eyebrow {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.48);
+  color: #86efac;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.jap-title {
+  margin: 10px 0 6px;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #ffffff;
+}
+.jap-sub {
+  margin: 0;
+  font-size: 12.8px;
+  color: #b4c8e2;
+  line-height: 1.5;
+}
+.jap-list {
+  list-style: none;
+  margin: 15px 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.jap-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.jap-list li span {
+  font-size: 18px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+.jap-list li b {
+  display: block;
+  font-size: 13px;
+  color: #f8fafc;
+}
+.jap-list li small {
+  display: block;
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.jap-acts {
+  display: grid;
+  gap: 8px;
+}
+.jap-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
+}
+.jap-later {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}

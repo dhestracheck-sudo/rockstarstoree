@@ -116,13 +116,6 @@ export async function getServerSideProps({ res }) {
       image: OG_IMAGE_URL,
       imageTitle: "FAQ, Cara Beli & Bukti Testimoni Rockstar.Store",
     },
-    {
-      loc: "https://rockstarstore.id/spin",
-      changefreq: "weekly",
-      priority: "0.75",
-      image: OG_IMAGE_URL,
-      imageTitle: "Lucky Spin Grand Prize Roblox — Rockstar.Store",
-    },
   ];
 
   const articlePages = ARTICLES.map((a) => ({

@@ -13,7 +13,7 @@ const oswald = Oswald({
 const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261128opt',
   '/site-scripts/admin-jual-akun.js?v=20261128ja1',
-  '/site-scripts/admin-02.js?v=admin-pro-20261128ja1',
+  '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
 ];
 
 const productEditorStyles = `
