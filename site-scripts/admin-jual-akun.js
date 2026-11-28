@@ -1,7 +1,12 @@
 (function initAdminJualAkunInbox() {
+  const PREVIEW_PHOTO_LIMIT = 3; // Pengaman 3: tampilkan maks 3 foto dulu agar kuota Egress 5 GB Supabase super irit
+  const PAGE_STEP = 20;
+
   let JUAL_AKUN_ROWS = [];
   let JUAL_AKUN_FILTER = "all";
   let JUAL_AKUN_BUSY = false;
+  let JUAL_AKUN_VISIBLE_LIMIT = PAGE_STEP;
+  const EXPANDED_PHOTO_IDS = new Set();
 
   function escHtml(v) {
     return String(v ?? "")
@@ -53,19 +58,63 @@
     return Array.from(new Set(out));
   }
 
+  // Penghapusan fisik terverifikasi dari Supabase Storage bucket `foto` (batch + fallback per-file)
   async function purgeJualAkunStorage(urls) {
     const paths = extractFotoPaths(urls);
-    if (!paths.length) return true;
-    try {
-      const res = await fetch(SB_URL + "/storage/v1/object/foto", {
-        method: "DELETE",
-        headers: sbH(),
-        body: JSON.stringify({ prefixes: paths }),
-      });
-      return res.ok;
-    } catch (_) {
-      return false;
+    if (!paths.length) return { ok: true, deletedCount: 0, requestedCount: 0, failedPaths: [] };
+
+    const deletedSet = new Set();
+    const CHUNK = 40;
+
+    for (let i = 0; i < paths.length; i += CHUNK) {
+      const slice = paths.slice(i, i + CHUNK);
+      try {
+        const res = await fetch(SB_URL + "/storage/v1/object/foto", {
+          method: "DELETE",
+          headers: sbH(),
+          body: JSON.stringify({ prefixes: slice }),
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (Array.isArray(data)) {
+            data.forEach((item) => {
+              const nm = String(item?.name || "").replace(/^\/+/, "");
+              if (nm) deletedSet.add(nm);
+            });
+          } else {
+            slice.forEach((p) => deletedSet.add(p));
+          }
+        }
+      } catch (_) {}
     }
+
+    // Fallback per-file jika masih ada yang belum terhapus oleh batch DELETE
+    const remaining = paths.filter((p) => !deletedSet.has(p));
+    const failedPaths = [];
+    for (let j = 0; j < remaining.length; j++) {
+      const p = remaining[j];
+      try {
+        const encoded = p.split("/").map(encodeURIComponent).join("/");
+        const r = await fetch(SB_URL + "/storage/v1/object/foto/" + encoded, {
+          method: "DELETE",
+          headers: sbH(),
+        });
+        if (r.ok || r.status === 404) {
+          deletedSet.add(p);
+        } else {
+          failedPaths.push(p);
+        }
+      } catch (_) {
+        failedPaths.push(p);
+      }
+    }
+
+    return {
+      ok: failedPaths.length === 0,
+      deletedCount: deletedSet.size,
+      requestedCount: paths.length,
+      failedPaths,
+    };
   }
 
   function updateJualAkunBadges() {
@@ -112,7 +161,10 @@
       return;
     }
 
-    box.innerHTML = filtered
+    const visibleRows = filtered.slice(0, JUAL_AKUN_VISIBLE_LIMIT);
+    const hiddenRowsCount = Math.max(0, filtered.length - visibleRows.length);
+
+    const cardsHtml = visibleRows
       .map((row) => {
         const isPolos = String(row.status_akun) === "data_polos";
         const typeBadge = isPolos
@@ -143,10 +195,15 @@
           ? "https://wa.me/" + wa62 + "?text=" + encodeURIComponent(waMsg)
           : "#";
 
+        // Pengaman 3: hanya render 3 foto pertama di DOM, sisanya baru di-load saat admin klik tombol "+N foto"
         const photos = Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean) : [];
+        const isExpanded = EXPANDED_PHOTO_IDS.has(Number(row.id));
+        const shownPhotos = isExpanded ? photos : photos.slice(0, PREVIEW_PHOTO_LIMIT);
+        const hiddenPhotoCount = Math.max(0, photos.length - shownPhotos.length);
+
         const photosHtml = photos.length
           ? '<div class="ja-photos-row">' +
-            photos
+            shownPhotos
               .map(
                 (u, i) =>
                   '<a href="' +
@@ -160,6 +217,13 @@
                   '" loading="lazy" decoding="async"></a>'
               )
               .join("") +
+            (hiddenPhotoCount > 0
+              ? '<button type="button" class="ja-more-photos-btn" onclick="expandJualAkunPhotos(' +
+                row.id +
+                ')" title="Muat sisa foto spek (hemat kuota Supabase)"><strong>+' +
+                hiddenPhotoCount +
+                " foto</strong><span>Lihat semua</span></button>"
+              : "") +
             "</div>"
           : '<div class="hint" style="margin:6px 0 0;">Tidak ada foto terlampir.</div>';
 
@@ -217,14 +281,35 @@
           (st === "ditolak" ? " selected" : "") +
           ">❌ Ditolak</option>" +
           "</select>" +
-          '<button type="button" class="danger ja-del-btn" onclick="deleteJualAkunRow(' +
+          '<button type="button" class="danger ja-del-btn" title="Hapus permanen data & seluruh file foto di Supabase Storage" onclick="deleteJualAkunRow(' +
           row.id +
-          ')">🗑️ Hapus + Foto</button>' +
+          ')">🗑️ Tidak Tertarik / Hapus + Foto</button>' +
           "</div>" +
           "</article>"
         );
       })
       .join("");
+
+    const loadMoreHtml =
+      hiddenRowsCount > 0
+        ? '<button type="button" class="ja-loadmore-btn" onclick="loadMoreJualAkunRows()">⬇️ Tampilkan ' +
+          Math.min(PAGE_STEP, hiddenRowsCount) +
+          " pengajuan lagi (tersisa " +
+          hiddenRowsCount +
+          ")</button>"
+        : "";
+
+    box.innerHTML = cardsHtml + loadMoreHtml;
+  }
+
+  function expandJualAkunPhotos(id) {
+    EXPANDED_PHOTO_IDS.add(Number(id));
+    renderJualAkunList();
+  }
+
+  function loadMoreJualAkunRows() {
+    JUAL_AKUN_VISIBLE_LIMIT += PAGE_STEP;
+    renderJualAkunList();
   }
 
   async function loadJualAkunAdmin(silentBadgeOnly) {
@@ -241,6 +326,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const rows = await res.json();
       JUAL_AKUN_ROWS = Array.isArray(rows) ? rows : [];
+      JUAL_AKUN_VISIBLE_LIMIT = PAGE_STEP;
       if (silentBadgeOnly) {
         updateJualAkunBadges();
       } else {
@@ -259,6 +345,7 @@
 
   function setJualAkunFilter(mode) {
     JUAL_AKUN_FILTER = mode || "all";
+    JUAL_AKUN_VISIBLE_LIMIT = PAGE_STEP;
     document.querySelectorAll(".ja-filter-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.jafilter === JUAL_AKUN_FILTER);
     });
@@ -294,25 +381,60 @@
   async function deleteJualAkunRow(id) {
     if (JUAL_AKUN_BUSY) return;
     const row = JUAL_AKUN_ROWS.find((r) => Number(r.id) === Number(id));
-    if (!confirm("Hapus pengajuan #" + id + " beserta seluruh fotonya dari Supabase Storage?")) {
+    const fotoCount = row && Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean).length : 0;
+    if (
+      !confirm(
+        "Tidak tertarik & hapus permanen pengajuan #" +
+          id +
+          " beserta " +
+          fotoCount +
+          " file fotonya dari Supabase Storage?"
+      )
+    ) {
       return;
     }
     JUAL_AKUN_BUSY = true;
     const stEl = document.getElementById("statusJualAkun");
-    if (stEl) stEl.textContent = "Menghapus foto dari Supabase Storage & data #" + id + "...";
+    if (stEl) stEl.textContent = "Menghapus " + fotoCount + " file foto dari Supabase Storage & data #" + id + "...";
     try {
+      let purgeRes = { ok: true, deletedCount: 0, requestedCount: 0, failedPaths: [] };
       if (row && Array.isArray(row.foto_urls) && row.foto_urls.length) {
-        await purgeJualAkunStorage(row.foto_urls);
+        purgeRes = await purgeJualAkunStorage(row.foto_urls);
+        if (!purgeRes.ok && purgeRes.failedPaths.length) {
+          const force = confirm(
+            "Peringatan: " +
+              purgeRes.failedPaths.length +
+              " dari " +
+              purgeRes.requestedCount +
+              " foto gagal dihapus dari Storage karena kendala jaringan. Tetap hapus data #" +
+              id +
+              " sekarang? (Pilih Cancel untuk coba lagi nanti agar tidak ada foto nyangkut)"
+          );
+          if (!force) {
+            if (stEl) stEl.innerHTML = '<span class="err">Dibatalkan agar tidak ada foto nyangkut di Storage. Silakan coba hapus ulang.</span>';
+            return;
+          }
+        }
       }
       const res = await fetch(SB_URL + "/rest/v1/jual_akun?id=eq." + id, {
         method: "DELETE",
         headers: pinH(),
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      EXPANDED_PHOTO_IDS.delete(Number(id));
       JUAL_AKUN_ROWS = JUAL_AKUN_ROWS.filter((r) => Number(r.id) !== Number(id));
       renderJualAkunList();
-      if (stEl) stEl.innerHTML = '<span class="ok">✅ Pengajuan #' + id + " & fotonya berhasil dihapus bersih!</span>";
-      if (typeof notifyToast === "function") notifyToast("🗑️ Pengajuan #" + id + " & foto dihapus bersih.", "ok");
+      const fotoNote =
+        purgeRes.requestedCount > 0
+          ? " & " + purgeRes.deletedCount + "/" + purgeRes.requestedCount + " file foto di Supabase Storage"
+          : "";
+      if (stEl) {
+        stEl.innerHTML =
+          '<span class="ok">✅ Pengajuan #' + id + fotoNote + " berhasil dihapus permanen!</span>";
+      }
+      if (typeof notifyToast === "function") {
+        notifyToast("🗑️ #" + id + fotoNote + " terhapus bersih!", "ok");
+      }
     } catch (_) {
       if (stEl) stEl.innerHTML = '<span class="err">Gagal menghapus pengajuan #' + id + ".</span>";
     } finally {
@@ -329,24 +451,27 @@
       if (typeof notifyToast === "function") notifyToast("Tidak ada pengajuan berstatus Selesai/Ditolak.", "info");
       return;
     }
+    const allUrls = [];
+    targets.forEach((r) => {
+      if (Array.isArray(r.foto_urls)) allUrls.push.apply(allUrls, r.foto_urls);
+    });
     if (
       !confirm(
-        "Hapus " +
+        "Hapus permanen " +
           targets.length +
-          " pengajuan berstatus Selesai/Ditolak beserta seluruh fotonya agar storage Supabase tetap lega?"
+          " pengajuan Selesai/Ditolak beserta " +
+          allUrls.length +
+          " file fotonya dari Supabase Storage?"
       )
     ) {
       return;
     }
     JUAL_AKUN_BUSY = true;
     const stEl = document.getElementById("statusJualAkun");
-    if (stEl) stEl.textContent = "Membersihkan " + targets.length + " pengajuan & foto...";
+    if (stEl) stEl.textContent = "Membersihkan " + targets.length + " pengajuan & " + allUrls.length + " foto dari Storage...";
     try {
-      const allUrls = [];
-      targets.forEach((r) => {
-        if (Array.isArray(r.foto_urls)) allUrls.push.apply(allUrls, r.foto_urls);
-      });
-      if (allUrls.length) await purgeJualAkunStorage(allUrls);
+      let purgeRes = { ok: true, deletedCount: 0, requestedCount: 0, failedPaths: [] };
+      if (allUrls.length) purgeRes = await purgeJualAkunStorage(allUrls);
       const ids = targets.map((r) => Number(r.id)).filter(Boolean);
       const res = await fetch(
         SB_URL + "/rest/v1/jual_akun?id=in.(" + ids.join(",") + ")",
@@ -354,16 +479,24 @@
       );
       if (!res.ok) throw new Error("HTTP " + res.status);
       const idSet = new Set(ids);
+      ids.forEach((id) => EXPANDED_PHOTO_IDS.delete(id));
       JUAL_AKUN_ROWS = JUAL_AKUN_ROWS.filter((r) => !idSet.has(Number(r.id)));
       renderJualAkunList();
       if (stEl) {
         stEl.innerHTML =
           '<span class="ok">🧹 ' +
           targets.length +
-          " pengajuan & fotonya berhasil dibersihkan dari Storage!</span>";
+          " pengajuan & " +
+          purgeRes.deletedCount +
+          "/" +
+          purgeRes.requestedCount +
+          " file foto berhasil dibersihkan dari Supabase Storage!</span>";
       }
       if (typeof notifyToast === "function") {
-        notifyToast("🧹 " + targets.length + " pengajuan + foto dibersihkan!", "ok");
+        notifyToast(
+          "🧹 " + targets.length + " pengajuan + " + purgeRes.deletedCount + " foto dibersihkan!",
+          "ok"
+        );
       }
     } catch (_) {
       if (stEl) stEl.innerHTML = '<span class="err">Gagal membersihkan sebagian data.</span>';
@@ -378,6 +511,8 @@
   window.markJualAkunContacted = markJualAkunContacted;
   window.deleteJualAkunRow = deleteJualAkunRow;
   window.purgeFinishedJualAkun = purgeFinishedJualAkun;
+  window.expandJualAkunPhotos = expandJualAkunPhotos;
+  window.loadMoreJualAkunRows = loadMoreJualAkunRows;
 
   // Auto-sync jika admin sudah ter-unlock via sessionStorage sebelum script ini selesai di-init
   setTimeout(function () {

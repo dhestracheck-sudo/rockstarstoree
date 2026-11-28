@@ -6,10 +6,10 @@ import { OG_IMAGE_URL, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "../lib/seo-schema
 
 const SB_URL = "https://mvzlmjgfctdxnjxveuoo.supabase.co";
 const SB_KEY = "sb_publishable_ZJIbLAyJKztU0Z14ZyQpGA_9_QooXth";
-const MAX_PHOTOS = 4;
-const MAX_RAW_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per raw file before browser compression
+const MAX_PHOTOS = 10;
+const MAX_RAW_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file mentah sebelum kompresi browser
 const RATE_LIMIT_KEY = "rs_jual_akun_last_submit_v1";
-const RATE_LIMIT_MS = 25 * 1000;
+const RATE_LIMIT_MS = 60 * 1000; // Cooldown 60 detik anti-spam Storage Free Tier
 
 const jualAkunSchema = {
   "@context": "https://schema.org",
@@ -28,7 +28,7 @@ const jualAkunSchema = {
       url: "https://rockstarstore.id/jual-akun",
       name: "Formulir Jual Akun Roblox | Rockstar.Store",
       description:
-        "Mau jual akun Roblox Data Polos atau Terkait Email? Kirim foto spek, detail akun, harga penawaran, dan nomor WhatsApp langsung ke Admin Rockstar.Store.",
+        "Mau jual akun Roblox Data Polos atau Terkait Email? Kirim foto spek hingga 10 foto, detail akun, harga penawaran, dan nomor WhatsApp langsung ke Admin Rockstar.Store.",
       inLanguage: "id-ID",
       isPartOf: { "@id": "https://rockstarstore.id/#website" },
       breadcrumb: { "@id": "https://rockstarstore.id/jual-akun#breadcrumb" },
@@ -46,7 +46,18 @@ function cleanWaDigits(raw) {
   return String(raw || "").replace(/\D/g, "");
 }
 
-function compressPhotoToWebp(file) {
+function waitMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function freeCanvas(canvas) {
+  try {
+    canvas.width = 0;
+    canvas.height = 0;
+  } catch {}
+}
+
+function compressPhotoToWebp(file, maxEdge = 850, webpQuality = 0.72, jpgQuality = 0.76) {
   return new Promise((resolve, reject) => {
     if (!file || (file.type && !file.type.startsWith("image/"))) {
       reject(new Error("File bukan gambar yang valid."));
@@ -55,29 +66,32 @@ function compressPhotoToWebp(file) {
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      const canvas = document.createElement("canvas");
       try {
         URL.revokeObjectURL(objUrl);
         const w0 = img.naturalWidth || 1;
         const h0 = img.naturalHeight || 1;
-        // HD 960px max edge, WebP q0.78 -> ~40-85 KB per screenshot (super hemat Supabase Free Tier & cepat di HP kentang)
-        const scale = Math.min(1, 960 / Math.max(w0, h0));
-        const canvas = document.createElement("canvas");
+        // Pengaman 1: 850px max edge, WebP q0.72 -> ~35-55 KB/foto (teks spek tajam, 10 foto cuma ~0,5 MB)
+        const scale = Math.min(1, maxEdge / Math.max(w0, h0));
         canvas.width = Math.max(1, Math.round(w0 * scale));
         canvas.height = Math.max(1, Math.round(h0 * scale));
         const ctx = canvas.getContext("2d");
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = "";
 
         canvas.toBlob(
           (webpBlob) => {
             if (webpBlob && webpBlob.type === "image/webp" && webpBlob.size > 0) {
+              freeCanvas(canvas);
               resolve({ blob: webpBlob, mime: "image/webp", ext: "webp" });
               return;
             }
             // Fallback JPEG untuk browser HP lama yang belum support canvas WebP encode
             canvas.toBlob(
               (jpgBlob) => {
+                freeCanvas(canvas);
                 if (jpgBlob && jpgBlob.size > 0) {
                   resolve({ blob: jpgBlob, mime: "image/jpeg", ext: "jpg" });
                 } else {
@@ -85,13 +99,14 @@ function compressPhotoToWebp(file) {
                 }
               },
               "image/jpeg",
-              0.8
+              jpgQuality
             );
           },
           "image/webp",
-          0.78
+          webpQuality
         );
       } catch (err) {
+        freeCanvas(canvas);
         reject(err);
       }
     };
@@ -101,6 +116,16 @@ function compressPhotoToWebp(file) {
     };
     img.src = objUrl;
   });
+}
+
+// Thumbnail pratinjau mikro (180px ~4 KB) agar 10 foto sekaligus TIDAK makan RAM HP kentang
+async function makeTinyPreviewUrl(file) {
+  try {
+    const { blob } = await compressPhotoToWebp(file, 180, 0.65, 0.7);
+    return URL.createObjectURL(blob);
+  } catch {
+    return URL.createObjectURL(file);
+  }
 }
 
 async function deleteStoragePaths(paths) {
@@ -128,8 +153,10 @@ export default function JualAkunPage() {
   const [hargaDigits, setHargaDigits] = useState("");
   const [noWa, setNoWa] = useState("");
 
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [progressText, setProgressText] = useState("");
+  const [progressPct, setProgressPct] = useState(0);
   const [errorMsg, setErrorMsg] = useState("");
   const [submittedInfo, setSubmittedInfo] = useState(null);
 
@@ -147,30 +174,29 @@ export default function JualAkunPage() {
     };
   }, []);
 
-  const handleSelectPhotos = (fileList) => {
+  const handleSelectPhotos = async (fileList) => {
+    if (preparingPhotos || submitting) return;
     setErrorMsg("");
     const incoming = Array.from(fileList || []).filter((f) => f && (!f.type || f.type.startsWith("image/")));
+    if (fileInputRef.current) fileInputRef.current.value = "";
     if (!incoming.length) return;
 
-    const room = MAX_PHOTOS - photos.length;
+    const currentLen = photosRef.current.length;
+    const room = MAX_PHOTOS - currentLen;
     if (room <= 0) {
       setErrorMsg(`Maksimal ${MAX_PHOTOS} foto spek akun.`);
       return;
     }
 
-    const accepted = [];
+    const candidates = incoming.slice(0, room);
     let skippedBig = 0;
-    for (const f of incoming.slice(0, room)) {
+    const validFiles = [];
+    for (const f of candidates) {
       if (f.size > MAX_RAW_FILE_BYTES) {
         skippedBig++;
-        continue;
+      } else {
+        validFiles.push(f);
       }
-      accepted.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        file: f,
-        previewUrl: URL.createObjectURL(f),
-        name: f.name || "spek.jpg",
-      });
     }
 
     if (skippedBig > 0) {
@@ -179,13 +205,32 @@ export default function JualAkunPage() {
       setErrorMsg(`Maksimal ${MAX_PHOTOS} foto. Hanya ${room} foto tambahan yang dimasukkan.`);
     }
 
-    if (accepted.length) {
-      setPhotos((prev) => [...prev, ...accepted]);
+    if (!validFiles.length) return;
+
+    // Pengaman 2 (HP Kentang): buat pratinjau mini antre 1 per 1 agar RAM tidak lonjak
+    setPreparingPhotos(true);
+    try {
+      for (let i = 0; i < validFiles.length; i++) {
+        const f = validFiles[i];
+        setProgressText(`Menyiapkan pratinjau foto (${i + 1}/${validFiles.length})...`);
+        const previewUrl = await makeTinyPreviewUrl(f);
+        const item = {
+          id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 8)}`,
+          file: f,
+          previewUrl,
+          name: f.name || "spek.jpg",
+        };
+        setPhotos((prev) => (prev.length >= MAX_PHOTOS ? prev : [...prev, item]));
+        if (i < validFiles.length - 1) await waitMs(15);
+      }
+    } finally {
+      setPreparingPhotos(false);
+      setProgressText("");
     }
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const removePhoto = (id) => {
+    if (submitting) return;
     setPhotos((prev) => {
       const target = prev.find((p) => p.id === id);
       if (target) {
@@ -199,7 +244,7 @@ export default function JualAkunPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || preparingPhotos) return;
     setErrorMsg("");
 
     // Validasi berurutan sesuai field formulir
@@ -212,7 +257,7 @@ export default function JualAkunPage() {
       return;
     }
     if (photos.length === 0) {
-      setErrorMsg("Kirim minimal 1 foto spek akun (maksimal 4 foto).");
+      setErrorMsg(`Kirim minimal 1 foto spek akun (maksimal ${MAX_PHOTOS} foto).`);
       return;
     }
     const cleanSpek = spesifikasi.trim();
@@ -231,7 +276,7 @@ export default function JualAkunPage() {
       return;
     }
 
-    // Anti-spam sederhana di sisi browser
+    // Anti-spam cooldown di browser agar Storage Free Tier aman
     try {
       const lastTs = Number(localStorage.getItem(RATE_LIMIT_KEY) || 0);
       if (lastTs && Date.now() - lastTs < RATE_LIMIT_MS) {
@@ -242,14 +287,22 @@ export default function JualAkunPage() {
     } catch {}
 
     setSubmitting(true);
+    setProgressPct(4);
     const uploadedPaths = [];
     const uploadedUrls = [];
 
     try {
-      for (let i = 0; i < photos.length; i++) {
-        setProgressText(`Mengompres & mengunggah foto spek (${i + 1}/${photos.length})...`);
-        const { blob, mime, ext } = await compressPhotoToWebp(photos[i].file);
-        const path = `jual_akun_${Date.now()}_${Math.floor(Math.random() * 1e6)}.${ext}`;
+      const total = photos.length;
+      // Pengaman 2: kompres & upload antre 1 per 1 (sequential) + jeda singkat agar RAM HP kentang selalu lega
+      for (let i = 0; i < total; i++) {
+        setProgressText(`Mengompres foto ${i + 1}/${total}...`);
+        setProgressPct(Math.round(((i + 0.35) / (total + 1)) * 100));
+        const { blob, mime, ext } = await compressPhotoToWebp(photos[i].file, 850, 0.72, 0.76);
+        const kb = Math.max(1, Math.round(blob.size / 1024));
+
+        setProgressText(`Mengunggah foto ${i + 1}/${total} (${kb} KB)...`);
+        setProgressPct(Math.round(((i + 0.75) / (total + 1)) * 100));
+        const path = `jual_akun_${Date.now()}_${i}_${Math.floor(Math.random() * 1e6)}.${ext}`;
         const upRes = await fetch(`${SB_URL}/storage/v1/object/foto/${path}`, {
           method: "PUT",
           headers: {
@@ -266,9 +319,11 @@ export default function JualAkunPage() {
         }
         uploadedPaths.push(path);
         uploadedUrls.push(`${SB_URL}/storage/v1/object/public/foto/${path}`);
+        if (i < total - 1) await waitMs(35);
       }
 
-      setProgressText("Mengirim formulir ke Admin Rockstar.Store...");
+      setProgressText("Menyimpan formulir ke Admin Rockstar.Store...");
+      setProgressPct(94);
       const payload = {
         status_akun: statusAkun,
         ingat_email: statusAkun === "terkait_email" ? true : false,
@@ -295,6 +350,7 @@ export default function JualAkunPage() {
         throw new Error(`Gagal menyimpan formulir (HTTP ${insertRes.status}). Cek koneksi lalu coba lagi.`);
       }
 
+      setProgressPct(100);
       try {
         localStorage.setItem(RATE_LIMIT_KEY, String(Date.now()));
       } catch {}
@@ -325,6 +381,7 @@ export default function JualAkunPage() {
     } finally {
       setSubmitting(false);
       setProgressText("");
+      setProgressPct(0);
     }
   };
 
@@ -337,7 +394,7 @@ export default function JualAkunPage() {
         <title>Jual Akun Roblox — Formulir Penawaran | Rockstar.Store</title>
         <meta
           name="description"
-          content="Jual akun Roblox Data Polos atau Terkait Email langsung ke Rockstar.Store. Kirim foto spek, tulis spesifikasi, tentukan harga jualmu, dan cantumkan No WA."
+          content="Jual akun Roblox Data Polos atau Terkait Email langsung ke Rockstar.Store. Kirim hingga 10 foto spek, tulis spesifikasi, tentukan harga jualmu, dan cantumkan No WA."
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://rockstarstore.id/jual-akun" />
@@ -396,10 +453,11 @@ a{color:inherit}
 .ja-upload-ico{font-size:26px;line-height:1}
 .ja-upload-title{font-size:13.5px;font-weight:700}
 .ja-upload-sub{font-size:11.8px;color:var(--mut)}
-.ja-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:12px}
-.ja-photo-item{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#070d1b;aspect-ratio:1/1}
+.ja-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.ja-photo-item{position:relative;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#070d1b;aspect-ratio:1/1}
 .ja-photo-item img{width:100%;height:100%;object-fit:cover;display:block}
-.ja-photo-del{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.88);color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ja-photo-num{position:absolute;left:5px;bottom:5px;padding:1px 6px;border-radius:999px;background:rgba(6,10,24,.82);color:#e2e8f0;font-size:10px;font-weight:700}
+.ja-photo-del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.88);color:#fff;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .ja-photo-del:hover{background:#dc2626}
 .ja-textarea,.ja-input{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid rgba(125,152,255,.24);background:var(--card2);color:var(--txt);font-family:inherit;font-size:14.5px;line-height:1.5;outline:none;transition:border-color .15s,box-shadow .15s}
 .ja-textarea{min-height:122px;resize:vertical}
@@ -412,6 +470,10 @@ a{color:inherit}
 .ja-input-wrap input::placeholder{color:#64748b;font-weight:400}
 .ja-field-hint{margin-top:6px;font-size:11.8px;color:var(--mut)}
 .ja-err{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:rgba(239,68,68,.13);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:13px;font-weight:600;line-height:1.5}
+.ja-progress-wrap{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(15,24,48,.88);border:1px solid rgba(74,222,128,.35)}
+.ja-progress-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#bbf7d0;margin-bottom:6px}
+.ja-progress-track{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ja-progress-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .2s ease}
 .ja-submit{width:100%;min-height:52px;padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 26px rgba(34,197,94,.28);transition:filter .15s,transform .15s}
 .ja-submit:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 .ja-submit:disabled{opacity:.65;cursor:wait;transform:none}
@@ -436,6 +498,7 @@ a{color:inherit}
   .ja-opt-grid{grid-template-columns:1fr}
   .ja-card{padding:18px 15px 20px;border-radius:16px}
   .ja-main{margin:20px auto 36px}
+  .ja-photo-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
 }
             `,
           }}
@@ -457,12 +520,12 @@ a{color:inherit}
           <span className="ja-eyebrow">💸 JUAL AKUN ROBLOX KE ROCKSTAR.STORE</span>
           <h1>Formulir Jual Akun</h1>
           <p>
-            Punya akun Roblox yang mau dijual cepat &amp; aman? Lengkapi formulir singkat di bawah ini beserta foto spek akunmu.
+            Punya akun Roblox yang mau dijual cepat &amp; aman? Lengkapi formulir singkat di bawah ini beserta foto spek akunmu (hingga {MAX_PHOTOS} foto).
           </p>
           <div className="ja-pills">
             <span className="ja-pill">🛡️ Terima Data Polos &amp; Email</span>
             <span className="ja-pill">🔒 No WA Aman &amp; Privat</span>
-            <span className="ja-pill">⚡ Cek Cepat Admin</span>
+            <span className="ja-pill">⚡ Kompres Ringan Hemat Kuota</span>
           </div>
         </div>
 
@@ -584,9 +647,9 @@ a{color:inherit}
                   className="ja-upload-box"
                   role="button"
                   tabIndex={0}
-                  onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                  onClick={() => !preparingPhotos && !submitting && fileInputRef.current && fileInputRef.current.click()}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if ((e.key === "Enter" || e.key === " ") && !preparingPhotos && !submitting) {
                       e.preventDefault();
                       fileInputRef.current && fileInputRef.current.click();
                     }
@@ -594,12 +657,14 @@ a{color:inherit}
                 >
                   <span className="ja-upload-ico" aria-hidden="true">📸</span>
                   <span className="ja-upload-title">
-                    {photos.length >= MAX_PHOTOS
-                      ? `Sudah mencapai batas ${MAX_PHOTOS} foto`
-                      : `Pilih Foto Screenshot Spek Akun (${photos.length}/${MAX_PHOTOS})`}
+                    {preparingPhotos
+                      ? progressText || "Menyiapkan pratinjau..."
+                      : photos.length >= MAX_PHOTOS
+                        ? `Sudah mencapai batas ${MAX_PHOTOS} foto`
+                        : `Pilih Foto Screenshot Spek Akun (${photos.length}/${MAX_PHOTOS})`}
                   </span>
                   <span className="ja-upload-sub">
-                    Upload SS profil, item/Brainrot, inventory, atau gamepass • Otomatis dikompres HD ringan
+                    Upload SS profil, item/Brainrot, inventory, atau gamepass • Otomatis dikompres WebP ringan (ramah HP)
                   </span>
                 </div>
 
@@ -607,7 +672,8 @@ a{color:inherit}
                   <div className="ja-photo-grid">
                     {photos.map((p, idx) => (
                       <div className="ja-photo-item" key={p.id}>
-                        <img src={p.previewUrl} alt={`Foto spek ${idx + 1}`} />
+                        <img src={p.previewUrl} alt={`Foto spek ${idx + 1}`} loading="lazy" decoding="async" />
+                        <span className="ja-photo-num">{idx + 1}</span>
                         <button
                           type="button"
                           className="ja-photo-del"
@@ -701,8 +767,20 @@ a{color:inherit}
                 </div>
               )}
 
+              {submitting && (
+                <div className="ja-progress-wrap" role="status" aria-live="polite">
+                  <div className="ja-progress-top">
+                    <span>{progressText || "Memproses..."}</span>
+                    <span>{progressPct}%</span>
+                  </div>
+                  <div className="ja-progress-track">
+                    <div className="ja-progress-bar" style={{ width: `${Math.max(4, progressPct)}%` }} />
+                  </div>
+                </div>
+              )}
+
               {/* 6. Tombol Kirim + Catatan di Bawahnya */}
-              <button type="submit" className="ja-submit" disabled={submitting}>
+              <button type="submit" className="ja-submit" disabled={submitting || preparingPhotos}>
                 {submitting ? progressText || "Mengirim..." : "🚀 Kirim Penawaran Akun"}
               </button>
 

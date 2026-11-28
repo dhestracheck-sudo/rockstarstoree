@@ -12,7 +12,7 @@ const oswald = Oswald({
 
 const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261128opt',
-  '/site-scripts/admin-jual-akun.js?v=20261128ja1',
+  '/site-scripts/admin-jual-akun.js?v=20261128ja10',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
 ];
 
@@ -1293,6 +1293,52 @@ const productEditorStyles = `
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+  .ja-more-photos-btn {
+    width: 78px;
+    height: 78px;
+    margin: 0 !important;
+    padding: 6px !important;
+    border-radius: 10px !important;
+    border: 1.5px dashed rgba(124, 155, 255, 0.55) !important;
+    background: rgba(23, 37, 74, 0.82) !important;
+    color: #dbeafe !important;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    line-height: 1.15;
+  }
+  .ja-more-photos-btn strong {
+    font-size: 13px;
+    color: #fde68a;
+  }
+  .ja-more-photos-btn span {
+    font-size: 10px;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+  .ja-more-photos-btn:hover {
+    border-color: #fde68a !important;
+    background: rgba(34, 54, 108, 0.92) !important;
+  }
+  .ja-loadmore-btn {
+    width: 100%;
+    margin: 6px 0 0 !important;
+    padding: 11px 14px !important;
+    border-radius: 11px !important;
+    border: 1px solid rgba(124, 155, 255, 0.35) !important;
+    background: rgba(15, 25, 52, 0.9) !important;
+    color: #dbeafe !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+  }
+  .ja-loadmore-btn:hover {
+    border-color: #7c9bff !important;
+    background: rgba(30, 48, 96, 0.95) !important;
   }
   .ja-card-acts {
     display: flex;
