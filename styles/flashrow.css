@@ -178,13 +178,12 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(6, 9, 19, 0.88);
+  background: rgba(6, 9, 19, 0.92);
   color: #fff;
   font-size: 16px;
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
 }
 
 .flashsec .fnav:hover {

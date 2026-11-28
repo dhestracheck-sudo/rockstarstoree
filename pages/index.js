@@ -890,7 +890,13 @@ const storeJsonLd = {
 
         "Akun Roblox Sepuh",
 
+        "Jual Akun Roblox",
+
+        "Terima Beli Akun Roblox",
+
         "Stacked Roblox Accounts",
+
+        "Sell Roblox Account Indonesia Malaysia",
 
         "Jasa Joki Roblox",
 
@@ -925,6 +931,16 @@ const storeJsonLd = {
             name: "Akun Roblox Sepuh Data Polos & Jasa Cari Akun",
 
             url: "https://rockstarstore.id/akun-sepuh",
+
+          },
+
+          {
+
+            "@type": "OfferCatalog",
+
+            name: "Terima Beli / Jual Akun Roblox (Data Polos & Terkait Email)",
+
+            url: "https://rockstarstore.id/jual-akun",
 
           },
 

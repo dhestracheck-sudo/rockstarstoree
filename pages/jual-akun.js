@@ -11,6 +11,25 @@ const MAX_RAW_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file mentah sebelum ko
 const RATE_LIMIT_KEY = "rs_jual_akun_last_submit_v1";
 const RATE_LIMIT_MS = 60 * 1000; // Cooldown 60 detik anti-spam Storage Free Tier
 
+const JUAL_AKUN_FAQS = [
+  {
+    q: "Apakah akun Roblox Data Polos dan Terkait Email sama-sama diterima?",
+    a: "Ya, Rockstar.Store menerima penawaran akun Roblox Data Polos (belum terkait email/HP — prioritas proses lebih cepat) maupun akun Terkait Email, dengan syarat penjual wajib masih ingat dan bisa membuka email yang terkait untuk verifikasi saat transaksi.",
+  },
+  {
+    q: "Apakah nomor WhatsApp dan foto spek saya aman & privat?",
+    a: "100% aman dan privat. Nomor WA dan data penawaran dilindungi Row-Level Security (RLS) sehingga tidak tampil ke publik dan hanya bisa dilihat langsung oleh Admin Rockstar.Store.",
+  },
+  {
+    q: "Berapa banyak foto spek yang bisa dikirim dan apakah berat di HP?",
+    a: "Kamu bisa mengirim hingga 10 foto spek akun (profil, item/Brainrot, inventory, gamepass, avatar). Semua foto otomatis dikompres WebP ringan satu per satu di browser sehingga hemat kuota dan lancar di HP spesifikasi ringan.",
+  },
+  {
+    q: "Kapan saya dihubungi admin setelah mengirim formulir?",
+    a: "Admin akan meninjau spesifikasi dan harga penawaranmu. Jika admin berminat dengan akunmu, kamu akan langsung dihubungi melalui WhatsApp resmi Rockstar.Store (+62-896-6429-9571).",
+  },
+];
+
 const jualAkunSchema = {
   "@context": "https://schema.org",
   "@graph": [
@@ -19,19 +38,76 @@ const jualAkunSchema = {
       "@id": "https://rockstarstore.id/jual-akun#breadcrumb",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Beranda", item: "https://rockstarstore.id/" },
-        { "@type": "ListItem", position: 2, name: "Jual Akun", item: "https://rockstarstore.id/jual-akun" },
+        { "@type": "ListItem", position: 2, name: "Jual Akun Roblox", item: "https://rockstarstore.id/jual-akun" },
       ],
     },
     {
       "@type": "WebPage",
       "@id": "https://rockstarstore.id/jual-akun#webpage",
       url: "https://rockstarstore.id/jual-akun",
-      name: "Formulir Jual Akun Roblox | Rockstar.Store",
+      name: "Jual Akun Roblox — Formulir Penawaran Amanah | Rockstar.Store",
       description:
-        "Mau jual akun Roblox Data Polos atau Terkait Email? Kirim foto spek hingga 10 foto, detail akun, harga penawaran, dan nomor WhatsApp langsung ke Admin Rockstar.Store.",
+        "Mau jual akun Roblox Data Polos atau Terkait Email? Kirim hingga 10 foto spek, tulis spesifikasi akun, tentukan harga jualmu sendiri, dan cantumkan No WA privat langsung ke Admin Rockstar.Store.",
       inLanguage: "id-ID",
       isPartOf: { "@id": "https://rockstarstore.id/#website" },
       breadcrumb: { "@id": "https://rockstarstore.id/jual-akun#breadcrumb" },
+    },
+    {
+      "@type": "Service",
+      "@id": "https://rockstarstore.id/jual-akun#service",
+      name: "Layanan Terima Beli / Jual Akun Roblox — Rockstar.Store",
+      serviceType: "Roblox Account Buyback Service",
+      provider: {
+        "@type": "Organization",
+        name: "Rockstar.Store",
+        url: "https://rockstarstore.id/",
+      },
+      areaServed: [
+        { "@type": "Country", name: "Indonesia" },
+        { "@type": "Country", name: "Malaysia" },
+      ],
+      description:
+        "Layanan terima beli akun Roblox Data Polos dan Terkait Email (wajib ingat akses email terkait) dengan penawaran harga dari penjual, upload hingga 10 foto spek terkompresi, dan tindak lanjut privat via WhatsApp resmi Admin Rockstar.Store.",
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://rockstarstore.id/jual-akun#howto",
+      name: "Cara Jual Akun Roblox ke Rockstar.Store",
+      description:
+        "Panduan 3 langkah cepat dan aman menawarkan akun Roblox Data Polos atau Terkait Email ke Admin Rockstar.Store.",
+      totalTime: "PT3M",
+      step: [
+        {
+          "@type": "HowToStep",
+          position: 1,
+          name: "Pilih status akun & kirim foto spek",
+          text: "Pilih Akun Data Polos atau Terkait Email (centang konfirmasi ingat email), lalu unggah 1 sampai 10 screenshot spek akun.",
+        },
+        {
+          "@type": "HowToStep",
+          position: 2,
+          name: "Tulis spesifikasi, tentukan harga & isi No WA",
+          text: "Tulis detail item, Brainrot, pet, atau gamepass akunmu, tentukan harga jual yang diinginkan dalam Rupiah, dan cantumkan nomor WhatsApp aktif.",
+        },
+        {
+          "@type": "HowToStep",
+          position: 3,
+          name: "Tunggu review & dihubungi Admin resmi via WA",
+          text: "Kirim formulir. Jika Admin Rockstar.Store berminat, kamu akan langsung dihubungi melalui WhatsApp resmi +62-896-6429-9571.",
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://rockstarstore.id/jual-akun#faq",
+      mainEntity: JUAL_AKUN_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
     },
   ],
 };
@@ -413,16 +489,24 @@ export default function JualAkunPage() {
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://rockstarstore.id/jual-akun" />
         <meta property="og:type" content="website" />
+        <meta property="og:locale" content="id_ID" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:title" content="Jual Akun Roblox — Formulir Penawaran | Rockstar.Store" />
         <meta
           property="og:description"
-          content="Kirim foto spek & detail akun Roblox yang ingin kamu jual ke Rockstar.Store. Jika admin berminat, kamu akan langsung dihubungi via WhatsApp."
+          content="Kirim hingga 10 foto spek & detail akun Roblox yang ingin kamu jual ke Rockstar.Store. Jika admin berminat, kamu akan langsung dihubungi via WhatsApp."
         />
         <meta property="og:url" content="https://rockstarstore.id/jual-akun" />
         <meta property="og:image" content={OG_IMAGE_URL} />
         <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
         <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Jual Akun Roblox — Formulir Penawaran | Rockstar.Store" />
+        <meta
+          name="twitter:description"
+          content="Terima beli akun Roblox Data Polos & Terkait Email. Kirim hingga 10 foto spek, tentukan harga jualmu, No WA 100% privat."
+        />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
         <link rel="icon" type="image/png" href="/ROCKSTARICON.png" sizes="192x192" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jualAkunSchema) }} />
         <style
@@ -446,7 +530,7 @@ a{color:inherit}
 .ja-hero p{margin:0 auto;max-width:560px;color:var(--mut);font-size:14px;line-height:1.65}
 .ja-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .ja-pill{padding:5px 11px;border-radius:999px;background:rgba(15,24,48,.92);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:#cbd5e1}
-.ja-card{background:linear-gradient(165deg,rgba(16,27,54,.98),rgba(9,15,31,.98));border:1px solid var(--line);border-radius:20px;padding:22px 20px 24px;box-shadow:0 16px 42px rgba(0,0,0,.34)}
+.ja-card{background:linear-gradient(165deg,rgba(16,27,54,.98),rgba(9,15,31,.98));border:1px solid var(--line);border-top:1.5px solid rgba(243,210,122,.46);border-radius:20px;padding:22px 20px 24px;box-shadow:0 16px 42px rgba(0,0,0,.34)}
 .ja-step{margin-bottom:22px}
 .ja-step:last-of-type{margin-bottom:18px}
 .ja-label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#eef2ff;margin-bottom:10px}
@@ -488,9 +572,23 @@ a{color:inherit}
 .ja-progress-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#bbf7d0;margin-bottom:6px}
 .ja-progress-track{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .ja-progress-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .2s ease}
-.ja-submit{width:100%;min-height:52px;padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 26px rgba(34,197,94,.28);transition:filter .15s,transform .15s}
-.ja-submit:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.ja-submit{width:100%;min-height:52px;padding:14px 18px;border:1px solid rgba(243,210,122,.6);border-radius:14px;background:linear-gradient(135deg,#34d399 0%,#10b981 55%,#059669 100%);color:#031d11;font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 26px rgba(16,185,129,.28);transition:filter .15s,transform .15s}
+.ja-submit:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
 .ja-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.ja-info-sec{margin-top:24px;display:grid;gap:16px}
+.ja-info-card{background:linear-gradient(165deg,rgba(14,23,46,.95),rgba(8,13,28,.98));border:1px solid var(--line);border-radius:18px;padding:18px 18px 20px}
+.ja-info-card h2{margin:0 0 12px;font-size:16.5px;font-weight:800;color:#f8fafc;display:flex;align-items:center;gap:8px}
+.ja-steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ja-step-box{padding:12px;border-radius:13px;background:rgba(6,11,24,.72);border:1px solid rgba(125,152,255,.18)}
+.ja-step-box b{display:block;font-size:12.5px;color:#fde68a;margin-bottom:4px}
+.ja-step-box p{margin:0;font-size:12px;color:#cbd5e1;line-height:1.5}
+.ja-faq-list{display:grid;gap:8px}
+.ja-faq-item{border-radius:12px;border:1px solid rgba(125,152,255,.2);background:rgba(6,11,24,.72);overflow:hidden}
+.ja-faq-item summary{padding:12px 14px;font-size:13px;font-weight:700;color:#eef2ff;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ja-faq-item summary::-webkit-details-marker{display:none}
+.ja-faq-item summary::after{content:"+";color:#fde68a;font-size:16px;font-weight:800;flex-shrink:0}
+.ja-faq-item[open] summary::after{content:"−"}
+.ja-faq-ans{padding:0 14px 12px;font-size:12.5px;color:#cbd5e1;line-height:1.6;border-top:1px solid rgba(125,152,255,.12);padding-top:10px}
 .ja-note{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(43,78,255,.12);border:1px solid rgba(124,155,255,.32);text-align:center;font-size:13px;line-height:1.55;color:#dbeafe}
 .ja-note strong{color:#fde68a}
 .ja-success{text-align:center;padding:12px 6px}
@@ -510,6 +608,7 @@ a{color:inherit}
   .ja-brand img{width:28px;height:28px}
   .ja-back{font-size:12px;padding:7px 10px;border-radius:10px}
   .ja-opt-grid{grid-template-columns:1fr}
+  .ja-steps-grid{grid-template-columns:1fr}
   .ja-card{padding:18px 15px 20px;border-radius:16px}
   .ja-main{margin:20px auto 36px}
   .ja-photo-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
@@ -803,6 +902,38 @@ a{color:inherit}
               </div>
             </form>
           )}
+        </section>
+
+        <section className="ja-info-sec" aria-label="Panduan dan Pertanyaan Seputar Jual Akun">
+          <div className="ja-info-card">
+            <h2>⚡ Cara Jual Akun Roblox dalam 3 Langkah</h2>
+            <div className="ja-steps-grid">
+              <div className="ja-step-box">
+                <b>1. Kirim Foto &amp; Spek</b>
+                <p>Pilih Data Polos atau Terkait Email, unggah hingga 10 foto spek (otomatis dikompres ringan), dan tulis detail item/gamepass.</p>
+              </div>
+              <div className="ja-step-box">
+                <b>2. Tentukan Harga Sendiri</b>
+                <p>Masukkan harga penawaran yang kamu mau dalam Rupiah dan cantumkan No WA aktif (100% privat, hanya terbaca Admin).</p>
+              </div>
+              <div className="ja-step-box">
+                <b>3. Admin Review &amp; WA</b>
+                <p>Tim Rockstar.Store menilai akunmu. Jika admin berminat, kamu akan langsung di-WA dari nomor resmi +62-896-6429-9571.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="ja-info-card">
+            <h2>❓ Pertanyaan Umum Jual Akun (FAQ)</h2>
+            <div className="ja-faq-list">
+              {JUAL_AKUN_FAQS.map((item, idx) => (
+                <details className="ja-faq-item" key={idx}>
+                  <summary>{item.q}</summary>
+                  <div className="ja-faq-ans">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </div>
         </section>
       </main>
 

@@ -3025,11 +3025,11 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-cta {
   margin-top: 8px !important;
 }
 html body #megaTrack .mega-slide.s-jual .ja-sl-btn-main {
-  background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #15803d 100%) !important;
-  color: #03200f !important;
+  background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%) !important;
+  color: #031d11 !important;
   font-weight: 900 !important;
-  border: 1px solid rgba(220, 252, 231, 0.72) !important;
-  box-shadow: 0 8px 22px rgba(34, 197, 94, 0.36), 0 4px 10px rgba(0, 0, 0, 0.52) !important;
+  border: 1px solid rgba(243, 210, 122, 0.72) !important;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.34), 0 4px 10px rgba(0, 0, 0, 0.52) !important;
 }
 html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
   background: rgba(14, 28, 62, 0.92) !important;
@@ -3107,8 +3107,9 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
   max-width: 420px;
   border-radius: 20px;
   padding: 22px 20px 20px;
-  background: linear-gradient(160deg, #0d1f36 0%, #091124 62%, #0a1b1f 100%);
-  border: 1.5px solid rgba(74, 222, 128, 0.5);
+  background: linear-gradient(160deg, #0d1f36 0%, #091124 62%, #081a1c 100%);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  border-top: 1.5px solid rgba(243, 210, 122, 0.62);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
   color: #f8fafc;
   transform: translateY(10px) scale(0.97);
@@ -3213,12 +3214,13 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
   min-height: 46px;
   padding: 11px 16px;
   border-radius: 13px;
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  color: #ffffff;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+  border: 1px solid rgba(243, 210, 122, 0.62);
+  color: #031d11;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
 }
 .jap-later {
   width: 100%;
