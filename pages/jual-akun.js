@@ -365,9 +365,10 @@ a{color:inherit}
 .ja-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 920px)/2));background:rgba(6,10,24,.94);border-bottom:1px solid rgba(255,255,255,.09)}
 .ja-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.4px;font-size:15px}
 .ja-brand img{width:34px;height:34px;border-radius:9px;display:block}
-.ja-back{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-decoration:none;font-size:13px;font-weight:600;color:#dbe4ff;white-space:nowrap}
+.ja-back{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-decoration:none;font-size:13px;font-weight:600;color:#dbe4ff;white-space:nowrap;flex-shrink:0}
 .ja-back:hover{border-color:var(--blue2);background:rgba(43,78,255,.16)}
-.ja-main{width:min(720px,calc(100% - 28px));margin:28px auto 48px}
+.ja-main{position:relative;z-index:2;width:min(720px,calc(100% - 28px));margin:28px auto 48px}
+.site-footer{position:relative;z-index:2}
 .ja-hero{text-align:center;margin-bottom:22px}
 .ja-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid rgba(243,210,122,.38);background:rgba(243,210,122,.1);color:#fde68a;font-size:11.5px;font-weight:700;letter-spacing:.07em}
 .ja-hero h1{margin:12px 0 8px;font-size:clamp(26px,5.2vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
@@ -428,6 +429,10 @@ a{color:inherit}
 .ja-btn-sec{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;text-decoration:none;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .ja-btn-pri{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:12px;border:0;background:linear-gradient(135deg,#2b4eff,#4f6eff);color:#fff;text-decoration:none;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 @media(max-width:560px){
+  .ja-header{padding:10px 12px;gap:8px}
+  .ja-brand{font-size:13.5px;gap:7px;letter-spacing:.2px}
+  .ja-brand img{width:28px;height:28px}
+  .ja-back{font-size:12px;padding:7px 10px;border-radius:10px}
   .ja-opt-grid{grid-template-columns:1fr}
   .ja-card{padding:18px 15px 20px;border-radius:16px}
   .ja-main{margin:20px auto 36px}
