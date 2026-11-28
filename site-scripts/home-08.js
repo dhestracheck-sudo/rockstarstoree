@@ -4187,11 +4187,15 @@ setInterval(function(){
   });
 })();
 
-/* ===== ROMBAK TOTAL TOP UP ROBUX — SOLID NON-TRANSPARAN (Rate 200 Ecer / Rate 180 >= 1000 R$) ===== */
+/* ===== ROMBAK TOTAL TOP UP ROBUX — SOLID NON-TRANSPARAN + CEK USERNAME ROBLOX LIVE ===== */
 const ROBUX_ADMIN_WA = "6283114900053";
 const ROBUX_ADMIN_DISPLAY = "0831-1490-0053";
 const ROBUX_PRESETS = [50, 100, 200, 300, 500, 1000];
 let ROBUX_QTY = 50;
+let ROBUX_LOOKUP_TIMER = null;
+let ROBUX_LOOKUP_SEQ = 0;
+let ROBUX_VERIFIED_USER = null;
+const ROBUX_USER_CACHE = {};
 
 function getRobuxRate(qty){
   return Number(qty) >= 1000 ? 180 : 200;
@@ -4206,30 +4210,30 @@ function calcRobuxPricing(rawQty){
   return { qty, rate, total, normalTotal, hemat, isGrosir: qty >= 1000 };
 }
 
+function escRbxHtml(v){
+  return String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
 function renderRobuxOrderStudio(titleEl, bodyEl){
   let savedUser = "";
   try { savedUser = String(localStorage.getItem("rs_rbx_user") || "").trim(); } catch(_) {}
+  ROBUX_VERIFIED_USER = null;
 
   titleEl.innerHTML =
     `<button class="backbtn" onclick="goHome()">${tr("back_home")}</button>` +
     `<div class="cattitle rbx-head-solid">` +
     `<h2>💎 Top Up Robux</h2>` +
-    `<p>Beli Ecer (&lt;1.000 R$) Rate <b>Rp 200</b> • Beli &ge;1.000 R$ Rate Hemat <b>Rp 180</b></p>` +
+    `<p>Pilih nominal Robux, cek akun otomatis, proses kilat &amp; aman</p>` +
     `</div>`;
 
   bodyEl.innerHTML = `
     <div class="rbx-studio-wrap">
       <section class="rbx-card" aria-label="Kalkulator dan Order Top Up Robux">
-        <div class="rbx-rate-bar">
-          <div class="rbx-rate-chip is-ecer">💎 Ecer (&lt; 1.000 R$): <b>Rate Rp 200 / R$</b></div>
-          <div class="rbx-rate-chip is-grosir">🔥 &ge; 1.000 R$: <b>Rate Rp 180 / R$ (Hemat!)</b></div>
-        </div>
-
         <div class="rbx-sec-label">Pilih Jumlah</div>
         <div class="rbx-preset-grid" id="rbxPresetGrid" role="group" aria-label="Pilihan cepat jumlah Robux">
           ${ROBUX_PRESETS.map(v => `
             <button type="button" class="rbx-preset-btn${v === ROBUX_QTY ? " active" : ""}${v >= 1000 ? " is-hot" : ""}" data-rbx="${v}" onclick="setRobuxQty(${v})">
-              ${v >= 1000 ? `<span class="rbx-preset-tag">RATE 180</span>` : ""}
+              ${v >= 1000 ? `<span class="rbx-preset-tag">HEMAT 🔥</span>` : ""}
               <span class="rbx-preset-rs">R$</span>
               <strong>${v.toLocaleString("id-ID")}</strong>
             </button>
@@ -4247,26 +4251,27 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
           </div>
         </div>
 
-        <div class="rbx-rate-live" id="rbxRateLive"></div>
+        <div class="rbx-rate-live" id="rbxRateLive" style="display:none;"></div>
 
         <div class="rbx-slider-wrap">
           <input id="rbxRangeSlider" class="rbx-slider" type="range" min="50" max="2000" step="50" value="${Math.min(2000, ROBUX_QTY)}" oninput="setRobuxQty(this.value, true)" aria-label="Geser jumlah Robux">
           <div class="rbx-slider-marks">
             <span>50 R$</span>
-            <span class="rbx-mark-mid">1.000 R$ (Rate 180)</span>
+            <span class="rbx-mark-mid">1.000 R$ (Hemat)</span>
             <span>2.000 R$</span>
           </div>
-          <p class="rbx-small-note">*Minimal pembelian 50 R$. Beli ecer (&lt; 1.000 R$) rate Rp 200/R$, beli 1.000 R$ ke atas otomatis rate Rp 180/R$ (bisa ketik manual hingga 10.000 R$).</p>
+          <p class="rbx-small-note">*Minimal pembelian 50 R$, bisa ketik manual hingga 10.000 R$. Beli 1.000 R$ ke atas otomatis lebih hemat.</p>
         </div>
 
         <div class="rbx-user-sec">
           <label class="rbx-sec-label" for="rbxUsernameInput">Username Roblox <span class="rbx-req">*</span></label>
-          <input id="rbxUsernameInput" class="rbx-text-input" type="text" maxlength="40" autocomplete="username" placeholder="Masukkan username Roblox" value="${savedUser.replace(/"/g, "&quot;")}" oninput="clearRobuxError()">
+          <input id="rbxUsernameInput" class="rbx-text-input" type="text" maxlength="25" autocomplete="username" placeholder="Masukkan username Roblox" value="${escRbxHtml(savedUser)}" oninput="onRobuxUsernameChange(this.value)">
           <p class="rbx-small-note">Catatan: username, bukan display name — yang di profil diawali @ tanpa tanda @-nya.</p>
+          <div id="rbxUserStatus" class="rbx-user-status-wrap" aria-live="polite"></div>
         </div>
 
         <div class="rbx-warn-box">
-          ⚠️ Silakan cek limit maksimal penerimaan Robux di akun kamu: buka <b>Settings → Account Info</b> → pastikan batas penerimaan cukup dan username Roblox sudah benar sebelum order.
+          ⚠️ Silakan cek limit maksimal penerimaan Robux di akun kamu: buka <b>Settings → Account Info</b> → pastikan batas penerimaan cukup untuk jumlah yang dibeli.
         </div>
 
         <div class="rbx-help-box">
@@ -4285,7 +4290,7 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
           <div class="rbx-pay-summary">
             <div class="rbx-pay-left">
               <span class="rbx-pay-lbl">Total Pembayaran</span>
-              <small id="rbxPayBreakdown">50 R$ × Rp 200 (Rate Ecer)</small>
+              <small id="rbxPayBreakdown">50 Robux (R$)</small>
             </div>
             <div class="rbx-pay-right">
               <s id="rbxPayCoret" class="rbx-pay-coret" style="display:none;"></s>
@@ -4305,7 +4310,96 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
     </div>`;
 
   syncRobuxStudioUI();
+  if (savedUser.length >= 3) onRobuxUsernameChange(savedUser);
   watchViews();
+}
+
+function paintRobuxUserStatus(state, data){
+  const box = document.getElementById("rbxUserStatus");
+  if (!box) return;
+  if (state === "idle") {
+    box.innerHTML = "";
+    return;
+  }
+  if (state === "loading") {
+    box.innerHTML =
+      `<div class="rbx-user-card is-loading">` +
+      `<span class="rbx-user-spin" aria-hidden="true">⏳</span>` +
+      `<div class="rbx-user-meta"><strong>Mencari akun Roblox...</strong><span>Mohon tunggu sebentar</span></div>` +
+      `</div>`;
+    return;
+  }
+  if (state === "found" && data) {
+    const av = data.avatarUrl
+      ? `<img class="rbx-user-ava" src="${escRbxHtml(data.avatarUrl)}" alt="${escRbxHtml(data.username)}" width="46" height="46" decoding="async">`
+      : `<div class="rbx-user-ava rbx-user-ava-fb">👤</div>`;
+    box.innerHTML =
+      `<div class="rbx-user-card is-found">` +
+      av +
+      `<div class="rbx-user-meta">` +
+      `<strong>${escRbxHtml(data.username)}</strong>` +
+      `<span class="rbx-user-ok-txt">Username ditemukan</span>` +
+      `</div>` +
+      `<span class="rbx-user-check" aria-hidden="true">✓</span>` +
+      `</div>`;
+    return;
+  }
+  if (state === "notfound") {
+    box.innerHTML =
+      `<div class="rbx-user-card is-notfound">` +
+      `<span class="rbx-user-spin" aria-hidden="true">❌</span>` +
+      `<div class="rbx-user-meta"><strong>Username tidak ditemukan</strong><span>Pastikan pakai username (diawali @), bukan display name.</span></div>` +
+      `</div>`;
+  }
+}
+
+function onRobuxUsernameChange(raw){
+  clearRobuxError();
+  if (ROBUX_LOOKUP_TIMER) clearTimeout(ROBUX_LOOKUP_TIMER);
+  const clean = String(raw || "").trim().replace(/^@+/, "");
+  ROBUX_VERIFIED_USER = null;
+  if (clean.length < 3) {
+    paintRobuxUserStatus("idle");
+    return;
+  }
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(clean)) {
+    paintRobuxUserStatus("notfound");
+    return;
+  }
+  const cacheKey = clean.toLowerCase();
+  if (ROBUX_USER_CACHE[cacheKey]) {
+    const cached = ROBUX_USER_CACHE[cacheKey];
+    if (cached.found) {
+      ROBUX_VERIFIED_USER = cached;
+      paintRobuxUserStatus("found", cached);
+    } else {
+      paintRobuxUserStatus("notfound");
+    }
+    return;
+  }
+  paintRobuxUserStatus("loading");
+  const seq = ++ROBUX_LOOKUP_SEQ;
+  ROBUX_LOOKUP_TIMER = setTimeout(function(){
+    fetch("/api/roblox-user?username=" + encodeURIComponent(clean))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (seq !== ROBUX_LOOKUP_SEQ) return;
+        if (d && d.ok && d.found) {
+          ROBUX_USER_CACHE[cacheKey] = d;
+          ROBUX_VERIFIED_USER = d;
+          paintRobuxUserStatus("found", d);
+        } else if (d && d.ok && !d.found) {
+          ROBUX_USER_CACHE[cacheKey] = { found: false };
+          ROBUX_VERIFIED_USER = null;
+          paintRobuxUserStatus("notfound");
+        } else {
+          paintRobuxUserStatus("idle");
+        }
+      })
+      .catch(function(){
+        if (seq === ROBUX_LOOKUP_SEQ) paintRobuxUserStatus("idle");
+      });
+  }, 420);
 }
 
 function syncRobuxStudioUI(){
@@ -4322,7 +4416,7 @@ function syncRobuxStudioUI(){
   if (elPayTotal) elPayTotal.textContent = priceText;
   if (elPayBreak) {
     elPayBreak.textContent =
-      info.qty.toLocaleString("id-ID") + " R$ × Rp " + info.rate + (info.isGrosir ? " (Rate Grosir 🔥)" : " (Rate Ecer)");
+      info.qty.toLocaleString("id-ID") + " Robux (R$)" + (info.isGrosir ? " • Paket Hemat 🔥" : "");
   }
   if (elPayCoret) {
     if (info.hemat > 0) {
@@ -4334,14 +4428,13 @@ function syncRobuxStudioUI(){
   }
   if (elRateLive) {
     if (info.isGrosir) {
+      elRateLive.style.display = "block";
       elRateLive.className = "rbx-rate-live is-grosir";
       elRateLive.innerHTML =
-        `🔥 <b>Rate Grosir Rp 180 / R$ Aktif!</b> Kamu hemat <b>Rp ${info.hemat.toLocaleString("id-ID")}</b> dibanding rate ecer.`;
+        `🔥 <b>Paket Hemat Aktif!</b> Kamu langsung hemat <b>Rp ${info.hemat.toLocaleString("id-ID")}</b> untuk pembelian &ge;1.000 R$.`;
     } else {
-      const kurang = 1000 - info.qty;
-      elRateLive.className = "rbx-rate-live is-ecer";
-      elRateLive.innerHTML =
-        `💎 <b>Rate Ecer Rp 200 / R$</b> • Tambah <b>${kurang.toLocaleString("id-ID")} R$</b> lagi untuk aktifkan <b>Rate Hemat Rp 180 / R$</b>.`;
+      elRateLive.style.display = "none";
+      elRateLive.innerHTML = "";
     }
   }
   if (elSlider) {
@@ -4404,7 +4497,8 @@ function submitRobuxOrderWa(){
     if (uInp) uInp.focus();
     return;
   }
-  try { localStorage.setItem("rs_rbx_user", rawUser); } catch(_) {}
+  const finalUser = (ROBUX_VERIFIED_USER && ROBUX_VERIFIED_USER.username) ? ROBUX_VERIFIED_USER.username : rawUser;
+  try { localStorage.setItem("rs_rbx_user", finalUser); } catch(_) {}
   try { logAksi("checkout", "Top Up Robux " + info.qty + " R$", "Robux", info.total, "topup"); } catch(_) {}
   try {
     if (typeof gtag === "function") {
@@ -4415,9 +4509,8 @@ function submitRobuxOrderWa(){
   const lines = [
     "Halo Admin Robux Rockstar.Store, saya mau Top Up Robux:",
     "• Jumlah: " + info.qty.toLocaleString("id-ID") + " Robux (R$)",
-    "• Rate: Rp " + info.rate + " / Robux (" + (info.isGrosir ? "Rate Grosir >= 1.000 R$" : "Rate Ecer") + ")",
     "• Total Pembayaran: Rp " + info.total.toLocaleString("id-ID"),
-    "• Username Roblox: " + rawUser,
+    "• Username Roblox: " + finalUser,
     "",
     "Mohon info metode pembayaran & prosesnya ya min!"
   ];
@@ -4429,10 +4522,11 @@ function addRobuxToCart(){
   const info = calcRobuxPricing(ROBUX_QTY);
   const uInp = document.getElementById("rbxUsernameInput");
   const rawUser = uInp ? String(uInp.value || "").trim().replace(/^@+/, "") : "";
-  if (rawUser) {
-    try { localStorage.setItem("rs_rbx_user", rawUser); } catch(_) {}
+  const finalUser = (ROBUX_VERIFIED_USER && ROBUX_VERIFIED_USER.username) ? ROBUX_VERIFIED_USER.username : rawUser;
+  if (finalUser) {
+    try { localStorage.setItem("rs_rbx_user", finalUser); } catch(_) {}
   }
-  const itemName = "Top Up Robux " + info.qty.toLocaleString("id-ID") + " R$ (Rate " + info.rate + ")";
+  const itemName = "Top Up Robux " + info.qty.toLocaleString("id-ID") + " R$";
   cart.push({
     name: itemName,
     price: info.total,
@@ -4454,6 +4548,7 @@ function addRobuxToCart(){
 window.setRobuxQty = setRobuxQty;
 window.onRobuxInput = onRobuxInput;
 window.normalizeRobuxInput = normalizeRobuxInput;
+window.onRobuxUsernameChange = onRobuxUsernameChange;
 window.clearRobuxError = clearRobuxError;
 window.submitRobuxOrderWa = submitRobuxOrderWa;
 window.addRobuxToCart = addRobuxToCart;

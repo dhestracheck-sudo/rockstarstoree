@@ -3499,6 +3499,88 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
   color: #64748b;
   font-weight: 400;
 }
+.rbx-user-status-wrap {
+  margin-top: 10px;
+}
+.rbx-user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #082334 !important;
+  border: 1.5px solid #2b6f86 !important;
+  opacity: 1 !important;
+}
+.rbx-user-card.is-found {
+  background: #072633 !important;
+  border-color: #2dd4bf !important;
+}
+.rbx-user-card.is-loading {
+  background: #07132e !important;
+  border-color: #2b478f !important;
+}
+.rbx-user-card.is-notfound {
+  background: #271019 !important;
+  border-color: #ef4444 !important;
+}
+.rbx-user-ava {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #061420;
+  border: 1.5px solid #2dd4bf;
+  flex-shrink: 0;
+  display: block;
+}
+.rbx-user-ava-fb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.rbx-user-spin {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.rbx-user-meta {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.rbx-user-meta strong {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rbx-user-meta span {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.rbx-user-meta .rbx-user-ok-txt {
+  color: #34d399;
+  font-weight: 700;
+}
+.rbx-user-card.is-notfound .rbx-user-meta strong {
+  color: #fecaca;
+  font-size: 13.5px;
+}
+.rbx-user-card.is-notfound .rbx-user-meta span {
+  color: #fda4af;
+  font-size: 11.8px;
+}
+.rbx-user-check {
+  font-size: 22px;
+  font-weight: 900;
+  color: #34d399;
+  flex-shrink: 0;
+  line-height: 1;
+}
 .rbx-warn-box {
   padding: 13px 14px;
   border-radius: 13px;
