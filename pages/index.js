@@ -1624,6 +1624,20 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
             {"\n    "}
 
+            <a href="/jual-akun" className="headnav-extra">
+
+              <span className="hnico" aria-hidden="true">{"💸 "}</span>
+
+              <span>
+
+                {"Jual Akun"}
+
+              </span>
+
+            </a>
+
+            {"\n    "}
+
             <a href="?tab=akun" onClick={(event) => { goToAkun(); event.preventDefault(); return false; }}>
 
               <span className="hnico" aria-hidden="true">{"👤 "}</span>
@@ -1827,6 +1841,24 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
           </span>
 
         </button>
+
+        {"\n  "}
+
+        <a className="mlink" href="/jual-akun" style={{ textDecoration: "none", color: "#5fe39b", fontWeight: 700 }}>
+
+          <span className="lico">
+
+            {"💸"}
+
+          </span>
+
+          <span>
+
+            {"Jual Akun"}
+
+          </span>
+
+        </a>
 
         {"\n  "}
 

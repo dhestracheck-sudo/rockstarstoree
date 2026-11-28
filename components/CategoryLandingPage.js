@@ -22,6 +22,7 @@ const NAV_TABS = [
   { href: "/", label: "Beranda" },
   { href: "/brainrot", label: "Brainrot", slug: "brainrot" },
   { href: "/akun-sepuh", label: "Akun Sepuh", slug: "akun-sepuh" },
+  { href: "/jual-akun", label: "Jual Akun", slug: "jual-akun" },
   { href: "/joki-roblox", label: "Joki Roblox", slug: "joki-roblox" },
   { href: "/topup-robux", label: "Top Up Robux", slug: "topup-robux" },
   { href: "/berita", label: "Berita & Guide" },
@@ -290,6 +291,11 @@ export default function CategoryLandingPage({
             <a href={`/?tab=${tab}`} className="rs-cat-btn-primary">
               🛒 Buka Katalog & Keranjang Interaktif
             </a>
+            {slug === "akun-sepuh" && (
+              <Link href="/jual-akun" className="rs-cat-btn-secondary">
+                💸 Punya Akun? Jual ke Rockstar.Store
+              </Link>
+            )}
             <a
               href={WHATSAPP_OFFICIAL_URL}
               target="_blank"

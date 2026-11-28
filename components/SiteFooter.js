@@ -2,6 +2,7 @@ const sitemap = [
   { label: "Beranda", href: "/", icon: "⌂" },
   { label: "Brainrot", href: "/brainrot", icon: "🧠" },
   { label: "Akun Sepuh", href: "/akun-sepuh", icon: "👤" },
+  { label: "Jual Akun", href: "/jual-akun", icon: "💸" },
   { label: "Joki Sepuh", href: "/joki-roblox", icon: "🏆" },
   { label: "Top Up Robux", href: "/topup-robux", icon: "💎" },
   { label: "Berita & Guide", href: "/berita", icon: "📰" },

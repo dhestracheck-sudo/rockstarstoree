@@ -82,6 +82,13 @@ export async function getServerSideProps({ res }) {
       imageTitle: "Jual Akun Roblox Sepuh Data Polos Anti-Hackback di Rockstar.Store",
     },
     {
+      loc: "https://rockstarstore.id/jual-akun",
+      changefreq: "weekly",
+      priority: "0.85",
+      image: OG_IMAGE_URL,
+      imageTitle: "Formulir Jual Akun Roblox Data Polos & Terkait Email — Rockstar.Store",
+    },
+    {
       loc: "https://rockstarstore.id/joki-roblox",
       changefreq: "daily",
       priority: "0.95",

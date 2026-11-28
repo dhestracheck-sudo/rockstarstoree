@@ -12,7 +12,8 @@ const oswald = Oswald({
 
 const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261128opt',
-  '/site-scripts/admin-02.js?v=admin-pro-20261128',
+  '/site-scripts/admin-jual-akun.js?v=20261128ja1',
+  '/site-scripts/admin-02.js?v=admin-pro-20261128ja1',
 ];
 
 const productEditorStyles = `
@@ -1167,6 +1168,172 @@ const productEditorStyles = `
   @keyframes adminToastIn {
     from { opacity: 0; transform: translateY(-8px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ===== Tab Inbox Pengajuan Jual Akun ===== */
+  .ja-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    margin-left: 5px;
+    border-radius: 999px;
+    background: #22c55e;
+    color: #052e16;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .ja-inbox-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .ja-stat-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(10, 20, 42, 0.85);
+    border: 1px solid rgba(153, 178, 255, 0.22);
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .ja-stat-chip b { color: #fde68a; }
+  .ja-filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .ja-inbox-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .ja-inbox-card {
+    background: rgba(8, 15, 31, 0.9);
+    border: 1px solid rgba(153, 178, 255, 0.22);
+    border-radius: 15px;
+    padding: 14px 15px;
+    display: grid;
+    gap: 10px;
+  }
+  .ja-inbox-card.is-baru { border-color: rgba(74, 222, 128, 0.52); }
+  .ja-inbox-card.is-ditolak { opacity: 0.78; }
+  .ja-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ja-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .ja-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .ja-badge.polos { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(74, 222, 128, 0.45); color: #86efac; }
+  .ja-badge.email { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a; }
+  .ja-badge.st-baru { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+  .ja-badge.st-hub { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+  .ja-badge.st-done { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+  .ja-badge.st-rej { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .ja-card-price {
+    font-family: var(--font-oswald), sans-serif;
+    font-size: 21px;
+    color: #f3d27a;
+    letter-spacing: 0.02em;
+  }
+  .ja-card-meta {
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .ja-card-meta b { color: #f8fafc; }
+  .ja-spek-box {
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(17, 29, 58, 0.65);
+    border: 1px solid rgba(153, 178, 255, 0.16);
+    font-size: 13px;
+    line-height: 1.55;
+    color: #eef2ff;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .ja-photos-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ja-photo-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(153, 178, 255, 0.3);
+    background: #060b18;
+    display: block;
+  }
+  .ja-photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ja-card-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid rgba(153, 178, 255, 0.12);
+  }
+  .ja-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    min-height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #25d366, #16a34a);
+    color: #052e16;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .ja-wa-btn:hover { filter: brightness(1.08); }
+  .ja-status-sel {
+    width: auto !important;
+    min-width: 132px;
+    min-height: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 6px 32px 6px 10px !important;
+    font-size: 12.5px !important;
+    border-radius: 10px !important;
+  }
+  .ja-del-btn {
+    width: auto !important;
+    min-height: 40px !important;
+    margin: 0 0 0 auto !important;
+    padding: 7px 13px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
   }
 `;
 

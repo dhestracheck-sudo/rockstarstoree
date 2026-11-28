@@ -1,14 +1,22 @@
 (function initAdminWorkspaceHelpers() {
   const TAB_KEY = "rs_admin_active_tab_v1";
-  const VALID_TABS = ["produk", "kategori", "akun", "toko"];
-  const lazyLoaded = { akun: false, teks: false, spin: false, testimoni: false, server: false };
+  const VALID_TABS = ["produk", "kategori", "akun", "jualakun", "toko"];
+  const lazyLoaded = { akun: false, jualakun: false, jualakunBadge: false, teks: false, spin: false, testimoni: false, server: false };
 
   function loadTabSectionOnce(tab) {
     const ws = document.getElementById("adminWorkspace");
     if (!ws || ws.style.display === "none") return;
+    if (!lazyLoaded.jualakunBadge && tab !== "jualakun") {
+      lazyLoaded.jualakunBadge = true;
+      try { if (typeof window.loadJualAkunAdmin === "function") window.loadJualAkunAdmin(true); } catch (_) {}
+    }
     if (tab === "akun" && !lazyLoaded.akun) {
       lazyLoaded.akun = true;
       try { if (typeof loadAkunProds === "function") loadAkunProds(); } catch (_) {}
+    } else if (tab === "jualakun" && !lazyLoaded.jualakun) {
+      lazyLoaded.jualakun = true;
+      lazyLoaded.jualakunBadge = true;
+      try { if (typeof window.loadJualAkunAdmin === "function") window.loadJualAkunAdmin(false); } catch (_) {}
     } else if (tab === "toko") {
       if (!lazyLoaded.teks) {
         lazyLoaded.teks = true;
@@ -34,6 +42,8 @@
 
   function resetAdminLazyCache() {
     lazyLoaded.akun = false;
+    lazyLoaded.jualakun = false;
+    lazyLoaded.jualakunBadge = false;
     lazyLoaded.teks = false;
     lazyLoaded.spin = false;
     lazyLoaded.testimoni = false;
