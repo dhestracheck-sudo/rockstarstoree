@@ -3246,20 +3246,371 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
   opacity: 1 !important;
 }
 .rbx-studio-wrap {
-  width: min(640px, 100%);
-  margin: 0 auto 28px;
+  width: min(650px, 100%);
+  margin: 0 auto 30px;
+  display: grid;
+  gap: 16px;
 }
 .rbx-card {
-  background: #0c1a42 !important;
-  border: 1.5px solid #243f88 !important;
+  background: #0b173c !important;
+  border: 1.5px solid #26428f !important;
   border-top: 2px solid #f3d27a !important;
   border-radius: 20px !important;
   padding: 20px 18px 22px !important;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72) !important;
   color: #f8fafc !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+.rbx-card-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #07102a !important;
+  border: 1px solid #243e82 !important;
+  margin-bottom: 16px;
+}
+.rbx-card-banner img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #f3d27a;
+}
+.rbx-card-banner-txt {
+  display: grid;
+  gap: 3px;
+}
+.rbx-pill-gold {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: #fde047;
+}
+.rbx-card-banner-txt strong {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #ffffff;
+}
+/* Kartu Intro "Robux Username" di atas himbauan usia — 100% Solid (tanpa tulisan rate) */
+.rbx-intro-card {
+  padding: 20px 18px 20px;
+  border-radius: 20px;
+  background: #091642 !important;
+  border: 1.5px solid #26438e !important;
+  border-top: 2px solid #f3d27a !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+.rbx-intro-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.rbx-intro-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #f3d27a;
+  flex-shrink: 0;
+}
+.rbx-intro-head h3 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 5.2vw, 28px);
+  line-height: 1.1;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+.rbx-intro-head h3 span {
+  color: #fde047;
+}
+.rbx-intro-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rbx-intro-tags span {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #14255c;
+  border: 1px solid #3554a8;
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.rbx-intro-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: #dbeafe;
+}
+.rbx-intro-desc b {
+  color: #ffffff;
+}
+.rbx-intro-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.rbx-intro-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+.rbx-intro-steps li span {
+  color: #fde047;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.rbx-age-notice {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: #091540 !important;
+  border: 1.5px solid #2b4999 !important;
+  margin-bottom: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  opacity: 1 !important;
+}
+.rbx-age-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.rbx-age-shield {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.rbx-age-head strong {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.rbx-age-notice p {
+  margin: 0;
+  font-size: 12.6px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.rbx-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rbx-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #140e00;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.rbx-preset-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+.rbx-preset-btn.active .rbx-preset-sub {
+  color: #422006 !important;
+  font-weight: 800;
+}
+.rbx-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid #1b316b;
+  font-size: 11.2px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+/* Kartu Gamepass ALL MAP — 100% Solid Royal Indigo × Champagne Gold */
+.rbx-gp-card {
+  background: #10143c !important;
+  border: 1.5px solid #4c469e !important;
+  border-top: 2px solid #f3d27a !important;
+  border-radius: 20px !important;
+  padding: 18px 18px 20px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+.rbx-gp-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1e1b5c;
+  border: 1px solid #f3d27a;
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+.rbx-gp-head h3 {
+  margin: 10px 0 6px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.rbx-gp-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.rbx-gp-head b {
+  color: #fde047;
+}
+.rbx-gp-maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 13px 0 14px;
+}
+.rbx-gp-maps span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #080c29;
+  border: 1px solid #353a85;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.rbx-gp-foot {
+  display: grid;
+  gap: 10px;
+}
+.rbx-gp-num {
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+.rbx-gp-num b {
+  color: #fde047;
+}
+.rbx-gp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%) !important;
+  border: 1px solid #f3d27a !important;
+  color: #031d11 !important;
+  font-size: 13.8px;
+  font-weight: 900;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+}
+/* Kartu Panduan 4 Langkah & FAQ Ramah Bocil — 100% Solid */
+.rbx-guide-card {
+  background: #0a1433 !important;
+  border: 1.5px solid #223b7c !important;
+  border-radius: 20px !important;
+  padding: 18px 18px 20px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+  opacity: 1 !important;
+}
+.rbx-guide-title {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.rbx-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rbx-guide-step {
+  padding: 12px;
+  border-radius: 13px;
+  background: #060d24 !important;
+  border: 1px solid #203775 !important;
+}
+.rbx-guide-step b {
+  display: block;
+  font-size: 12.8px;
+  color: #fde047;
+  margin-bottom: 4px;
+}
+.rbx-guide-step p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.rbx-faq-list {
+  display: grid;
+  gap: 8px;
+}
+.rbx-faq-item {
+  border-radius: 12px;
+  background: #060d24 !important;
+  border: 1px solid #223a7a !important;
+  overflow: hidden;
+}
+.rbx-faq-item summary {
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rbx-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.rbx-faq-item summary::after {
+  content: "+";
+  color: #fde047;
+  font-size: 17px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.rbx-faq-item[open] summary::after {
+  content: "−";
+}
+.rbx-faq-ans {
+  padding: 10px 14px 12px;
+  border-top: 1px solid #1b316b;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+@media (max-width: 560px) {
+  .rbx-guide-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .rbx-rate-bar {
   display: grid;
