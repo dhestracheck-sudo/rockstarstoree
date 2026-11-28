@@ -230,7 +230,7 @@
           ? "https://wa.me/" + wa62 + "?text=" + encodeURIComponent(waMsg)
           : "#";
 
-        // Pengaman 3: hanya render 3 foto pertama di DOM, sisanya baru di-load saat admin klik tombol "+N foto"
+        // Pengaman 3: hanya render 3 foto pertama di kartu; klik foto mana saja langsung buka Galeri Geser (1..10 foto)
         const photos = Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean) : [];
         const isExpanded = EXPANDED_PHOTO_IDS.has(Number(row.id));
         const shownPhotos = isExpanded ? photos : photos.slice(0, PREVIEW_PHOTO_LIMIT);
@@ -241,23 +241,33 @@
             shownPhotos
               .map(
                 (u, i) =>
-                  '<a href="' +
-                  escHtml(u) +
-                  '" target="_blank" rel="noopener noreferrer" class="ja-photo-thumb" title="Buka foto spek #' +
+                  '<button type="button" class="ja-photo-thumb" onclick="openJualAkunGallery(' +
+                  row.id +
+                  ", " +
+                  i +
+                  ')" title="Klik untuk buka & geser foto #' +
                   (i + 1) +
-                  ' (HD)"><img src="' +
+                  "/" +
+                  photos.length +
+                  '"><img src="' +
                   escHtml(u) +
                   '" alt="Spek #' +
                   (i + 1) +
-                  '" loading="lazy" decoding="async"></a>'
+                  '" loading="lazy" decoding="async"><span class="ja-thumb-idx">' +
+                  (i + 1) +
+                  "</span></button>"
               )
               .join("") +
             (hiddenPhotoCount > 0
-              ? '<button type="button" class="ja-more-photos-btn" onclick="expandJualAkunPhotos(' +
+              ? '<button type="button" class="ja-more-photos-btn" onclick="openJualAkunGallery(' +
                 row.id +
-                ')" title="Muat sisa foto spek (hemat kuota Supabase)"><strong>+' +
+                ", " +
+                PREVIEW_PHOTO_LIMIT +
+                ')" title="Buka galeri geser mulai foto #' +
+                (PREVIEW_PHOTO_LIMIT + 1) +
+                ' (hemat kuota)"><strong>+' +
                 hiddenPhotoCount +
-                " foto</strong><span>Lihat semua</span></button>"
+                " foto</strong><span>Geser semua</span></button>"
               : "") +
             "</div>"
           : '<div class="hint" style="margin:6px 0 0;">Tidak ada foto terlampir.</div>';
@@ -355,6 +365,200 @@
   function expandJualAkunPhotos(id) {
     EXPANDED_PHOTO_IDS.add(Number(id));
     renderJualAkunList();
+  }
+
+  /* ===== Galeri Lightbox Geser (Swipe HP / Panah / Keyboard — 0% Blur, Hemat Kuota) ===== */
+  let LB_PHOTOS = [];
+  let LB_IDX = 0;
+  let LB_ROW_ID = 0;
+  let LB_OPEN = false;
+
+  function ensureLightboxDom() {
+    let el = document.getElementById("jaLightbox");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "jaLightbox";
+    el.className = "ja-lb-overlay";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Galeri Foto Spek Akun");
+    el.innerHTML =
+      '<div class="ja-lb-top">' +
+      '<div class="ja-lb-counter" id="jaLbCounter">📸 Foto 1 / 1</div>' +
+      '<div class="ja-lb-top-acts">' +
+      '<a id="jaLbRawLink" class="ja-lb-raw" href="#" target="_blank" rel="noopener noreferrer">↗️ Asli</a>' +
+      '<button type="button" class="ja-lb-close" id="jaLbClose" aria-label="Tutup galeri">✕ Tutup</button>' +
+      "</div>" +
+      "</div>" +
+      '<div class="ja-lb-stage" id="jaLbStage">' +
+      '<button type="button" class="ja-lb-nav prev" id="jaLbPrev" aria-label="Foto sebelumnya">❮</button>' +
+      '<div class="ja-lb-img-wrap" id="jaLbImgWrap">' +
+      '<img id="jaLbImg" src="" alt="Foto spek akun" decoding="async" draggable="false">' +
+      "</div>" +
+      '<button type="button" class="ja-lb-nav next" id="jaLbNext" aria-label="Foto berikutnya">❯</button>' +
+      "</div>" +
+      '<div class="ja-lb-bottom">' +
+      '<div class="ja-lb-pills" id="jaLbPills"></div>' +
+      '<div class="ja-lb-hint">👈 Geser kiri/kanan di foto atau klik panah / angka untuk pindah foto</div>' +
+      "</div>";
+    document.body.appendChild(el);
+
+    document.getElementById("jaLbClose").addEventListener("click", closeJualAkunGallery);
+    document.getElementById("jaLbPrev").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      stepJualAkunGallery(-1);
+    });
+    document.getElementById("jaLbNext").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      stepJualAkunGallery(1);
+    });
+    document.getElementById("jaLbStage").addEventListener("click", function (ev) {
+      if (ev.target && (ev.target.id === "jaLbStage" || ev.target.id === "jaLbImgWrap")) {
+        closeJualAkunGallery();
+      }
+    });
+
+    // Touch swipe halus di HP / iPad
+    const stage = document.getElementById("jaLbStage");
+    const imgWrap = document.getElementById("jaLbImgWrap");
+    let sx = 0;
+    let sy = 0;
+    let dx = 0;
+    let swiping = false;
+    stage.addEventListener(
+      "touchstart",
+      function (ev) {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        sx = ev.touches[0].clientX;
+        sy = ev.touches[0].clientY;
+        dx = 0;
+        swiping = true;
+        imgWrap.style.transition = "none";
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      "touchmove",
+      function (ev) {
+        if (!swiping || !ev.touches || ev.touches.length !== 1) return;
+        const mx = ev.touches[0].clientX - sx;
+        const my = ev.touches[0].clientY - sy;
+        if (Math.abs(mx) > Math.abs(my) && Math.abs(mx) > 8) {
+          dx = mx;
+          const clamped = Math.max(-90, Math.min(90, mx * 0.55));
+          imgWrap.style.transform = "translateX(" + clamped + "px)";
+        }
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      "touchend",
+      function () {
+        if (!swiping) return;
+        swiping = false;
+        imgWrap.style.transition = "transform 0.18s ease";
+        imgWrap.style.transform = "translateX(0)";
+        if (dx <= -36) stepJualAkunGallery(1);
+        else if (dx >= 36) stepJualAkunGallery(-1);
+        dx = 0;
+      },
+      { passive: true }
+    );
+
+    // Keyboard ← → ESC di PC/Laptop
+    document.addEventListener("keydown", function (ev) {
+      if (!LB_OPEN) return;
+      if (ev.key === "Escape") closeJualAkunGallery();
+      else if (ev.key === "ArrowRight") stepJualAkunGallery(1);
+      else if (ev.key === "ArrowLeft") stepJualAkunGallery(-1);
+    });
+
+    return el;
+  }
+
+  function paintLightbox() {
+    if (!LB_PHOTOS.length) return;
+    const total = LB_PHOTOS.length;
+    LB_IDX = ((LB_IDX % total) + total) % total;
+    const url = LB_PHOTOS[LB_IDX];
+
+    const img = document.getElementById("jaLbImg");
+    const counter = document.getElementById("jaLbCounter");
+    const rawLink = document.getElementById("jaLbRawLink");
+    const pills = document.getElementById("jaLbPills");
+    const prevBtn = document.getElementById("jaLbPrev");
+    const nextBtn = document.getElementById("jaLbNext");
+
+    if (img) {
+      img.src = url;
+      img.alt = "Foto spek #" + (LB_IDX + 1) + " dari " + total;
+    }
+    if (counter) {
+      counter.textContent = "📸 Foto " + (LB_IDX + 1) + " / " + total + " • Pengajuan #" + LB_ROW_ID;
+    }
+    if (rawLink) rawLink.href = url;
+    if (prevBtn) prevBtn.style.display = total > 1 ? "flex" : "none";
+    if (nextBtn) nextBtn.style.display = total > 1 ? "flex" : "none";
+
+    // Pill angka 1..N (0 KB beban gambar ekstra!) untuk lompat cepat ke foto mana saja
+    if (pills) {
+      pills.innerHTML = LB_PHOTOS.map(function (_, idx) {
+        return (
+          '<button type="button" class="ja-lb-pill' +
+          (idx === LB_IDX ? " active" : "") +
+          '" onclick="jumpJualAkunGallery(' +
+          idx +
+          ')" aria-label="Buka foto ' +
+          (idx + 1) +
+          '">' +
+          (idx + 1) +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    // Preload halus HANYA 1 foto berikutnya agar geser terasa instan 0ms tapi tetap hemat kuota
+    if (total > 1) {
+      const nextUrl = LB_PHOTOS[(LB_IDX + 1) % total];
+      try {
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.src = nextUrl;
+      } catch (_) {}
+    }
+  }
+
+  function openJualAkunGallery(rowId, startIndex) {
+    const row = JUAL_AKUN_ROWS.find((r) => Number(r.id) === Number(rowId));
+    const photos = row && Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean) : [];
+    if (!photos.length) return;
+    LB_ROW_ID = Number(rowId);
+    LB_PHOTOS = photos;
+    LB_IDX = Math.max(0, Math.min(photos.length - 1, Number(startIndex) || 0));
+    LB_OPEN = true;
+    const el = ensureLightboxDom();
+    paintLightbox();
+    el.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+
+  function stepJualAkunGallery(delta) {
+    if (!LB_OPEN || LB_PHOTOS.length <= 1) return;
+    LB_IDX += Number(delta) || 0;
+    paintLightbox();
+  }
+
+  function jumpJualAkunGallery(index) {
+    if (!LB_OPEN || !LB_PHOTOS.length) return;
+    LB_IDX = Number(index) || 0;
+    paintLightbox();
+  }
+
+  function closeJualAkunGallery() {
+    LB_OPEN = false;
+    const el = document.getElementById("jaLightbox");
+    if (el) el.style.display = "none";
+    document.body.style.overflow = "";
   }
 
   function loadMoreJualAkunRows() {
@@ -593,6 +797,10 @@
   window.purgeRejectedJualAkun = purgeRejectedJualAkun;
   window.purgeFinishedJualAkun = purgeRejectedJualAkun;
   window.expandJualAkunPhotos = expandJualAkunPhotos;
+  window.openJualAkunGallery = openJualAkunGallery;
+  window.stepJualAkunGallery = stepJualAkunGallery;
+  window.jumpJualAkunGallery = jumpJualAkunGallery;
+  window.closeJualAkunGallery = closeJualAkunGallery;
   window.loadMoreJualAkunRows = loadMoreJualAkunRows;
 
   // Auto-sync jika admin sudah ter-unlock via sessionStorage sebelum script ini selesai di-init
