@@ -65,7 +65,20 @@ function compressPhotoToWebp(file, maxEdge = 850, webpQuality = 0.72, jpgQuality
     }
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
+    let settled = false;
+    const finishOk = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const finishErr = (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
     img.onload = () => {
+      img.onload = null;
+      img.onerror = null;
       const canvas = document.createElement("canvas");
       try {
         URL.revokeObjectURL(objUrl);
@@ -79,13 +92,12 @@ function compressPhotoToWebp(file, maxEdge = 850, webpQuality = 0.72, jpgQuality
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        img.src = "";
 
         canvas.toBlob(
           (webpBlob) => {
             if (webpBlob && webpBlob.type === "image/webp" && webpBlob.size > 0) {
               freeCanvas(canvas);
-              resolve({ blob: webpBlob, mime: "image/webp", ext: "webp" });
+              finishOk({ blob: webpBlob, mime: "image/webp", ext: "webp" });
               return;
             }
             // Fallback JPEG untuk browser HP lama yang belum support canvas WebP encode
@@ -93,9 +105,9 @@ function compressPhotoToWebp(file, maxEdge = 850, webpQuality = 0.72, jpgQuality
               (jpgBlob) => {
                 freeCanvas(canvas);
                 if (jpgBlob && jpgBlob.size > 0) {
-                  resolve({ blob: jpgBlob, mime: "image/jpeg", ext: "jpg" });
+                  finishOk({ blob: jpgBlob, mime: "image/jpeg", ext: "jpg" });
                 } else {
-                  reject(new Error("Gagal memproses gambar."));
+                  finishErr(new Error("Gagal memproses gambar."));
                 }
               },
               "image/jpeg",
@@ -107,12 +119,14 @@ function compressPhotoToWebp(file, maxEdge = 850, webpQuality = 0.72, jpgQuality
         );
       } catch (err) {
         freeCanvas(canvas);
-        reject(err);
+        finishErr(err);
       }
     };
     img.onerror = () => {
+      img.onload = null;
+      img.onerror = null;
       URL.revokeObjectURL(objUrl);
-      reject(new Error("Foto rusak atau format tidak didukung."));
+      finishErr(new Error("Foto rusak atau format tidak didukung."));
     };
     img.src = objUrl;
   });
