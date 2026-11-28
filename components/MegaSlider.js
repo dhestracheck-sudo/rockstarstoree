@@ -78,7 +78,7 @@ export default function MegaSlider() {
               {"JUAL KE ROCKSTAR!"}
             </p>
             <p className="mega-sub ja-sl-sub" data-i18n="slja_sub">
-              {"DATA POLOS / TERKAIT EMAIL • HARGA KAMU TENTUKAN"}
+              {"DATA POLOS • TERKAIT EMAIL • BEBAS HARGA"}
             </p>
             <div className="mega-badges ja-sl-badges">
               <span className="mega-badge ja-sl-badge">

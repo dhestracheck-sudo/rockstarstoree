@@ -3038,47 +3038,48 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
 }
 @media (max-width: 760px) {
   html body #megaTrack .mega-slide.s-jual {
-    padding: 12px 8px 16px !important;
+    padding: 6px 8px 22px !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-brand {
     padding: 1.5px 8px !important;
-    font-size: 7px !important;
-    letter-spacing: 0.5px !important;
-    margin-bottom: 2px !important;
+    font-size: 6.8px !important;
+    letter-spacing: 0.45px !important;
+    margin-bottom: 1px !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-title-w {
-    font-size: clamp(10.5px, 3vw, 12.5px) !important;
-    line-height: 1.04 !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.02 !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-title-g {
-    font-size: clamp(16px, 4.7vw, 21px) !important;
+    font-size: clamp(15.5px, 4.5vw, 20px) !important;
     line-height: 1.02 !important;
     margin: 1px 0 !important;
     filter: none !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-sub {
-    font-size: clamp(7px, 1.9vw, 8.6px) !important;
-    letter-spacing: 0.35px !important;
+    font-size: clamp(6.8px, 1.85vw, 8.2px) !important;
+    letter-spacing: 0.25px !important;
     margin-top: 1px !important;
+    white-space: nowrap !important;
   }
   html body #megaTrack .mega-slide.s-jual .ey-desk-only {
     display: none !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-badges {
-    margin: 3px 0 0 !important;
+    margin: 2px 0 0 !important;
     gap: 4px !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-badge {
-    font-size: 7.5px !important;
-    padding: 1.5px 5.5px !important;
+    font-size: 7.2px !important;
+    padding: 1px 5px !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-cta {
     display: flex !important;
-    margin-top: 4px !important;
+    margin-top: 3px !important;
   }
   html body #megaTrack .mega-slide.s-jual .ja-sl-btn-main {
-    padding: 3px 11px !important;
-    font-size: 8.5px !important;
+    padding: 2.5px 10px !important;
+    font-size: 8.2px !important;
     border-radius: 999px !important;
     box-shadow: 0 3px 10px rgba(34, 197, 94, 0.36) !important;
   }

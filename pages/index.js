@@ -23,7 +23,7 @@ import {
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ja2", "/site-scripts/home-08.js?v=20261128ja2", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ja3", "/site-scripts/home-08.js?v=20261128ja2", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -3938,7 +3938,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
             <li><span>{"💬"}</span><div><b>{"Cepat & Privat via WA"}</b><small>{"Jika admin berminat, kamu akan langsung di-WA."}</small></div></li>
           </ul>
           <div className="jap-acts">
-            <a className="jap-cta" href="/jual-akun">{"📝 Isi Formulir Jual Akun Sekarang →"}</a>
+            <a className="jap-cta" href="/jual-akun">{"📝 Isi Formulir Jual Akun →"}</a>
             <button type="button" className="jap-later" onClick={() => { if (typeof window !== "undefined" && window.closeJualAkunModal) window.closeJualAkunModal(); }}>{"Nanti Saja"}</button>
           </div>
         </div>
