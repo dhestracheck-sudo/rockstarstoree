@@ -23,7 +23,7 @@ import {
 
 
 
-const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ja3", "/site-scripts/home-08.js?v=20261128rbx4", "/site-scripts/backnav-01.js?v=20261115ps2"];
+const pageScripts = ["/site-scripts/home-02.js?v=20261115ps2", "/site-scripts/home-03.js?v=20261115ps2", "/site-scripts/home-04.js?v=20261115ps2", "/site-scripts/home-05.js?v=20261127perf1", "/site-scripts/home-06.js?v=20261128max1", "/site-scripts/home-07.js?v=20261127perf1", "/site-scripts/home-08-lang.js?v=20261128ja3", "/site-scripts/home-08.js?v=20261128rbx5", "/site-scripts/backnav-01.js?v=20261115ps2"];
 
 const deferredPageScripts = ["/site-scripts/confetti-01.js?v=20261115ps2", "/site-scripts/dopamine-booster.js?v=20261115ps2"];
 
@@ -216,32 +216,6 @@ const SEED_HOT_PRODUCTS = [
     sold: 0,
 
     stock: 10,
-
-    isMarkedSoldOut: false
-
-  },
-
-  {
-
-    name: "Game pass ALL GAME- 1 ROBUX (CONTOH BELI GAMEPAS 86 ROBUX BERARTI 86 X 150RP)",
-
-    tab: "topup",
-
-    price: 150,
-
-    image: "/ROBUX.webp",
-
-    thumbnail: "/ROBUX.webp",
-
-    fallbackThumbnail: "/ROBUX.webp",
-
-    clicks: 39,
-
-    views: 0,
-
-    sold: 0,
-
-    stock: 999,
 
     isMarkedSoldOut: false
 

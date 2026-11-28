@@ -4200,7 +4200,7 @@ const ROBUX_PRESETS = [
   { qty: 1000, sub: "Rp 180rb", hot: true }
 ];
 const ROBUX_GAMEPASS_WA_TEXT =
-  "Halo Admin Robux Rockstar.Store, saya mau beli Gamepass Roblox:\n• Nama Map: \n• Nama Gamepass: \n• Username Roblox: \n\nBoleh dibantu cek harganya ya min!";
+  "Halo Admin Robux Rockstar.Store, saya mau beli Gamepass Roblox:\n• Nama Map: \n• Harga Gamepass: ... Robux (R$)\n• Username Roblox: \n\nMohon info total pembayaran & prosesnya ya min!";
 const ROBUX_GUIDE_FAQS = [
   {
     q: "Apa bedanya Username dan Display Name di Roblox?",
@@ -4216,7 +4216,7 @@ const ROBUX_GUIDE_FAQS = [
   },
   {
     q: "Bagaimana cara beli Gamepass ALL MAP?",
-    a: "Gampang banget! Klik tombol 'Chat Admin Robux untuk Beli Gamepass' di atas, lalu kirim Nama Map (misal Blox Fruits, Steal a Brainrot, Grow a Garden, Fisch), Nama Gamepass, dan Username Roblox kamu."
+    a: "Gampang banget! Klik tab '🎮 Gamepass ALL MAP' di paling atas, pilih map (misal Blox Fruits, Steal a Brainrot, Grow a Garden, Fisch), isi Harga Gamepass (dalam Robux) dan Username Roblox kamu, lalu klik tombol kirim ke WA Admin Robux."
   },
   {
     q: "Kalau masih bingung cara bayar atau cara order gimana?",
@@ -4274,11 +4274,11 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
       <div class="rbx-tabs" role="tablist" aria-label="Pilih Layanan Top Up Roblox">
         <button type="button" role="tab" id="rbxTabBtnRobux" class="rbx-tab-btn is-robux${ROBUX_ACTIVE_TAB === "robux" ? " active" : ""}" aria-selected="${ROBUX_ACTIVE_TAB === "robux"}" onclick="switchRobuxStudioTab('robux')">
           <span class="rbx-tab-ico">💎</span>
-          <span class="rbx-tab-txt"><b>Robux Username</b><small>Tanpa login &amp; password</small></span>
+          <span class="rbx-tab-txt"><b>Robux Username</b><small>Tanpa login</small></span>
         </button>
         <button type="button" role="tab" id="rbxTabBtnGp" class="rbx-tab-btn is-gp${ROBUX_ACTIVE_TAB === "gamepass" ? " active" : ""}" aria-selected="${ROBUX_ACTIVE_TAB === "gamepass"}" onclick="switchRobuxStudioTab('gamepass')">
           <span class="rbx-tab-ico">🎮</span>
-          <span class="rbx-tab-txt"><b>Gamepass ALL MAP</b><small>Semua map via Admin</small></span>
+          <span class="rbx-tab-txt"><b>Gamepass ALL MAP</b><small>All Map via Admin</small></span>
         </button>
       </div>
 
@@ -4414,7 +4414,7 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
           <div class="rbx-gp-head">
             <span class="rbx-gp-badge">🎮 GAMEPASS ALL MAP ROBLOX</span>
             <h3>Beli Gamepass Map Favoritmu!</h3>
-            <p>Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Pilih map, isi nama Gamepass &amp; username kamu — Admin Robux langsung bantu cek harga &amp; proses.</p>
+            <p>Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Pilih map, isi harga Gamepass (Robux) &amp; username kamu — Admin Robux langsung bantu cek total &amp; proses.</p>
           </div>
 
           <div class="rbx-gp-field">
@@ -4435,9 +4435,14 @@ function renderRobuxOrderStudio(titleEl, bodyEl){
           <div class="rbx-gp-field">
             <div class="rbx-step-head">
               <span class="rbx-step-num">2</span>
-              <label class="rbx-sec-label" for="rbxGpNameInput" style="margin:0;">Nama Gamepass yang Mau Dibeli <span class="rbx-req">*</span></label>
+              <label class="rbx-sec-label" for="rbxGpRobuxInput" style="margin:0;">Harga Gamepass yang Mau Dibeli (Robux) <span class="rbx-req">*</span></label>
             </div>
-            <input id="rbxGpNameInput" class="rbx-text-input" type="text" maxlength="80" placeholder="Contoh: 2x Mastery, VIP, 2x Money, Perm Buddha..." oninput="clearRobuxGpError()">
+            <label class="rbx-box-field" for="rbxGpRobuxInput">
+              <span class="rbx-box-prefix">R$</span>
+              <input id="rbxGpRobuxInput" type="number" inputmode="numeric" min="1" max="100000" placeholder="Contoh: 450, 800, 1200" oninput="clearRobuxGpError()" aria-label="Harga Gamepass dalam Robux">
+              <span class="rbx-box-suffix">Robux</span>
+            </label>
+            <p class="rbx-small-note">Cek harga Gamepass di dalam map Roblox kamu (dalam Robux / R$), lalu ketik angkanya di sini.</p>
           </div>
 
           <div class="rbx-gp-field">
@@ -4753,8 +4758,9 @@ function submitRobuxGamepassWa(){
   const mapFinal = ROBUX_GP_MAP === "Map Lainnya"
     ? String((customMapInp && customMapInp.value) || "").trim()
     : ROBUX_GP_MAP;
-  const gpInp = document.getElementById("rbxGpNameInput");
-  const gpName = gpInp ? String(gpInp.value || "").trim() : "";
+  const gpInp = document.getElementById("rbxGpRobuxInput");
+  const gpRobuxRaw = gpInp ? String(gpInp.value || "").replace(/\D/g, "") : "";
+  const gpRobuxNum = Number(gpRobuxRaw);
   const uInp = document.getElementById("rbxGpUserInput");
   const rawUser = uInp ? String(uInp.value || "").trim().replace(/^@+/, "") : "";
 
@@ -4764,8 +4770,8 @@ function submitRobuxGamepassWa(){
     if (customMapInp) customMapInp.focus();
     return;
   }
-  if (gpName.length < 2) {
-    if (errBox) { errBox.textContent = "⚠️ Tulis nama Gamepass yang mau kamu beli (contoh: 2x Mastery, VIP, dll)."; errBox.style.display = "block"; }
+  if (!Number.isFinite(gpRobuxNum) || gpRobuxNum < 1) {
+    if (errBox) { errBox.textContent = "⚠️ Masukkan harga Gamepass dalam Robux yang mau kamu beli (contoh: 450 atau 1200)."; errBox.style.display = "block"; }
     if (gpInp) gpInp.focus();
     return;
   }
@@ -4776,14 +4782,14 @@ function submitRobuxGamepassWa(){
   }
   const finalUser = (ROBUX_VERIFIED_USER && ROBUX_VERIFIED_USER.username) ? ROBUX_VERIFIED_USER.username : rawUser;
   try { localStorage.setItem("rs_rbx_user", finalUser); } catch(_) {}
-  try { logAksi("checkout", "Gamepass " + mapFinal + " - " + gpName, "Gamepass", 0, "topup"); } catch(_) {}
+  try { logAksi("checkout", "Gamepass " + mapFinal + " - " + gpRobuxNum + " R$", "Gamepass", 0, "topup"); } catch(_) {}
   const lines = [
     "Halo Admin Robux Rockstar.Store, saya mau beli Gamepass Roblox:",
     "• Nama Map: " + mapFinal,
-    "• Nama Gamepass: " + gpName,
+    "• Harga Gamepass: " + gpRobuxNum.toLocaleString("id-ID") + " Robux (R$)",
     "• Username Roblox: " + finalUser,
     "",
-    "Mohon info harga & cara pembayarannya ya min!"
+    "Mohon info total pembayaran & prosesnya ya min!"
   ];
   window.open("https://wa.me/" + ROBUX_ADMIN_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
 }

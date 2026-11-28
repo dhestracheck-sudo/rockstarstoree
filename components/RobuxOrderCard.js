@@ -34,7 +34,7 @@ const GUIDE_FAQS = [
   },
   {
     q: "Bagaimana cara beli Gamepass ALL MAP?",
-    a: "Gampang banget! Klik tab '🎮 Gamepass ALL MAP' di paling atas, pilih map (misal Blox Fruits, Steal a Brainrot, Grow a Garden, Fisch), tulis nama Gamepass & username Roblox kamu, lalu klik tombol kirim ke WA Admin Robux.",
+    a: "Gampang banget! Klik tab '🎮 Gamepass ALL MAP' di paling atas, pilih map (misal Blox Fruits, Steal a Brainrot, Grow a Garden, Fisch), isi Harga Gamepass (dalam Robux) & username Roblox kamu, lalu klik tombol kirim ke WA Admin Robux.",
   },
   {
     q: "Kalau masih bingung cara bayar atau cara order gimana?",
@@ -62,7 +62,7 @@ export default function RobuxOrderCard() {
 
   const [gpMap, setGpMap] = useState("Blox Fruits");
   const [gpCustomMap, setGpCustomMap] = useState("");
-  const [gpName, setGpName] = useState("");
+  const [gpRobux, setGpRobux] = useState("");
   const [gpErr, setGpErr] = useState("");
 
   const cacheRef = useRef({});
@@ -185,14 +185,14 @@ export default function RobuxOrderCard() {
   const handleGamepassOrder = () => {
     setGpErr("");
     const mapFinal = gpMap === "Map Lainnya" ? gpCustomMap.trim() : gpMap;
-    const gpClean = gpName.trim();
+    const gpRobuxNum = Number(String(gpRobux || "").replace(/\D/g, ""));
     const cleanUser = String(username || "").trim().replace(/^@+/, "");
     if (!mapFinal) {
       setGpErr("Tulis dulu nama map Roblox yang mau dibelikan Gamepass.");
       return;
     }
-    if (gpClean.length < 2) {
-      setGpErr("Tulis nama Gamepass yang mau kamu beli (contoh: 2x Mastery, VIP, dll).");
+    if (!Number.isFinite(gpRobuxNum) || gpRobuxNum < 1) {
+      setGpErr("Masukkan harga Gamepass dalam Robux yang mau kamu beli (contoh: 450 atau 1200).");
       return;
     }
     if (cleanUser.length < 3) {
@@ -206,10 +206,10 @@ export default function RobuxOrderCard() {
     const lines = [
       "Halo Admin Robux Rockstar.Store, saya mau beli Gamepass Roblox:",
       `• Nama Map: ${mapFinal}`,
-      `• Nama Gamepass: ${gpClean}`,
+      `• Harga Gamepass: ${gpRobuxNum.toLocaleString("id-ID")} Robux (R$)`,
       `• Username Roblox: ${finalUser}`,
       "",
-      "Mohon info harga & cara pembayarannya ya min!",
+      "Mohon info total pembayaran & prosesnya ya min!",
     ];
     window.open(
       `https://wa.me/${ROBUX_ADMIN_WA}?text=${encodeURIComponent(lines.join("\n"))}`,
@@ -275,7 +275,7 @@ export default function RobuxOrderCard() {
           <span className="rbx-tab-ico">💎</span>
           <span className="rbx-tab-txt">
             <b>Robux Username</b>
-            <small>Tanpa login &amp; password</small>
+            <small>Tanpa login</small>
           </span>
         </button>
         <button
@@ -288,7 +288,7 @@ export default function RobuxOrderCard() {
           <span className="rbx-tab-ico">🎮</span>
           <span className="rbx-tab-txt">
             <b>Gamepass ALL MAP</b>
-            <small>Semua map via Admin</small>
+            <small>All Map via Admin</small>
           </span>
         </button>
       </div>
@@ -500,7 +500,7 @@ export default function RobuxOrderCard() {
               <span className="rbx-gp-badge">🎮 GAMEPASS ALL MAP ROBLOX</span>
               <h3>Beli Gamepass Map Favoritmu!</h3>
               <p>
-                Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Pilih map, isi nama Gamepass &amp; username kamu — Admin Robux langsung bantu cek harga &amp; proses.
+                Terima order Gamepass untuk <b>SEMUA MAP ROBLOX</b>! Pilih map, isi harga Gamepass (Robux) &amp; username kamu — Admin Robux langsung bantu cek total &amp; proses.
               </p>
             </div>
 
@@ -543,22 +543,31 @@ export default function RobuxOrderCard() {
             <div className="rbx-gp-field">
               <div className="rbx-step-head">
                 <span className="rbx-step-num">2</span>
-                <label className="rbx-sec-label" htmlFor="rbxCardGpName" style={{ margin: 0 }}>
-                  Nama Gamepass yang Mau Dibeli <span className="rbx-req">*</span>
+                <label className="rbx-sec-label" htmlFor="rbxCardGpRobux" style={{ margin: 0 }}>
+                  Harga Gamepass yang Mau Dibeli (Robux) <span className="rbx-req">*</span>
                 </label>
               </div>
-              <input
-                id="rbxCardGpName"
-                className="rbx-text-input"
-                type="text"
-                maxLength={80}
-                placeholder="Contoh: 2x Mastery, VIP, 2x Money, Perm Buddha..."
-                value={gpName}
-                onChange={(e) => {
-                  setGpName(e.target.value);
-                  setGpErr("");
-                }}
-              />
+              <label className="rbx-box-field" htmlFor="rbxCardGpRobux">
+                <span className="rbx-box-prefix">R$</span>
+                <input
+                  id="rbxCardGpRobux"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="100000"
+                  placeholder="Contoh: 450, 800, 1200"
+                  value={gpRobux}
+                  onChange={(e) => {
+                    setGpRobux(e.target.value.replace(/\D/g, ""));
+                    setGpErr("");
+                  }}
+                  aria-label="Harga Gamepass dalam Robux"
+                />
+                <span className="rbx-box-suffix">Robux</span>
+              </label>
+              <p className="rbx-small-note">
+                Cek harga Gamepass di dalam map Roblox kamu (dalam Robux / R$), lalu ketik angkanya di sini.
+              </p>
             </div>
 
             <div className="rbx-gp-field">
