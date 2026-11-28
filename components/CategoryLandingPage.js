@@ -34,6 +34,7 @@ export default function CategoryLandingPage({
   categories = [],
   products = [],
   stats = {},
+  customOrderSection = null,
 }) {
   const config = CATEGORY_LANDINGS[landingKey] || CATEGORY_LANDINGS.brainrot;
   const {
@@ -312,7 +313,11 @@ export default function CategoryLandingPage({
           <p>{quickAnswer}</p>
         </section>
 
-        {categories.length > 0 && (
+        {customOrderSection ? (
+          <div style={{ marginTop: "24px" }}>{customOrderSection}</div>
+        ) : null}
+
+        {!customOrderSection && categories.length > 0 && (
           <section className="rs-cat-section" aria-labelledby="cat-dir-heading">
             <div className="rs-cat-section-head">
               <h2 id="cat-dir-heading">Kategori {breadcrumbLabel}</h2>
@@ -356,6 +361,7 @@ export default function CategoryLandingPage({
           </section>
         )}
 
+        {!customOrderSection && (
         <section className="rs-cat-section" aria-labelledby="prod-showcase-heading">
           <div className="rs-cat-section-head">
             <h2 id="prod-showcase-heading">Daftar Produk & Stok {breadcrumbLabel} Terbaru</h2>
@@ -445,6 +451,7 @@ export default function CategoryLandingPage({
             </div>
           )}
         </section>
+        )}
 
         <section className="rs-cat-section" aria-labelledby="compare-heading">
           <div className="rs-cat-section-head">

@@ -671,6 +671,11 @@ function render(){
 
   }
 
+  if (currentPage === 'topup') {
+    renderRobuxOrderStudio(title, el);
+    return;
+  }
+
   const categories = getCurrentCategories();
 
   if(!categories.length){
@@ -1031,6 +1036,13 @@ window.setCatalogSort = setCatalogSort;
 
 function showItems(i){
 
+  if (currentPage === 'topup') {
+    const tEl = document.getElementById("pageTitle");
+    const pEl = document.getElementById("products");
+    if (tEl && pEl) renderRobuxOrderStudio(tEl, pEl);
+    return;
+  }
+
   const categories = getCurrentCategories();
 
   const category = categories[i];
@@ -1054,6 +1066,13 @@ function showItems(i){
 }
 
 function paintItems(preserveScrollPosition){
+
+  if (currentPage === 'topup') {
+    const tEl = document.getElementById("pageTitle");
+    const pEl = document.getElementById("products");
+    if (tEl && pEl) renderRobuxOrderStudio(tEl, pEl);
+    return;
+  }
 
   const categories = getCurrentCategories();
 
@@ -4167,3 +4186,274 @@ setInterval(function(){
     if(ev.key === "Escape" && modal.style.display === "flex") closeJualAkunModal();
   });
 })();
+
+/* ===== ROMBAK TOTAL TOP UP ROBUX — SOLID NON-TRANSPARAN (Rate 200 Ecer / Rate 180 >= 1000 R$) ===== */
+const ROBUX_ADMIN_WA = "6283114900053";
+const ROBUX_ADMIN_DISPLAY = "0831-1490-0053";
+const ROBUX_PRESETS = [50, 100, 200, 300, 500, 1000];
+let ROBUX_QTY = 50;
+
+function getRobuxRate(qty){
+  return Number(qty) >= 1000 ? 180 : 200;
+}
+
+function calcRobuxPricing(rawQty){
+  const qty = Math.max(50, Math.min(10000, Math.round(Number(rawQty) || 50)));
+  const rate = getRobuxRate(qty);
+  const total = qty * rate;
+  const normalTotal = qty * 200;
+  const hemat = Math.max(0, normalTotal - total);
+  return { qty, rate, total, normalTotal, hemat, isGrosir: qty >= 1000 };
+}
+
+function renderRobuxOrderStudio(titleEl, bodyEl){
+  let savedUser = "";
+  try { savedUser = String(localStorage.getItem("rs_rbx_user") || "").trim(); } catch(_) {}
+
+  titleEl.innerHTML =
+    `<button class="backbtn" onclick="goHome()">${tr("back_home")}</button>` +
+    `<div class="cattitle rbx-head-solid">` +
+    `<h2>💎 Top Up Robux</h2>` +
+    `<p>Beli Ecer (&lt;1.000 R$) Rate <b>Rp 200</b> • Beli &ge;1.000 R$ Rate Hemat <b>Rp 180</b></p>` +
+    `</div>`;
+
+  bodyEl.innerHTML = `
+    <div class="rbx-studio-wrap">
+      <section class="rbx-card" aria-label="Kalkulator dan Order Top Up Robux">
+        <div class="rbx-rate-bar">
+          <div class="rbx-rate-chip is-ecer">💎 Ecer (&lt; 1.000 R$): <b>Rate Rp 200 / R$</b></div>
+          <div class="rbx-rate-chip is-grosir">🔥 &ge; 1.000 R$: <b>Rate Rp 180 / R$ (Hemat!)</b></div>
+        </div>
+
+        <div class="rbx-sec-label">Pilih Jumlah</div>
+        <div class="rbx-preset-grid" id="rbxPresetGrid" role="group" aria-label="Pilihan cepat jumlah Robux">
+          ${ROBUX_PRESETS.map(v => `
+            <button type="button" class="rbx-preset-btn${v === ROBUX_QTY ? " active" : ""}${v >= 1000 ? " is-hot" : ""}" data-rbx="${v}" onclick="setRobuxQty(${v})">
+              ${v >= 1000 ? `<span class="rbx-preset-tag">RATE 180</span>` : ""}
+              <span class="rbx-preset-rs">R$</span>
+              <strong>${v.toLocaleString("id-ID")}</strong>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="rbx-dual-row">
+          <label class="rbx-box-field" for="rbxQtyInput">
+            <span class="rbx-box-prefix">R$</span>
+            <input id="rbxQtyInput" type="number" inputmode="numeric" min="50" max="10000" step="10" value="${ROBUX_QTY}" oninput="onRobuxInput(this.value)" onblur="normalizeRobuxInput()" aria-label="Jumlah Robux">
+          </label>
+          <div class="rbx-box-field rbx-box-total" aria-live="polite">
+            <span class="rbx-box-prefix rbx-prefix-rp">Rp</span>
+            <strong id="rbxPriceDisplay">Rp 10.000</strong>
+          </div>
+        </div>
+
+        <div class="rbx-rate-live" id="rbxRateLive"></div>
+
+        <div class="rbx-slider-wrap">
+          <input id="rbxRangeSlider" class="rbx-slider" type="range" min="50" max="2000" step="50" value="${Math.min(2000, ROBUX_QTY)}" oninput="setRobuxQty(this.value, true)" aria-label="Geser jumlah Robux">
+          <div class="rbx-slider-marks">
+            <span>50 R$</span>
+            <span class="rbx-mark-mid">1.000 R$ (Rate 180)</span>
+            <span>2.000 R$</span>
+          </div>
+          <p class="rbx-small-note">*Minimal pembelian 50 R$. Beli ecer (&lt; 1.000 R$) rate Rp 200/R$, beli 1.000 R$ ke atas otomatis rate Rp 180/R$ (bisa ketik manual hingga 10.000 R$).</p>
+        </div>
+
+        <div class="rbx-user-sec">
+          <label class="rbx-sec-label" for="rbxUsernameInput">Username Roblox <span class="rbx-req">*</span></label>
+          <input id="rbxUsernameInput" class="rbx-text-input" type="text" maxlength="40" autocomplete="username" placeholder="Masukkan username Roblox" value="${savedUser.replace(/"/g, "&quot;")}" oninput="clearRobuxError()">
+          <p class="rbx-small-note">Catatan: username, bukan display name — yang di profil diawali @ tanpa tanda @-nya.</p>
+        </div>
+
+        <div class="rbx-warn-box">
+          ⚠️ Silakan cek limit maksimal penerimaan Robux di akun kamu: buka <b>Settings → Account Info</b> → pastikan batas penerimaan cukup dan username Roblox sudah benar sebelum order.
+        </div>
+
+        <div class="rbx-help-box">
+          <div class="rbx-help-info">
+            <strong>💬 Bingung cara order atau mau tanya stok Robux?</strong>
+            <span>Hubungi langsung <b>WA Admin Robux: ${ROBUX_ADMIN_DISPLAY} (+62 831-1490-0053)</b></span>
+          </div>
+          <a class="rbx-help-wa" href="https://wa.me/${ROBUX_ADMIN_WA}?text=${encodeURIComponent("Halo Admin Robux Rockstar.Store, saya masih bingung & mau tanya seputar Top Up Robux.")}" target="_blank" rel="noopener noreferrer">
+            💬 Chat Admin Robux
+          </a>
+        </div>
+
+        <div id="rbxErrorBox" class="rbx-err-box" style="display:none;" role="alert"></div>
+
+        <div class="rbx-footer-pay">
+          <div class="rbx-pay-summary">
+            <div class="rbx-pay-left">
+              <span class="rbx-pay-lbl">Total Pembayaran</span>
+              <small id="rbxPayBreakdown">50 R$ × Rp 200 (Rate Ecer)</small>
+            </div>
+            <div class="rbx-pay-right">
+              <s id="rbxPayCoret" class="rbx-pay-coret" style="display:none;"></s>
+              <strong id="rbxPayTotal" class="rbx-pay-total">Rp 10.000</strong>
+            </div>
+          </div>
+          <div class="rbx-pay-acts">
+            <button type="button" class="rbx-btn-order" onclick="submitRobuxOrderWa()">
+              ⚡ Lanjutkan Order via WA Admin
+            </button>
+            <button type="button" class="rbx-btn-cart" onclick="addRobuxToCart()">
+              🛒 + Keranjang
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>`;
+
+  syncRobuxStudioUI();
+  watchViews();
+}
+
+function syncRobuxStudioUI(){
+  const info = calcRobuxPricing(ROBUX_QTY);
+  const priceText = "Rp " + info.total.toLocaleString("id-ID");
+  const elPrice = document.getElementById("rbxPriceDisplay");
+  const elPayTotal = document.getElementById("rbxPayTotal");
+  const elPayBreak = document.getElementById("rbxPayBreakdown");
+  const elPayCoret = document.getElementById("rbxPayCoret");
+  const elRateLive = document.getElementById("rbxRateLive");
+  const elSlider = document.getElementById("rbxRangeSlider");
+
+  if (elPrice) elPrice.textContent = priceText;
+  if (elPayTotal) elPayTotal.textContent = priceText;
+  if (elPayBreak) {
+    elPayBreak.textContent =
+      info.qty.toLocaleString("id-ID") + " R$ × Rp " + info.rate + (info.isGrosir ? " (Rate Grosir 🔥)" : " (Rate Ecer)");
+  }
+  if (elPayCoret) {
+    if (info.hemat > 0) {
+      elPayCoret.textContent = "Rp " + info.normalTotal.toLocaleString("id-ID");
+      elPayCoret.style.display = "block";
+    } else {
+      elPayCoret.style.display = "none";
+    }
+  }
+  if (elRateLive) {
+    if (info.isGrosir) {
+      elRateLive.className = "rbx-rate-live is-grosir";
+      elRateLive.innerHTML =
+        `🔥 <b>Rate Grosir Rp 180 / R$ Aktif!</b> Kamu hemat <b>Rp ${info.hemat.toLocaleString("id-ID")}</b> dibanding rate ecer.`;
+    } else {
+      const kurang = 1000 - info.qty;
+      elRateLive.className = "rbx-rate-live is-ecer";
+      elRateLive.innerHTML =
+        `💎 <b>Rate Ecer Rp 200 / R$</b> • Tambah <b>${kurang.toLocaleString("id-ID")} R$</b> lagi untuk aktifkan <b>Rate Hemat Rp 180 / R$</b>.`;
+    }
+  }
+  if (elSlider) {
+    const slVal = Math.max(50, Math.min(2000, info.qty));
+    elSlider.value = String(slVal);
+    const pct = ((slVal - 50) / (2000 - 50)) * 100;
+    elSlider.style.setProperty("--rbx-pct", pct.toFixed(1) + "%");
+  }
+  document.querySelectorAll("#rbxPresetGrid .rbx-preset-btn").forEach(function(btn){
+    btn.classList.toggle("active", Number(btn.getAttribute("data-rbx")) === info.qty);
+  });
+}
+
+function setRobuxQty(val, fromSlider){
+  const n = Math.max(50, Math.min(10000, Math.round(Number(val) || 50)));
+  ROBUX_QTY = n;
+  const inp = document.getElementById("rbxQtyInput");
+  if (inp) inp.value = String(n);
+  clearRobuxError();
+  syncRobuxStudioUI();
+}
+
+function onRobuxInput(raw){
+  const clean = String(raw || "").replace(/\D/g, "");
+  if (!clean) return;
+  const n = Math.min(10000, Number(clean));
+  if (Number.isFinite(n) && n > 0) {
+    ROBUX_QTY = n;
+    clearRobuxError();
+    syncRobuxStudioUI();
+  }
+}
+
+function normalizeRobuxInput(){
+  const inp = document.getElementById("rbxQtyInput");
+  if (!inp) return;
+  const n = Math.max(50, Math.min(10000, Math.round(Number(inp.value) || 50)));
+  ROBUX_QTY = n;
+  inp.value = String(n);
+  syncRobuxStudioUI();
+}
+
+function clearRobuxError(){
+  const err = document.getElementById("rbxErrorBox");
+  if (err) { err.style.display = "none"; err.textContent = ""; }
+}
+
+function showRobuxError(msg){
+  const err = document.getElementById("rbxErrorBox");
+  if (err) { err.textContent = "⚠️ " + msg; err.style.display = "block"; }
+}
+
+function submitRobuxOrderWa(){
+  normalizeRobuxInput();
+  const info = calcRobuxPricing(ROBUX_QTY);
+  const uInp = document.getElementById("rbxUsernameInput");
+  const rawUser = uInp ? String(uInp.value || "").trim().replace(/^@+/, "") : "";
+  if (rawUser.length < 3) {
+    showRobuxError("Masukkan Username Roblox kamu terlebih dahulu (minimal 3 karakter, tanpa tanda @).");
+    if (uInp) uInp.focus();
+    return;
+  }
+  try { localStorage.setItem("rs_rbx_user", rawUser); } catch(_) {}
+  try { logAksi("checkout", "Top Up Robux " + info.qty + " R$", "Robux", info.total, "topup"); } catch(_) {}
+  try {
+    if (typeof gtag === "function") {
+      gtag("event", "kirim_ke_admin", { jumlah_item: 1, value: info.total, currency: "IDR" });
+    }
+  } catch(_) {}
+
+  const lines = [
+    "Halo Admin Robux Rockstar.Store, saya mau Top Up Robux:",
+    "• Jumlah: " + info.qty.toLocaleString("id-ID") + " Robux (R$)",
+    "• Rate: Rp " + info.rate + " / Robux (" + (info.isGrosir ? "Rate Grosir >= 1.000 R$" : "Rate Ecer") + ")",
+    "• Total Pembayaran: Rp " + info.total.toLocaleString("id-ID"),
+    "• Username Roblox: " + rawUser,
+    "",
+    "Mohon info metode pembayaran & prosesnya ya min!"
+  ];
+  window.open("https://wa.me/" + ROBUX_ADMIN_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+}
+
+function addRobuxToCart(){
+  normalizeRobuxInput();
+  const info = calcRobuxPricing(ROBUX_QTY);
+  const uInp = document.getElementById("rbxUsernameInput");
+  const rawUser = uInp ? String(uInp.value || "").trim().replace(/^@+/, "") : "";
+  if (rawUser) {
+    try { localStorage.setItem("rs_rbx_user", rawUser); } catch(_) {}
+  }
+  const itemName = "Top Up Robux " + info.qty.toLocaleString("id-ID") + " R$ (Rate " + info.rate + ")";
+  cart.push({
+    name: itemName,
+    price: info.total,
+    stock: 999,
+    img: "/ROBUX.webp",
+    category: "Robux",
+    categoryImg: "/ROBUX.webp",
+    page: "topup"
+  });
+  try { logAksi("keranjang", itemName, "Robux", info.total, "topup"); } catch(_) {}
+  syncCart();
+  if (typeof showToast === "function") {
+    showToast("✅ " + itemName + " masuk keranjang!");
+  } else {
+    openCartModal();
+  }
+}
+
+window.setRobuxQty = setRobuxQty;
+window.onRobuxInput = onRobuxInput;
+window.normalizeRobuxInput = normalizeRobuxInput;
+window.clearRobuxError = clearRobuxError;
+window.submitRobuxOrderWa = submitRobuxOrderWa;
+window.addRobuxToCart = addRobuxToCart;
