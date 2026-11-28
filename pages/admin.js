@@ -12,7 +12,7 @@ const oswald = Oswald({
 
 const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261128opt',
-  '/site-scripts/admin-jual-akun.js?v=20261128ja10',
+  '/site-scripts/admin-jual-akun.js?v=20261128ja11',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
 ];
 
@@ -1339,6 +1339,74 @@ const productEditorStyles = `
   .ja-loadmore-btn:hover {
     border-color: #7c9bff !important;
     background: rgba(30, 48, 96, 0.95) !important;
+  }
+  .ja-reject-btn {
+    width: auto !important;
+    margin: 0 0 0 auto !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(248, 113, 113, 0.48) !important;
+    background: rgba(127, 29, 29, 0.28) !important;
+    color: #fecaca !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+  }
+  .ja-reject-btn:hover {
+    background: rgba(185, 28, 28, 0.45) !important;
+    border-color: #f87171 !important;
+    color: #ffffff !important;
+  }
+  .ja-restore-btn {
+    width: auto !important;
+    margin: 0 !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(125, 152, 255, 0.45) !important;
+    background: rgba(30, 58, 138, 0.34) !important;
+    color: #dbeafe !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+  }
+  .ja-restore-btn:hover {
+    background: rgba(37, 99, 235, 0.48) !important;
+    border-color: #93c5fd !important;
+  }
+  .ja-trash-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(127, 29, 29, 0.22);
+    border: 1px solid rgba(248, 113, 113, 0.42);
+    margin-bottom: 4px;
+  }
+  .ja-trash-info {
+    display: grid;
+    gap: 2px;
+  }
+  .ja-trash-info strong {
+    font-size: 13.5px;
+    color: #fecaca;
+  }
+  .ja-trash-info span {
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .ja-trash-purge-all {
+    width: auto !important;
+    margin: 0 !important;
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
   }
   .ja-card-acts {
     display: flex;

@@ -120,6 +120,7 @@
   function updateJualAkunBadges() {
     const baruCount = JUAL_AKUN_ROWS.filter((r) => String(r.status) === "baru").length;
     const hubCount = JUAL_AKUN_ROWS.filter((r) => String(r.status) === "dihubungi").length;
+    const tolakCount = JUAL_AKUN_ROWS.filter((r) => String(r.status) === "ditolak").length;
 
     const tabBadge = document.getElementById("jualAkunBadge");
     if (tabBadge) {
@@ -137,7 +138,14 @@
     };
     setT("jaStatBaru", baruCount);
     setT("jaStatHub", hubCount);
+    setT("jaStatTolak", tolakCount);
     setT("jaStatTotal", JUAL_AKUN_ROWS.length);
+
+    // Tampilkan jumlah di tombol filter "❌ Ditolak" agar langsung terlihat bila ada yang siap dihapus permanen
+    const tolakBtn = document.querySelector('.ja-filter-btn[data-jafilter="ditolak"]');
+    if (tolakBtn) {
+      tolakBtn.textContent = tolakCount > 0 ? "❌ Ditolak (" + tolakCount + ")" : "❌ Ditolak";
+    }
   }
 
   function renderJualAkunList() {
@@ -145,19 +153,46 @@
     if (!box) return;
     updateJualAkunBadges();
 
+    const isDitolakTab = JUAL_AKUN_FILTER === "ditolak";
+
+    // Filter "all" menampilkan semua pengajuan aktif (non-ditolak) agar yang sudah ditolak rapi terpisah di menu "❌ Ditolak"
     const filtered = JUAL_AKUN_ROWS.filter((r) => {
       const st = String(r.status || "baru");
-      if (JUAL_AKUN_FILTER === "all") return true;
+      if (JUAL_AKUN_FILTER === "all") return st !== "ditolak";
       return st === JUAL_AKUN_FILTER;
     });
 
+    const totalRejectedFotos = isDitolakTab
+      ? filtered.reduce(
+          (acc, r) => acc + (Array.isArray(r.foto_urls) ? r.foto_urls.filter(Boolean).length : 0),
+          0
+        )
+      : 0;
+
+    const trashHeaderHtml =
+      isDitolakTab && filtered.length
+        ? '<div class="ja-trash-bar">' +
+          '<div class="ja-trash-info">' +
+          "<strong>🗑️ Menu Pengajuan Ditolak (" +
+          filtered.length +
+          " akun • " +
+          totalRejectedFotos +
+          " file foto)</strong>" +
+          "<span>Foto masih tersimpan di Supabase Storage sampai kamu klik <b>Hapus Permanen</b>.</span>" +
+          "</div>" +
+          '<button type="button" class="danger ja-trash-purge-all" onclick="purgeRejectedJualAkun()">🗑️ Hapus Permanen Semua Ditolak (+ ' +
+          totalRejectedFotos +
+          " Foto)</button>" +
+          "</div>"
+        : "";
+
     if (!filtered.length) {
-      box.innerHTML =
-        '<p class="hint" style="text-align:center;padding:24px 12px;">' +
-        (JUAL_AKUN_ROWS.length
-          ? "Tidak ada pengajuan dengan filter ini."
-          : "Belum ada pengajuan jual akun masuk.") +
-        "</p>";
+      const emptyMsg = isDitolakTab
+        ? "Belum ada pengajuan di menu Ditolak. Klik tombol ❌ Tolak pada pengajuan yang tidak diminati terlebih dahulu."
+        : JUAL_AKUN_ROWS.length
+          ? "Tidak ada pengajuan aktif pada filter ini."
+          : "Belum ada pengajuan jual akun masuk.";
+      box.innerHTML = '<p class="hint" style="text-align:center;padding:24px 12px;">' + emptyMsg + "</p>";
       return;
     }
 
@@ -227,6 +262,21 @@
             "</div>"
           : '<div class="hint" style="margin:6px 0 0;">Tidak ada foto terlampir.</div>';
 
+        // Alur aman 2 tahap:
+        // - Pengajuan aktif -> hanya ada tombol "❌ Tolak" (TIDAK ada hapus permanen langsung)
+        // - Di menu "❌ Ditolak" -> tersedia "↩️ Pulihkan" & "🗑️ Hapus Permanen (+ Foto)"
+        const rightActionHtml =
+          isDitolakTab && st === "ditolak"
+            ? '<button type="button" class="ja-restore-btn" title="Kembalikan ke daftar Baru" onclick="restoreJualAkunRow(' +
+              row.id +
+              ')">↩️ Pulihkan</button>' +
+              '<button type="button" class="danger ja-del-btn" title="Hapus permanen data & seluruh file foto di Supabase Storage" onclick="deleteJualAkunRow(' +
+              row.id +
+              ')">🗑️ Hapus Permanen + Foto</button>'
+            : '<button type="button" class="ja-reject-btn" title="Pindahkan ke menu Ditolak (belum dihapus permanen)" onclick="rejectJualAkunRow(' +
+              row.id +
+              ')">❌ Tolak</button>';
+
         return (
           '<article class="ja-inbox-card is-' +
           escHtml(st) +
@@ -263,27 +313,27 @@
               row.id +
               ')">💬 Hubungi Penjual via WA</a>'
             : "") +
-          '<select class="ja-status-sel" aria-label="Ubah status pengajuan #' +
-          row.id +
-          '" onchange="updateJualAkunStatus(' +
-          row.id +
-          ', this.value)">' +
-          '<option value="baru"' +
-          (st === "baru" ? " selected" : "") +
-          ">🆕 Baru</option>" +
-          '<option value="dihubungi"' +
-          (st === "dihubungi" ? " selected" : "") +
-          ">💬 Dihubungi</option>" +
-          '<option value="selesai"' +
-          (st === "selesai" ? " selected" : "") +
-          ">✅ Selesai</option>" +
-          '<option value="ditolak"' +
-          (st === "ditolak" ? " selected" : "") +
-          ">❌ Ditolak</option>" +
-          "</select>" +
-          '<button type="button" class="danger ja-del-btn" title="Hapus permanen data & seluruh file foto di Supabase Storage" onclick="deleteJualAkunRow(' +
-          row.id +
-          ')">🗑️ Tidak Tertarik / Hapus + Foto</button>' +
+          (!isDitolakTab
+            ? '<select class="ja-status-sel" aria-label="Ubah status pengajuan #' +
+              row.id +
+              '" onchange="updateJualAkunStatus(' +
+              row.id +
+              ', this.value)">' +
+              '<option value="baru"' +
+              (st === "baru" ? " selected" : "") +
+              ">🆕 Baru</option>" +
+              '<option value="dihubungi"' +
+              (st === "dihubungi" ? " selected" : "") +
+              ">💬 Dihubungi</option>" +
+              '<option value="selesai"' +
+              (st === "selesai" ? " selected" : "") +
+              ">✅ Selesai</option>" +
+              '<option value="ditolak"' +
+              (st === "ditolak" ? " selected" : "") +
+              ">❌ Ditolak</option>" +
+              "</select>"
+            : "") +
+          rightActionHtml +
           "</div>" +
           "</article>"
         );
@@ -299,7 +349,7 @@
           ")</button>"
         : "";
 
-    box.innerHTML = cardsHtml + loadMoreHtml;
+    box.innerHTML = trashHeaderHtml + cardsHtml + loadMoreHtml;
   }
 
   function expandJualAkunPhotos(id) {
@@ -352,7 +402,7 @@
     renderJualAkunList();
   }
 
-  async function updateJualAkunStatus(id, newStatus) {
+  async function updateJualAkunStatus(id, newStatus, customMsg) {
     try {
       const res = await fetch(SB_URL + "/rest/v1/jual_akun?id=eq." + id, {
         method: "PATCH",
@@ -363,12 +413,33 @@
       const row = JUAL_AKUN_ROWS.find((r) => Number(r.id) === Number(id));
       if (row) row.status = newStatus;
       renderJualAkunList();
+      const stEl = document.getElementById("statusJualAkun");
+      if (customMsg && stEl) {
+        stEl.innerHTML = '<span class="ok">' + escHtml(customMsg) + "</span>";
+      }
       if (typeof notifyToast === "function") {
-        notifyToast("✅ Status #" + id + " diubah ke " + String(newStatus).toUpperCase(), "ok");
+        notifyToast(
+          customMsg || "✅ Status #" + id + " diubah ke " + String(newStatus).toUpperCase(),
+          "ok"
+        );
       }
     } catch (_) {
       if (typeof notifyToast === "function") notifyToast("❌ Gagal ubah status.", "err");
     }
+  }
+
+  // Tahap 1: Tolak dulu (pindahkan ke menu ❌ Ditolak, foto masih aman di Storage)
+  function rejectJualAkunRow(id) {
+    updateJualAkunStatus(
+      id,
+      "ditolak",
+      "❌ Pengajuan #" + id + " dipindahkan ke menu Ditolak (buka tab ❌ Ditolak untuk Hapus Permanen)."
+    );
+  }
+
+  // Pulihkan dari menu ❌ Ditolak kembali ke 🆕 Baru
+  function restoreJualAkunRow(id) {
+    updateJualAkunStatus(id, "baru", "↩️ Pengajuan #" + id + " dipulihkan kembali ke daftar Baru.");
   }
 
   function markJualAkunContacted(id) {
@@ -378,27 +449,35 @@
     }
   }
 
+  // Tahap 2: Hapus Permanen (+ hapus file fisik di Supabase Storage) — khusus dari status Ditolak
   async function deleteJualAkunRow(id) {
     if (JUAL_AKUN_BUSY) return;
     const row = JUAL_AKUN_ROWS.find((r) => Number(r.id) === Number(id));
-    const fotoCount = row && Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean).length : 0;
+    if (!row) return;
+    if (String(row.status) !== "ditolak") {
+      if (typeof notifyToast === "function") {
+        notifyToast("⚠️ Tolak dulu pengajuan ini sebelum menghapus permanen.", "info");
+      }
+      return;
+    }
+    const fotoCount = Array.isArray(row.foto_urls) ? row.foto_urls.filter(Boolean).length : 0;
     if (
       !confirm(
-        "Tidak tertarik & hapus permanen pengajuan #" +
+        "HAPUS PERMANEN pengajuan #" +
           id +
           " beserta " +
           fotoCount +
-          " file fotonya dari Supabase Storage?"
+          " file fotonya dari Supabase Storage?\n\nTindakan ini tidak bisa dibatalkan."
       )
     ) {
       return;
     }
     JUAL_AKUN_BUSY = true;
     const stEl = document.getElementById("statusJualAkun");
-    if (stEl) stEl.textContent = "Menghapus " + fotoCount + " file foto dari Supabase Storage & data #" + id + "...";
+    if (stEl) stEl.textContent = "Menghapus permanen " + fotoCount + " file foto dari Supabase Storage & data #" + id + "...";
     try {
       let purgeRes = { ok: true, deletedCount: 0, requestedCount: 0, failedPaths: [] };
-      if (row && Array.isArray(row.foto_urls) && row.foto_urls.length) {
+      if (Array.isArray(row.foto_urls) && row.foto_urls.length) {
         purgeRes = await purgeJualAkunStorage(row.foto_urls);
         if (!purgeRes.ok && purgeRes.failedPaths.length) {
           const force = confirm(
@@ -433,7 +512,7 @@
           '<span class="ok">✅ Pengajuan #' + id + fotoNote + " berhasil dihapus permanen!</span>";
       }
       if (typeof notifyToast === "function") {
-        notifyToast("🗑️ #" + id + fotoNote + " terhapus bersih!", "ok");
+        notifyToast("🗑️ #" + id + fotoNote + " terhapus permanen!", "ok");
       }
     } catch (_) {
       if (stEl) stEl.innerHTML = '<span class="err">Gagal menghapus pengajuan #' + id + ".</span>";
@@ -442,13 +521,12 @@
     }
   }
 
-  async function purgeFinishedJualAkun() {
+  // Hapus permanen massal khusus seluruh pengajuan di menu ❌ Ditolak
+  async function purgeRejectedJualAkun() {
     if (JUAL_AKUN_BUSY) return;
-    const targets = JUAL_AKUN_ROWS.filter(
-      (r) => String(r.status) === "selesai" || String(r.status) === "ditolak"
-    );
+    const targets = JUAL_AKUN_ROWS.filter((r) => String(r.status) === "ditolak");
     if (!targets.length) {
-      if (typeof notifyToast === "function") notifyToast("Tidak ada pengajuan berstatus Selesai/Ditolak.", "info");
+      if (typeof notifyToast === "function") notifyToast("Tidak ada pengajuan di menu Ditolak.", "info");
       return;
     }
     const allUrls = [];
@@ -457,18 +535,18 @@
     });
     if (
       !confirm(
-        "Hapus permanen " +
+        "HAPUS PERMANEN semua " +
           targets.length +
-          " pengajuan Selesai/Ditolak beserta " +
+          " pengajuan di menu Ditolak beserta " +
           allUrls.length +
-          " file fotonya dari Supabase Storage?"
+          " file fotonya dari Supabase Storage?\n\nTindakan ini tidak bisa dibatalkan."
       )
     ) {
       return;
     }
     JUAL_AKUN_BUSY = true;
     const stEl = document.getElementById("statusJualAkun");
-    if (stEl) stEl.textContent = "Membersihkan " + targets.length + " pengajuan & " + allUrls.length + " foto dari Storage...";
+    if (stEl) stEl.textContent = "Menghapus permanen " + targets.length + " pengajuan ditolak & " + allUrls.length + " foto dari Storage...";
     try {
       let purgeRes = { ok: true, deletedCount: 0, requestedCount: 0, failedPaths: [] };
       if (allUrls.length) purgeRes = await purgeJualAkunStorage(allUrls);
@@ -486,20 +564,20 @@
         stEl.innerHTML =
           '<span class="ok">🧹 ' +
           targets.length +
-          " pengajuan & " +
+          " pengajuan ditolak & " +
           purgeRes.deletedCount +
           "/" +
           purgeRes.requestedCount +
-          " file foto berhasil dibersihkan dari Supabase Storage!</span>";
+          " file foto berhasil dihapus permanen dari Supabase Storage!</span>";
       }
       if (typeof notifyToast === "function") {
         notifyToast(
-          "🧹 " + targets.length + " pengajuan + " + purgeRes.deletedCount + " foto dibersihkan!",
+          "🧹 " + targets.length + " ditolak + " + purgeRes.deletedCount + " foto terhapus permanen!",
           "ok"
         );
       }
     } catch (_) {
-      if (stEl) stEl.innerHTML = '<span class="err">Gagal membersihkan sebagian data.</span>';
+      if (stEl) stEl.innerHTML = '<span class="err">Gagal menghapus permanen sebagian data ditolak.</span>';
     } finally {
       JUAL_AKUN_BUSY = false;
     }
@@ -508,9 +586,12 @@
   window.loadJualAkunAdmin = loadJualAkunAdmin;
   window.setJualAkunFilter = setJualAkunFilter;
   window.updateJualAkunStatus = updateJualAkunStatus;
+  window.rejectJualAkunRow = rejectJualAkunRow;
+  window.restoreJualAkunRow = restoreJualAkunRow;
   window.markJualAkunContacted = markJualAkunContacted;
   window.deleteJualAkunRow = deleteJualAkunRow;
-  window.purgeFinishedJualAkun = purgeFinishedJualAkun;
+  window.purgeRejectedJualAkun = purgeRejectedJualAkun;
+  window.purgeFinishedJualAkun = purgeRejectedJualAkun;
   window.expandJualAkunPhotos = expandJualAkunPhotos;
   window.loadMoreJualAkunRows = loadMoreJualAkunRows;
 
