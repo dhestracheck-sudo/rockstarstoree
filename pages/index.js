@@ -1146,6 +1146,38 @@ const storeJsonLd = {
 
         },
 
+        {
+
+          "@type": "Question",
+
+          name: "Apakah di Rockstar.Store bisa menjual akun?",
+
+          acceptedAnswer: {
+
+            "@type": "Answer",
+
+            text: "Ya, bisa! Rockstar.Store menerima penawaran jual akun Roblox, baik Akun Data Polos maupun Terkait Email (dengan syarat wajib masih ingat dan bisa mengakses email terkaitnya). Nomor WhatsApp dan data penawaranmu 100% privat karena hanya bisa dilihat oleh Admin Rockstar.Store melalui https://rockstarstore.id/jual-akun.",
+
+          },
+
+        },
+
+        {
+
+          "@type": "Question",
+
+          name: "Bagaimana cara menjual akun di Rockstar.Store?",
+
+          acceptedAnswer: {
+
+            "@type": "Answer",
+
+            text: "Buka halaman Formulir Jual Akun di https://rockstarstore.id/jual-akun (atau klik tombol Jual Akun di beranda), pilih status akun (Akun Data Polos atau Terkait Email), unggah 1 sampai 10 foto spek akun, tulis spesifikasi lengkap, tentukan harga jual yang kamu inginkan, lalu cantumkan nomor WhatsApp aktif dan tekan Kirim. Jika Admin Rockstar.Store berminat, kamu akan langsung dihubungi via WhatsApp resmi +62-896-6429-9571.",
+
+          },
+
+        },
+
       ],
 
     },
@@ -3863,6 +3895,74 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
             <div className="faq-answer">
 
               {"Setelah pembayaran dikonfirmasi, admin akan mengirim item di dalam game dan memberi petunjuk bila diperlukan."}
+
+            </div>
+
+            {"\n    "}
+
+          </details>
+
+          {"\n    "}
+
+          <details className="faq-item">
+
+            {"\n      "}
+
+            <summary>
+
+              {"Apakah di Rockstar.Store bisa menjual akun?"}
+
+            </summary>
+
+            {"\n      "}
+
+            <div className="faq-answer">
+
+              {"Ya, bisa! Rockstar.Store menerima penawaran jual akun Roblox, baik "}
+
+              <b>{"Akun Data Polos"}</b>
+
+              {" maupun "}
+
+              <b>{"Terkait Email"}</b>
+
+              {" (dengan syarat wajib masih ingat & bisa mengakses email yang terkait). Nomor WA dan data penawaranmu 100% privat, hanya dilihat oleh Admin Rockstar.Store. "}
+
+              <a href="/jual-akun">{"Buka Formulir Jual Akun →"}</a>
+
+            </div>
+
+            {"\n    "}
+
+          </details>
+
+          {"\n    "}
+
+          <details className="faq-item">
+
+            {"\n      "}
+
+            <summary>
+
+              {"Bagaimana cara menjual akun di Rockstar.Store?"}
+
+            </summary>
+
+            {"\n      "}
+
+            <div className="faq-answer">
+
+              {"Caranya sangat mudah: buka "}
+
+              <a href="/jual-akun">{"Formulir Jual Akun"}</a>
+
+              {" (atau klik tombol "}
+
+              <b>{"💸 Jual Akun"}</b>
+
+              {"), pilih status akun (Data Polos atau Terkait Email), unggah 1–10 foto spek akun, tulis detail spesifikasi, tentukan sendiri harga jual yang diinginkan, lalu cantumkan nomor WA aktif dan klik Kirim. "}
+
+              <b>{"Catatan: Jika admin berminat, kamu akan langsung di-WA."}</b>
 
             </div>
 

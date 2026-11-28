@@ -55,6 +55,18 @@ const faqItems = [
     question: 'Kapan item dikirim?',
     answer: 'Setelah pembayaran dikonfirmasi, admin akan mengirim item di dalam game dan memberi petunjuk bila diperlukan.',
   },
+  {
+    question: 'Apakah di Rockstar.Store bisa menjual akun?',
+    answer: 'Ya, bisa! Rockstar.Store menerima penawaran jual akun Roblox, baik Akun Data Polos maupun Terkait Email (wajib masih ingat dan bisa akses email terkaitnya). Nomor WA penjual 100% privat, hanya dilihat oleh Admin Rockstar.Store.',
+    linkText: 'Buka Formulir Jual Akun →',
+    linkHref: '/jual-akun',
+  },
+  {
+    question: 'Bagaimana cara menjual akun di Rockstar.Store?',
+    answer: 'Buka Formulir Jual Akun di /jual-akun, pilih status akun (Data Polos atau Terkait Email), kirim 1–10 foto spek akun, tulis spesifikasi lengkap, tentukan harga jual yang diinginkan, lalu cantumkan No WA aktif dan klik Kirim. Catatan: Jika admin berminat, kamu akan langsung di-WA.',
+    linkText: 'Isi Formulir Jual Akun di sini →',
+    linkHref: '/jual-akun',
+  },
 ];
 
 const faqSchema = {
@@ -417,10 +429,14 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
                     {item.answer}
                     {item.linkText ? (
                       <>
-                        <a href={item.linkHref} target="_blank" rel="noopener noreferrer">
+                        {" "}
+                        <a
+                          href={item.linkHref}
+                          target={String(item.linkHref || '').startsWith('http') ? '_blank' : undefined}
+                          rel={String(item.linkHref || '').startsWith('http') ? 'noopener noreferrer' : undefined}
+                        >
                           {item.linkText}
                         </a>
-                        {"."}
                       </>
                     ) : null}
                   </p>
