@@ -22,3 +22,7 @@ auto-push.log
 /.vscode/
 /AGENTS.md
 /CNAME
+/n8n/bin/
+/n8n/tunnel-token.txt
+/n8n/tunnel-domain.txt
+/n8n/.env

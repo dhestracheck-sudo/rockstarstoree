@@ -1,9 +1,9 @@
 {
-  "name": "Rockstar.Store -> Instagram Auto-Upload (Instagram Login, Tanpa Facebook Page)",
+  "name": "Rockstar.Store -> Instagram Auto-Upload (Meta Unified Login, Tanpa Facebook Page)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Rockstar.Store -> Instagram (Tanpa Facebook Page)\n\n### Cara Setup (Cukup 3 Langkah):\n1. Klik node **Config Instagram & Secret** -> isi `ig_user_id`, `ig_access_token` (dari Meta Developers -> *API Setup with Instagram Login*), dan `webhook_secret` (opsional, samakan dengan `/admin` tab **Toko -> Auto-Upload Instagram**).\n2. Aktifkan toggle **Active** di kanan atas n8n, lalu salin **Production Webhook URL** dari node **Webhook Rockstar.Store**.\n3. Tempel URL tersebut di `rockstarstore.id/admin` -> tab **Toko** -> **Auto-Upload Instagram (n8n)** -> klik **Tes Koneksi n8n**.\n\n*Support otomatis: Single Feed Post, Carousel (2-10 foto), dan IG Story (tanpa caption). Zero beban Supabase!*",
+        "content": "## Rockstar.Store -> Instagram (Tanpa Facebook Page)\n\n### Cara Setup (Cukup 3 Langkah):\n1. Klik node **Config Instagram & Secret** -> isi `ig_user_id`, `ig_access_token` (dari Meta Developers -> *API Setup with Unified Login*), dan `webhook_secret` (opsional, samakan dengan `/admin` tab **Toko -> Auto-Upload Instagram**).\n2. Aktifkan toggle **Active** di kanan atas n8n, lalu salin **Production Webhook URL** dari node **Webhook Rockstar.Store**.\n3. Tempel URL tersebut di `rockstarstore.id/admin` -> tab **Toko** -> **Auto-Upload Instagram (n8n)** -> klik **Tes Koneksi n8n**.\n\n*Support otomatis: Single Feed Post, Carousel (2-10 foto), dan IG Story (tanpa caption). Zero beban Supabase!*",
         "height": 270,
         "width": 540,
         "color": 4
@@ -210,7 +210,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/media",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -257,7 +257,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -286,7 +286,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/media",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -333,7 +333,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -375,7 +375,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/media",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -421,7 +421,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/media",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
@@ -472,7 +472,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
         "sendBody": true,
         "contentType": "form-urlencoded",
         "bodyParameters": {
