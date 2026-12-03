@@ -388,6 +388,7 @@ function addAkunData(){
       document.getElementById("akunIdInput").value = "";
       document.getElementById("akunPwInput").value = "";
       document.getElementById("akunModalInput").value = "";
+      if(typeof window.onProductRestoredReadyForIg === "function") window.onProductRestoredReadyForIg(prod);
       loadAkunData();
       loadAkunRekap();
     } else st.innerHTML = '<span class="err">Gagal simpan.</span>';
@@ -395,17 +396,31 @@ function addAkunData(){
 }
 function delAkunData(id){
   if(!confirm("Pindahkan data #" + id + " ke sampah? (bisa dibalikin)")) return;
+  const prod = document.getElementById("akunProdSel")?.value || "";
+  const wasReady = AKUN_ROWS.some(x => x.id === id && String(x.status) === "ready");
+  const remReady = AKUN_ROWS.filter(x => x.id !== id && String(x.status) === "ready").length;
   fetch(SB_URL + "/rest/v1/akun_data?id=eq." + id, {
     method: "PATCH", headers: pinH(), body: JSON.stringify({ status: "hapus" })
   })
-  .then(function(){ loadAkunData(); loadAkunRekap(); })
+  .then(function(){
+    if(prod && wasReady && remReady === 0 && typeof window.onProductMarkedSoldForIg === "function"){
+      window.onProductMarkedSoldForIg(prod);
+    }
+    loadAkunData(); loadAkunRekap();
+  })
   .catch(function(){ alert("Gagal hapus."); });
 }
 function restoreAkunData(id){
+  const prod = document.getElementById("akunProdSel")?.value || "";
   fetch(SB_URL + "/rest/v1/akun_data?id=eq." + id, {
     method: "PATCH", headers: pinH(), body: JSON.stringify({ status: "ready", order_id: null })
   })
-  .then(function(){ loadAkunData(); loadAkunRekap(); })
+  .then(function(){
+    if(prod && typeof window.onProductRestoredReadyForIg === "function"){
+      window.onProductRestoredReadyForIg(prod);
+    }
+    loadAkunData(); loadAkunRekap();
+  })
   .catch(function(){ alert("Gagal kembalikan."); });
 }
 function purgeAkunData(id){

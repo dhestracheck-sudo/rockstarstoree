@@ -11,7 +11,7 @@ const oswald = Oswald({
 });
 
 const pageScripts = [
-  '/site-scripts/admin-01.js?v=admin-pro-20261203ig5',
+  '/site-scripts/admin-01.js?v=admin-pro-20261203ig6',
   '/site-scripts/admin-jual-akun.js?v=20261128ja12',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
   '/site-scripts/admin-n8n-ig.js?v=20261203ig5',
