@@ -155,7 +155,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: "Nama produk atau Media ID IG wajib diisi." });
     }
     const defaultMsg =
-      "❌ SOLD OUT / SUDAH TERJUAL! Terima kasih yang sudah order 🙏 Cek stok akun sepuh & Brainrot ready lainnya di https://rockstarstore.id 🔥";
+      "❌ SOLD OUT / SUDAH TERJUAL! Terima kasih yang sudah order 🙏 Cek stok akun sepuh & Brainrot ready lainnya di rockstarstore.id 🔥";
     outgoingPayload = {
       event: "rockstar_ig_mark_sold",
       source: "rockstarstore.id",
