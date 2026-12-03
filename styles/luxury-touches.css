@@ -4195,3 +4195,45 @@ html body #megaTrack .mega-slide.s-jual .ja-sl-btn-info {
     width: 100%;
   }
 }
+
+/* ===== Hero Social Row (WhatsApp + Instagram @rockblox_store) ===== */
+html body .hero .hero-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+html body .hero .hero-social-row .channel-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 !important;
+}
+html body .hero .hero-social-row .ig-channel-link {
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.2), rgba(131, 58, 180, 0.24)) !important;
+  border-color: rgba(244, 114, 182, 0.48) !important;
+  color: #ffd1e8 !important;
+}
+html body .hero .hero-social-row .ig-channel-link:hover {
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.36), rgba(131, 58, 180, 0.4)) !important;
+  border-color: rgba(251, 182, 206, 0.85) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+html body .hero .hero-social-row .ig-inline-ico {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  html body .hero .hero-social-row {
+    gap: 8px;
+    margin: 2px 0 10px;
+  }
+  html body .hero .hero-social-row .channel-link {
+    margin: 0 !important;
+    padding: 7px 13px !important;
+    font-size: 12.5px !important;
+  }
+}

@@ -33,11 +33,21 @@ export default function SiteFooter() {
       <div className="site-footer-column">
         <h2>FOLLOW US</h2>
         <div className="site-footer-links">
-          <a href="https://www.tiktok.com/@rockstarstoree" target="_blank" rel="noreferrer">
+          <a href="https://www.instagram.com/rockblox_store/" target="_blank" rel="noopener noreferrer">
+            <span className="site-footer-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </span>
+            <span>Instagram <small>@rockblox_store</small></span>
+          </a>
+          <a href="https://www.tiktok.com/@rockstarstoree" target="_blank" rel="noopener noreferrer">
             <span className="site-footer-icon" aria-hidden="true">♪</span>
             <span>TikTok <small>@rockstarstoree</small></span>
           </a>
-          <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank" rel="noreferrer">
+          <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank" rel="noopener noreferrer">
             <span className="site-footer-icon" aria-hidden="true">◉</span>
             <span>Saluran WhatsApp</span>
           </a>

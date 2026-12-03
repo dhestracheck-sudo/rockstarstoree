@@ -451,9 +451,14 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
               {"Masih butuh bantuan terkait pesanan?"}
             </p>
             {"\n      "}
-            <a href="https://wa.me/6289664299571" target="_blank" rel="noopener">
-              {"Chat Admin WhatsApp"}
-            </a>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a href="https://wa.me/6289664299571" target="_blank" rel="noopener noreferrer">
+                {"Chat Admin WhatsApp"}
+              </a>
+              <a href="https://www.instagram.com/rockblox_store/" target="_blank" rel="noopener noreferrer" style={{ background: 'linear-gradient(135deg,#e1306c,#833ab4)', borderColor: 'rgba(255,180,210,.45)', color: '#fff' }}>
+                {"📸 Instagram @rockblox_store"}
+              </a>
+            </div>
             {"\n    "}
           </div>
         </section>
