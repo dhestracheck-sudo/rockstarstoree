@@ -5,6 +5,7 @@
   const DEFAULT_TAGS = "#rockstarstore #robloxindonesia #jualakunroblox #brainrotroblox #stealabrainrot #robloxindo";
   const DEFAULT_N8N_ORIGIN = "https://n8n.rockstarstore.id";
   const SAMPLE_NEWS_JOBS = [
+    { id: "latest", label: "Berita Terbaru (Otomatis)" },
     { id: "20261203_221605_0388d", label: "Event Natal Roblox (Live RSS + Gemini)" },
     { id: "20261203_220000_433af", label: "Game Roblox Paling Rusuh (Sampel 5 Slide)" },
   ];
@@ -21,9 +22,10 @@
 
   function getSavedNewsJobId() {
     try {
-      return String(localStorage.getItem(NEWS_JOB_KEY) || "").trim() || SAMPLE_NEWS_JOBS[0].id;
+      const saved = String(localStorage.getItem(NEWS_JOB_KEY) || "").trim();
+      return saved || "latest";
     } catch (_) {
-      return SAMPLE_NEWS_JOBS[0].id;
+      return "latest";
     }
   }
 
@@ -39,13 +41,14 @@
   function extractJobId(raw) {
     const s = String(raw || "").trim();
     if (!s) return "";
+    if (s.toLowerCase() === "latest") return "latest";
     const m = s.match(/[?&]job=([a-zA-Z0-9_-]+)/);
     if (m) return m[1];
     return /^[a-zA-Z0-9_-]{6,64}$/.test(s) ? s : "";
   }
 
   function buildNewsPreviewUrl(jobId) {
-    const cleanJob = extractJobId(jobId) || SAMPLE_NEWS_JOBS[0].id;
+    const cleanJob = extractJobId(jobId) || "latest";
     const pin = getAdminPin();
     const qs = new URLSearchParams();
     qs.set("job", cleanJob);
@@ -759,15 +762,16 @@
           </div>
 
           <div class="studio-preview-picker">
-            <label for="studioJobIdInput" style="margin-top:0;">🔎 Buka Preview Draft Berita (Job ID atau tempel link preview)</label>
+            <label for="studioJobIdInput" style="margin-top:0;">🔎 Buka Preview Draft Berita (Kosongkan = otomatis berita terbaru)</label>
             <div class="studio-job-row">
-              <input type="text" id="studioJobIdInput" placeholder="Contoh: 20261203_221605_0388d" autocomplete="off">
+              <input type="text" id="studioJobIdInput" placeholder="latest (otomatis berita paling baru) atau tempel Job ID" autocomplete="off">
               <button type="button" class="succ" id="studioOpenJobBtn">👁️ Buka Preview</button>
             </div>
             <div class="studio-sample-chips">
-              <span>Sampel cepat:</span>
-              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[0].id)}">🎄 Event Natal Roblox (Live RSS)</button>
-              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[1].id)}">🔥 Game Roblox Rusuh (5 Slide)</button>
+              <span>Pilih cepat:</span>
+              <button type="button" class="studio-chip-btn" data-job="latest">⚡ Berita Terbaru (Otomatis)</button>
+              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[1].id)}">🎄 Event Natal Roblox</button>
+              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[2].id)}">🔥 Game Roblox Rusuh</button>
             </div>
           </div>
 
@@ -797,25 +801,29 @@
     const previewSub = ov.querySelector("#studioPreviewSub");
 
     const syncPreviewHref = () => {
-      const cleanId = extractJobId(jobInput.value) || getSavedNewsJobId();
+      const typed = extractJobId(jobInput.value);
+      const cleanId = typed || "latest";
       if (previewLink) previewLink.href = buildNewsPreviewUrl(cleanId);
-      if (previewSub) previewSub.textContent = "Draft aktif: " + cleanId + " — geser 5 slide, edit caption, lalu 1-klik Publish IG";
+      if (previewSub) {
+        previewSub.textContent = cleanId === "latest"
+          ? "Otomatis buka berita PALING BARU yang baru kamu buat + daftar draft terbaru!"
+          : "Draft dipilih: " + cleanId + " — geser 5 slide, edit caption, lalu 1-klik Publish IG";
+      }
     };
 
     jobInput.addEventListener("input", syncPreviewHref);
     ov.querySelector("#studioOpenJobBtn").addEventListener("click", () => {
-      const cleanId = saveNewsJobId(jobInput.value) || getSavedNewsJobId();
-      jobInput.value = cleanId;
+      const cleanId = extractJobId(jobInput.value) || "latest";
+      saveNewsJobId(cleanId);
       syncPreviewHref();
       window.open(buildNewsPreviewUrl(cleanId), "_blank", "noopener,noreferrer");
     });
 
     ov.querySelectorAll(".studio-chip-btn").forEach((chip) => {
       chip.addEventListener("click", () => {
-        const jid = chip.getAttribute("data-job") || "";
-        if (!jid) return;
+        const jid = chip.getAttribute("data-job") || "latest";
         saveNewsJobId(jid);
-        jobInput.value = jid;
+        jobInput.value = jid === "latest" ? "" : jid;
         syncPreviewHref();
         window.open(buildNewsPreviewUrl(jid), "_blank", "noopener,noreferrer");
       });
@@ -844,7 +852,7 @@
       if (f1) f1.href = curOrigin + "/form/berita-roblox";
       if (f2) f2.href = curOrigin + "/form/upload-reels";
       if (f3) f3.href = curOrigin + "/form/buat-reels-roblox";
-      if (!jobInput.value.trim()) jobInput.value = getSavedNewsJobId();
+      jobInput.value = "";
       syncPreviewHref();
     };
     return ov;
@@ -959,7 +967,7 @@
     const prevQuickBtn = acc.querySelector("#n8nOpenPreviewQuickBtn");
     if (prevQuickBtn) {
       prevQuickBtn.addEventListener("click", () => {
-        window.open(buildNewsPreviewUrl(getSavedNewsJobId()), "_blank", "noopener,noreferrer");
+        window.open(buildNewsPreviewUrl("latest"), "_blank", "noopener,noreferrer");
       });
     }
     const studioModalBtn = acc.querySelector("#n8nOpenStudioModalBtn");
