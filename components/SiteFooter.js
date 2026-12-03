@@ -43,9 +43,9 @@ export default function SiteFooter() {
             </span>
             <span>Instagram <small>@rockblox_store</small></span>
           </a>
-          <a href="https://www.tiktok.com/@rockstarstoree" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.tiktok.com/@rockstarstoreee1" target="_blank" rel="noopener noreferrer">
             <span className="site-footer-icon" aria-hidden="true">♪</span>
-            <span>TikTok <small>@rockstarstoree</small></span>
+            <span>TikTok <small>@rockstarstoreee1</small></span>
           </a>
           <a href="https://whatsapp.com/channel/0029VbC0kyR0wajl0r4MVa1Q" target="_blank" rel="noopener noreferrer">
             <span className="site-footer-icon" aria-hidden="true">◉</span>

@@ -4223,6 +4223,17 @@ html body .hero .hero-social-row .ig-channel-link:hover {
   color: #ffffff !important;
   text-decoration: none !important;
 }
+html body .hero .hero-social-row .tt-channel-link {
+  background: linear-gradient(135deg, rgba(37, 244, 238, 0.14), rgba(254, 44, 85, 0.18)) !important;
+  border-color: rgba(37, 244, 238, 0.48) !important;
+  color: #d8fcff !important;
+}
+html body .hero .hero-social-row .tt-channel-link:hover {
+  background: linear-gradient(135deg, rgba(37, 244, 238, 0.28), rgba(254, 44, 85, 0.32)) !important;
+  border-color: rgba(37, 244, 238, 0.88) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
 html body .hero .hero-social-row .ig-inline-ico {
   flex-shrink: 0;
 }

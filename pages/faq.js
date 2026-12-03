@@ -458,6 +458,9 @@ export default function FaqPage({ ssrGeneratedAt, testimoniSummary }) {
               <a href="https://www.instagram.com/rockblox_store/" target="_blank" rel="noopener noreferrer" style={{ background: 'linear-gradient(135deg,#e1306c,#833ab4)', borderColor: 'rgba(255,180,210,.45)', color: '#fff' }}>
                 {"📸 Instagram @rockblox_store"}
               </a>
+              <a href="https://www.tiktok.com/@rockstarstoreee1" target="_blank" rel="noopener noreferrer" style={{ background: 'linear-gradient(135deg,#0f172a,#1e293b)', borderColor: 'rgba(37,244,238,.5)', color: '#e2f9ff' }}>
+                {"🎵 TikTok @rockstarstoreee1"}
+              </a>
             </div>
             {"\n    "}
           </div>
