@@ -11,10 +11,10 @@ const oswald = Oswald({
 });
 
 const pageScripts = [
-  '/site-scripts/admin-01.js?v=admin-pro-20261203ig2',
+  '/site-scripts/admin-01.js?v=admin-pro-20261203ig4',
   '/site-scripts/admin-jual-akun.js?v=20261128ja12',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
-  '/site-scripts/admin-n8n-ig.js?v=20261203ig3',
+  '/site-scripts/admin-n8n-ig.js?v=20261203ig4',
 ];
 
 const productEditorStyles = `

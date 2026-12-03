@@ -347,6 +347,7 @@
 
         <div class="ig-modal-foot">
           <button type="button" class="ig-btn-cancel" id="igModalCancelBtn">Batal</button>
+          <button type="button" class="ig-btn-cancel" id="igModalMarkSoldBtn" title="Kirim komentar ❌ SOLD OUT di postingan IG produk ini">🔴 Komentar SOLD di IG</button>
           <button type="button" class="ig-btn-send" id="igModalSendBtn">🚀 Kirim ke n8n → Instagram</button>
         </div>
       </div>
@@ -397,6 +398,28 @@
     });
 
     ov.querySelector("#igModalSendBtn").addEventListener("click", submitIgPublish);
+    ov.querySelector("#igModalMarkSoldBtn").addEventListener("click", async () => {
+      if (!activeModalData) return;
+      const sBtn = ov.querySelector("#igModalMarkSoldBtn");
+      const resBox = document.getElementById("igModalResult");
+      sBtn.disabled = true;
+      sBtn.textContent = "⏳ Mengirim SOLD...";
+      const out = await triggerMarkSoldOnIg(activeModalData.product.name, true);
+      sBtn.disabled = false;
+      sBtn.textContent = "🔴 Komentar SOLD di IG";
+      if (resBox) {
+        resBox.style.display = "block";
+        if (out && out.found) {
+          resBox.className = "ig-result-box is-ok";
+          resBox.innerHTML =
+            "✅ Komentar <b>❌ SOLD OUT</b> sudah terkirim ke IG!" +
+            (out.permalink ? ' — <a href="' + esc(out.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;text-decoration:underline;font-weight:800;">↗️ Buka Post IG</a>' : "");
+        } else {
+          resBox.className = "ig-result-box is-err";
+          resBox.textContent = "ℹ️ " + ((out && out.message) || "Postingan IG produk ini tidak ditemukan di 50 post terbaru.");
+        }
+      }
+    });
     return ov;
   }
 

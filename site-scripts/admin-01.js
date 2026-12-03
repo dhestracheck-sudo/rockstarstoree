@@ -770,6 +770,9 @@ function saveAll(){
       notifyToast("✅ Tersimpan (" + changedLabels.join(", ") + ") • " + elapsed + " dtk", "ok");
       if(typeof window.syncAdminDirtyState === "function") window.syncAdminDirtyState();
       if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
+      if(patch.stock === 0 && typeof window.onProductMarkedSoldForIg === "function"){
+        window.onProductMarkedSoldForIg(finalName);
+      }
     } else {
       const errMsg = (d && d.result) || "gagal simpan";
       st.innerHTML = '<span class="err">Gagal: ' + errMsg + ' — tekan 🔄 Muat ulang lalu coba lagi.</span>';
