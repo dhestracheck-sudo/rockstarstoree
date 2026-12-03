@@ -148,6 +148,22 @@ export default async function handler(req, res) {
       message: "Ping tes koneksi dari Panel Admin Rockstar.Store",
       sent_at: new Date().toISOString(),
     };
+  } else if (action === "mark_sold") {
+    const prodName = String(body.productName || "").trim().slice(0, 180);
+    const mediaId = String(body.mediaId || "").trim().replace(/[^0-9]/g, "");
+    if (!prodName && !mediaId) {
+      return res.status(400).json({ ok: false, error: "Nama produk atau Media ID IG wajib diisi." });
+    }
+    const defaultMsg =
+      "❌ SOLD OUT / SUDAH TERJUAL! Terima kasih yang sudah order 🙏 Cek stok akun sepuh & Brainrot ready lainnya di https://rockstarstore.id 🔥";
+    outgoingPayload = {
+      event: "rockstar_ig_mark_sold",
+      source: "rockstarstore.id",
+      media_id: mediaId,
+      product_name: prodName,
+      message: String(body.message || defaultMsg).trim().slice(0, 500),
+      sent_at: new Date().toISOString(),
+    };
   } else {
     const prod = body.product && typeof body.product === "object" ? body.product : {};
     const postType = body.postType === "story" ? "story" : "feed";

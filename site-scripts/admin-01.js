@@ -804,6 +804,9 @@ function quickToggleSold(){
       if(typeof window.syncAdminDirtyState === "function") window.syncAdminDirtyState();
       if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
       notifyToast(nextStock === 0 ? "🔴 Ditandai HABIS / SOLD!" : "🟢 Diaktifkan READY (Stok 1)!", "ok");
+      if(nextStock === 0 && typeof window.onProductMarkedSoldForIg === "function"){
+        window.onProductMarkedSoldForIg(name);
+      }
     } else {
       notifyToast("❌ Gagal ubah status stok.", "err");
     }

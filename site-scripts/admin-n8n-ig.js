@@ -56,13 +56,17 @@
     }
   }
 
-  function markPostedLocal(prodName, mediaId, mode) {
+  function markPostedLocal(prodName, mediaId, mode, permalink, soldMarked) {
     try {
       const hist = readHist();
-      hist[String(prodName || "").trim()] = {
-        at: new Date().toISOString(),
-        mediaId: String(mediaId || ""),
-        mode: String(mode || "feed"),
+      const key = String(prodName || "").trim();
+      const prev = hist[key] && typeof hist[key] === "object" ? hist[key] : {};
+      hist[key] = {
+        at: prev.at || new Date().toISOString(),
+        mediaId: String(mediaId || prev.mediaId || ""),
+        permalink: String(permalink || prev.permalink || ""),
+        mode: String(mode || prev.mode || "feed"),
+        soldMarked: typeof soldMarked === "boolean" ? soldMarked : Boolean(prev.soldMarked),
       };
       // Simpan maks 200 riwayat terbaru agar localStorage tetap super ringan
       const keys = Object.keys(hist);
@@ -211,15 +215,86 @@
     const hist = readHist();
     const entry = selectedName ? hist[selectedName] : null;
     if (entry) {
-      btn.textContent = "📸 Post ke IG ✓";
+      btn.textContent = entry.soldMarked ? "📸 IG: SOLD ✓" : "📸 Post ke IG ✓";
       btn.classList.add("is-posted");
-      btn.title = "Pernah dikirim ke n8n IG pada " + new Date(entry.at).toLocaleString("id-ID");
+      btn.title = entry.soldMarked
+        ? "Postingan IG sudah dikomentari ❌ SOLD OUT"
+        : "Pernah dikirim ke n8n IG pada " + new Date(entry.at).toLocaleString("id-ID");
     } else {
       btn.textContent = "📸 Post ke IG";
       btn.classList.remove("is-posted");
       btn.title = "Kirim produk ini ke Instagram lewat n8n (0 beban Supabase)";
     }
+    let openLink = document.getElementById("quickIgOpenLink");
+    if (entry && entry.permalink) {
+      if (!openLink && btn.parentNode) {
+        openLink = document.createElement("a");
+        openLink.id = "quickIgOpenLink";
+        openLink.className = "admin-qbtn";
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.textContent = "↗️ Buka Post IG";
+        btn.parentNode.insertBefore(openLink, btn.nextSibling);
+      }
+      if (openLink) {
+        openLink.href = entry.permalink;
+        openLink.style.display = "inline-flex";
+      }
+    } else if (openLink) {
+      openLink.style.display = "none";
+    }
   }
+
+  async function triggerMarkSoldOnIg(prodName, isManual) {
+    const cleanName = String(prodName || "").trim();
+    if (!cleanName) return { ok: false, error: "Produk tidak valid." };
+    const pin = getAdminPin();
+    if (!pin) return { ok: false, error: "PIN admin tidak tersedia." };
+    await fetchServerEnvStatus(false);
+    const cfg = readCfg();
+    if (!cfg.webhookUrl && !serverEnvStatus.hasServerWebhook) {
+      return { ok: false, skipped: true };
+    }
+    const hist = readHist();
+    const entry = hist[cleanName] || null;
+    if (!isManual && entry && entry.soldMarked) {
+      return { ok: true, already: true };
+    }
+    try {
+      const resp = await fetch("/api/admin/post-ig", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pin,
+          action: "mark_sold",
+          webhookUrl: cfg.webhookUrl,
+          webhookSecret: cfg.webhookSecret,
+          mediaId: entry && entry.mediaId ? entry.mediaId : "",
+          productName: cleanName,
+        }),
+        cache: "no-store",
+      });
+      const data = await resp.json().catch(() => null);
+      const n8n = data && data.n8n_response ? data.n8n_response : null;
+      if (resp.ok && data && data.ok && n8n && n8n.found) {
+        markPostedLocal(cleanName, n8n.ig_media_id || (entry && entry.mediaId) || "", "feed", n8n.ig_permalink || "", true);
+        syncQuickIgButton();
+        toast("📸 IG otomatis dikomentari ❌ SOLD OUT!", "ok");
+        return { ok: true, found: true, permalink: n8n.ig_permalink || "" };
+      }
+      if (isManual) {
+        const msg = (n8n && n8n.message) || (data && data.error) || "Postingan IG untuk produk ini tidak ditemukan di 50 post terbaru.";
+        toast("ℹ️ " + msg, "warn");
+      }
+      return { ok: Boolean(resp.ok && data && data.ok), found: false, message: n8n && n8n.message };
+    } catch (_) {
+      if (isManual) toast("❌ Gagal menghubungi n8n untuk komentar SOLD di IG.", "err");
+      return { ok: false };
+    }
+  }
+  window.onProductMarkedSoldForIg = function (prodName) {
+    triggerMarkSoldOnIg(prodName, false);
+  };
 
   function ensureIgModal() {
     let ov = document.getElementById("adminIgModal");
@@ -474,12 +549,18 @@
         toast("❌ " + msg, "err");
       } else {
         const mediaId = data.n8n_response && data.n8n_response.ig_media_id ? data.n8n_response.ig_media_id : "";
+        const permalink = data.n8n_response && data.n8n_response.ig_permalink ? data.n8n_response.ig_permalink : "";
         const n8nMsg = (data.n8n_response && data.n8n_response.message) || "Berhasil dikirim ke n8n → Instagram!";
-        markPostedLocal(activeModalData.product.name, mediaId, data.mode);
+        markPostedLocal(activeModalData.product.name, mediaId, data.mode, permalink, false);
         syncQuickIgButton();
         if (resBox) {
           resBox.className = "ig-result-box is-ok";
-          resBox.textContent = "✅ " + n8nMsg + (mediaId ? " (Media ID: " + mediaId + ")" : "");
+          resBox.innerHTML =
+            "✅ " + esc(n8nMsg) +
+            (mediaId ? " <small>(ID: " + esc(mediaId) + ")</small>" : "") +
+            (permalink
+              ? ' — <a href="' + esc(permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;text-decoration:underline;font-weight:800;">↗️ Buka Post IG</a>'
+              : "");
         }
         toast("✅ Sukses kirim ke Instagram via n8n!", "ok");
       }
