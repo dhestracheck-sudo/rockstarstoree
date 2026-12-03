@@ -1,0 +1,822 @@
+{
+  "name": "Rockstar.Store -> Instagram Auto-Upload (Instagram Login, Tanpa Facebook Page)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Rockstar.Store -> Instagram (Tanpa Facebook Page)\n\n### Cara Setup (Cukup 3 Langkah):\n1. Klik node **Config Instagram & Secret** -> isi `ig_user_id`, `ig_access_token` (dari Meta Developers -> *API Setup with Instagram Login*), dan `webhook_secret` (opsional, samakan dengan `/admin` tab **Toko -> Auto-Upload Instagram**).\n2. Aktifkan toggle **Active** di kanan atas n8n, lalu salin **Production Webhook URL** dari node **Webhook Rockstar.Store**.\n3. Tempel URL tersebut di `rockstarstore.id/admin` -> tab **Toko** -> **Auto-Upload Instagram (n8n)** -> klik **Tes Koneksi n8n**.\n\n*Support otomatis: Single Feed Post, Carousel (2-10 foto), dan IG Story (tanpa caption). Zero beban Supabase!*",
+        "height": 270,
+        "width": 540,
+        "color": 4
+      },
+      "id": "rs-note-setup",
+      "name": "Panduan Setup Rockstar.Store",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rockstar-ig-post",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "rs-webhook",
+      "name": "Webhook Rockstar.Store",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        400
+      ],
+      "webhookId": "rockstar-ig-post"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-ig-id",
+              "name": "ig_user_id",
+              "value": "GANTI_DENGAN_IG_USER_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-ig-tok",
+              "name": "ig_access_token",
+              "value": "GANTI_DENGAN_IG_ACCESS_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "cfg-secret",
+              "name": "webhook_secret",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "rs-config",
+      "name": "Config Instagram & Secret",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst body = item.body || {};\nconst expectedSecret = String(item.webhook_secret || '').trim();\nconst incomingSecret = String(headers['x-n8n-secret'] || headers['X-N8n-Secret'] || '').trim();\n\nif (expectedSecret && incomingSecret !== expectedSecret) {\n  return [{ json: { _route: 'error', statusCode: 401, ok: false, error: 'Secret key tidak cocok (cek header x-n8n-secret).' } }];\n}\n\nif (body.event === 'rockstar_ig_test') {\n  const tokenReady = !String(item.ig_access_token || '').includes('GANTI_DENGAN') && !String(item.ig_user_id || '').includes('GANTI_DENGAN');\n  return [{\n    json: {\n      _route: 'test',\n      statusCode: 200,\n      ok: true,\n      token_configured: tokenReady,\n      message: tokenReady\n        ? 'Koneksi n8n Rockstar.Store aktif & token Instagram siap upload!'\n        : 'Koneksi n8n berhasil! Tinggal isi ig_user_id & ig_access_token di node Config Instagram & Secret.'\n    }\n  }];\n}\n\nconst igUserId = String(item.ig_user_id || '').trim();\nconst igToken = String(item.ig_access_token || '').trim();\nif (!igUserId || igUserId.includes('GANTI_DENGAN') || !igToken || igToken.includes('GANTI_DENGAN')) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Isi dulu ig_user_id dan ig_access_token di node Config Instagram & Secret di n8n.' } }];\n}\n\nconst images = Array.isArray(body.ig_images) ? body.ig_images.filter(Boolean).slice(0, 10) : [];\nif (!images.length) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Tidak ada URL foto (ig_images) yang diterima.' } }];\n}\n\nconst postType = body.post_type === 'story' ? 'story' : 'feed';\nconst caption = String(body.caption || '').trim();\nlet route = 'single';\nif (postType === 'story') route = 'story';\nelse if (images.length >= 2) route = 'carousel';\n\nreturn [{\n  json: {\n    _route: route,\n    ig_user_id: igUserId,\n    ig_access_token: igToken,\n    post_type: postType,\n    caption,\n    ig_images: images,\n    first_image: images[0],\n    product_name: (body.product && body.product.name) || ''\n  }\n}];"
+      },
+      "id": "rs-validate",
+      "name": "Validasi & Routing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._route }}",
+                    "rightValue": "test",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "test"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._route }}",
+                    "rightValue": "single",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "single"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._route }}",
+                    "rightValue": "story",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "story"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._route }}",
+                    "rightValue": "carousel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "carousel"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "rs-switch",
+      "name": "Switch Mode Upload",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        920,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, message: $json.message, token_configured: $json.token_configured }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "rs-resp-test",
+      "name": "Respond Test OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.first_image }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-single-create",
+      "name": "IG Create Single Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "seconds"
+      },
+      "id": "rs-wait-single",
+      "name": "Wait 4s (Feed)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $('Validasi & Routing').first().json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-single-publish",
+      "name": "IG Publish Single Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "media_type",
+              "value": "STORIES"
+            },
+            {
+              "name": "image_url",
+              "value": "={{ $json.first_image }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-story-create",
+      "name": "IG Create Story (Tanpa Caption)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "seconds"
+      },
+      "id": "rs-wait-story",
+      "name": "Wait 4s (Story)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $('Validasi & Routing').first().json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-story-publish",
+      "name": "IG Publish Story",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nreturn data.ig_images.map((url, idx) => ({\n  json: {\n    index: idx,\n    image_url: url,\n    ig_user_id: data.ig_user_id,\n    ig_access_token: data.ig_access_token\n  }\n}));"
+      },
+      "id": "rs-split-carousel",
+      "name": "Split Slide Carousel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.image_url }}"
+            },
+            {
+              "name": "is_carousel_item",
+              "value": "true"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-carousel-child",
+      "name": "IG Create Carousel Child",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ids = $input.all().map(it => it.json.id).filter(Boolean);\nconst base = $('Validasi & Routing').first().json;\nreturn [{\n  json: {\n    ig_user_id: base.ig_user_id,\n    ig_access_token: base.ig_access_token,\n    caption: base.caption,\n    children: ids.join(','),\n    slide_count: ids.length\n  }\n}];"
+      },
+      "id": "rs-join-carousel",
+      "name": "Gabungkan Slide Carousel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $json.ig_user_id }}/media",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "media_type",
+              "value": "CAROUSEL"
+            },
+            {
+              "name": "children",
+              "value": "={{ $json.children }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-carousel-parent",
+      "name": "IG Create Carousel Parent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 6,
+        "unit": "seconds"
+      },
+      "id": "rs-wait-carousel",
+      "name": "Wait 6s (Carousel)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2100,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/{{ $('Validasi & Routing').first().json.ig_user_id }}/media_publish",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $('Validasi & Routing').first().json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-ig-carousel-publish",
+      "name": "IG Publish Carousel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2320,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, ig_media_id: $json.id || '', message: 'Berhasil di-upload ke Instagram!' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "rs-resp-published",
+      "name": "Respond Publish OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2560,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error || 'Permintaan tidak valid.' }) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode || 400 }}"
+        }
+      },
+      "id": "rs-resp-error",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Auto-Refresh Token IG (Tiap 30 Hari)\nLong-lived token Instagram Login berlaku **60 hari**. Jadwal di bawah ini memperpanjang masa aktif token otomatis tiap 30 hari agar koneksi IG tidak mati. Isi token kamu di parameter `access_token` node sebelah kanan.",
+        "height": 140,
+        "width": 540,
+        "color": 6
+      },
+      "id": "rs-note-refresh",
+      "name": "Catatan Auto-Refresh Token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "rs-cron-refresh",
+      "name": "Jadwal Tiap 30 Hari",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        1140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.instagram.com/refresh_access_token",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "ig_refresh_token"
+            },
+            {
+              "name": "access_token",
+              "value": "GANTI_DENGAN_IG_ACCESS_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-refresh-token",
+      "name": "Refresh Token Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        1140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Rockstar.Store": {
+      "main": [
+        [
+          {
+            "node": "Config Instagram & Secret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Instagram & Secret": {
+      "main": [
+        [
+          {
+            "node": "Validasi & Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi & Routing": {
+      "main": [
+        [
+          {
+            "node": "Switch Mode Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Mode Upload": {
+      "main": [
+        [
+          {
+            "node": "Respond Test OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IG Create Single Feed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IG Create Story (Tanpa Caption)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Slide Carousel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Create Single Feed": {
+      "main": [
+        [
+          {
+            "node": "Wait 4s (Feed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 4s (Feed)": {
+      "main": [
+        [
+          {
+            "node": "IG Publish Single Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Publish Single Feed": {
+      "main": [
+        [
+          {
+            "node": "Respond Publish OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Create Story (Tanpa Caption)": {
+      "main": [
+        [
+          {
+            "node": "Wait 4s (Story)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 4s (Story)": {
+      "main": [
+        [
+          {
+            "node": "IG Publish Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Publish Story": {
+      "main": [
+        [
+          {
+            "node": "Respond Publish OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Slide Carousel": {
+      "main": [
+        [
+          {
+            "node": "IG Create Carousel Child",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Create Carousel Child": {
+      "main": [
+        [
+          {
+            "node": "Gabungkan Slide Carousel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gabungkan Slide Carousel": {
+      "main": [
+        [
+          {
+            "node": "IG Create Carousel Parent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Create Carousel Parent": {
+      "main": [
+        [
+          {
+            "node": "Wait 6s (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 6s (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "IG Publish Carousel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Publish Carousel": {
+      "main": [
+        [
+          {
+            "node": "Respond Publish OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jadwal Tiap 30 Hari": {
+      "main": [
+        [
+          {
+            "node": "Refresh Token Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "rockstar-ig-n8n-v2"
+}
