@@ -14,7 +14,7 @@ const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261203ig6',
   '/site-scripts/admin-jual-akun.js?v=20261128ja12',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
-  '/site-scripts/admin-n8n-ig.js?v=20261203ig5',
+  '/site-scripts/admin-n8n-ig.js?v=20261204news1',
 ];
 
 const productEditorStyles = `
@@ -1978,6 +1978,238 @@ const productEditorStyles = `
     color: #93c5fd;
     padding: 1px 5px;
     border-radius: 5px;
+  }
+
+  /* ===== Studio Berita Roblox & Konten IG (n8n) ===== */
+  .admin-link-pill.studio-top-btn {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    border-color: rgba(246, 196, 83, 0.55);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .admin-link-pill.studio-top-btn:hover {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    border-color: #f6c453;
+    color: #fff;
+  }
+  .studio-modal-box {
+    max-width: 620px;
+  }
+  .studio-modal-head small {
+    color: #f6c453 !important;
+  }
+  .studio-hero-banner {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.24), rgba(15, 23, 42, 0.92));
+    border: 1px solid rgba(59, 130, 246, 0.42);
+    margin-bottom: 12px;
+  }
+  .studio-hero-banner strong {
+    font-size: 13.5px;
+    color: #f6c453;
+  }
+  .studio-hero-banner span {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .studio-cards-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .studio-action-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: #0c1733;
+    border: 1px solid #263f82;
+    color: #f8fafc;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  }
+  .studio-action-card:hover {
+    border-color: #60a5fa;
+    background: #122249;
+    transform: translateY(-1px);
+  }
+  .studio-action-card.is-primary {
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.34), rgba(15, 28, 63, 0.95));
+    border-color: rgba(59, 130, 246, 0.72);
+  }
+  .studio-action-card.is-gold {
+    background: linear-gradient(135deg, rgba(246, 196, 83, 0.16), rgba(15, 28, 63, 0.95));
+    border-color: rgba(246, 196, 83, 0.55);
+  }
+  .studio-card-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .studio-card-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .studio-card-copy strong {
+    font-size: 13.5px;
+    color: #fff;
+  }
+  .studio-card-copy small {
+    font-size: 11.5px;
+    color: #a9bbd9;
+    line-height: 1.45;
+  }
+  .studio-card-arrow {
+    font-size: 16px;
+    font-weight: 800;
+    color: #93c5fd;
+    flex-shrink: 0;
+  }
+  .studio-preview-picker {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #081126;
+    border: 1px solid #24386c;
+  }
+  .studio-job-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .studio-job-row input {
+    flex: 1 1 210px;
+    min-width: 0;
+    font-size: 13px !important;
+    padding: 10px 12px !important;
+  }
+  .studio-job-row button {
+    width: auto !important;
+    margin: 0 !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 12.5px !important;
+  }
+  .studio-sample-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  .studio-chip-btn {
+    width: auto !important;
+    margin: 0 !important;
+    min-height: 30px !important;
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+    border-radius: 999px !important;
+    background: #132145 !important;
+    border: 1px solid #2d4685 !important;
+    color: #dbeafe !important;
+    box-shadow: none !important;
+  }
+  .studio-chip-btn:hover {
+    border-color: #f6c453 !important;
+    color: #fff !important;
+  }
+  .studio-copy-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .studio-copy-row button {
+    flex: 1 1 180px;
+    margin: 0 !important;
+    min-height: 38px !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+  .studio-inline-box {
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.22), rgba(8, 16, 36, 0.94));
+    border: 1px solid rgba(59, 130, 246, 0.45);
+  }
+  .studio-inline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .studio-inline-head strong {
+    font-size: 13.5px;
+    color: #f6c453;
+  }
+  .studio-inline-head span {
+    font-size: 11.5px;
+    color: #b8c7e4;
+  }
+  .studio-inline-head code {
+    background: #132145;
+    color: #93c5fd;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .studio-inline-acts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .studio-inline-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 12px;
+    margin: 0 !important;
+    width: 100%;
+    border-radius: 10px;
+    background: #142246;
+    border: 1px solid #304b90;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .studio-inline-btn:hover {
+    border-color: #60a5fa;
+    background: #1b2f60;
+    color: #fff;
+    transform: none;
+  }
+  .studio-inline-btn.is-primary {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    border-color: rgba(147, 197, 253, 0.6);
+    color: #fff;
+  }
+  .studio-inline-btn.is-gold {
+    background: linear-gradient(135deg, #b45309, #d97706);
+    border-color: rgba(253, 224, 71, 0.55);
+    color: #fff;
   }
 `;
 

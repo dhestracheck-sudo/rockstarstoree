@@ -1,7 +1,57 @@
 (function initAdminN8nInstagram() {
   const CFG_KEY = "rs_n8n_ig_cfg_v1";
   const HIST_KEY = "rs_n8n_ig_hist_v1";
+  const NEWS_JOB_KEY = "rs_n8n_news_last_job_v1";
   const DEFAULT_TAGS = "#rockstarstore #robloxindonesia #jualakunroblox #brainrotroblox #stealabrainrot #robloxindo";
+  const DEFAULT_N8N_ORIGIN = "https://n8n.rockstarstore.id";
+  const SAMPLE_NEWS_JOBS = [
+    { id: "20261203_221605_0388d", label: "Event Natal Roblox (Live RSS + Gemini)" },
+    { id: "20261203_220000_433af", label: "Game Roblox Paling Rusuh (Sampel 5 Slide)" },
+  ];
+
+  function getN8nOrigin() {
+    const cfg = readCfg();
+    if (cfg.webhookUrl) {
+      try {
+        return new URL(cfg.webhookUrl).origin;
+      } catch (_) {}
+    }
+    return DEFAULT_N8N_ORIGIN;
+  }
+
+  function getSavedNewsJobId() {
+    try {
+      return String(localStorage.getItem(NEWS_JOB_KEY) || "").trim() || SAMPLE_NEWS_JOBS[0].id;
+    } catch (_) {
+      return SAMPLE_NEWS_JOBS[0].id;
+    }
+  }
+
+  function saveNewsJobId(raw) {
+    const clean = extractJobId(raw);
+    if (!clean) return "";
+    try {
+      localStorage.setItem(NEWS_JOB_KEY, clean);
+    } catch (_) {}
+    return clean;
+  }
+
+  function extractJobId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const m = s.match(/[?&]job=([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    return /^[a-zA-Z0-9_-]{6,64}$/.test(s) ? s : "";
+  }
+
+  function buildNewsPreviewUrl(jobId) {
+    const cleanJob = extractJobId(jobId) || SAMPLE_NEWS_JOBS[0].id;
+    const pin = getAdminPin();
+    const qs = new URLSearchParams();
+    qs.set("job", cleanJob);
+    if (pin) qs.set("pin", pin);
+    return getN8nOrigin() + "/webhook/rockstar-news-preview?" + qs.toString();
+  }
 
   let serverEnvStatus = { checked: false, hasServerWebhook: false, hasServerSecret: false };
   let activeModalData = null;
@@ -647,20 +697,219 @@
     }
   }
 
+  function ensureContentStudioModal() {
+    let ov = document.getElementById("adminStudioModal");
+    if (ov) return ov;
+    const origin = getN8nOrigin();
+    ov = document.createElement("div");
+    ov.id = "adminStudioModal";
+    ov.className = "ig-modal-overlay";
+    ov.innerHTML = `
+      <div class="ig-modal-box studio-modal-box" role="dialog" aria-modal="true" aria-label="Studio Konten IG &amp; Berita Roblox">
+        <div class="ig-modal-head studio-modal-head">
+          <div>
+            <small>⚡ ROCKSTAR CONTENT STUDIO • N8N DRIVE E (0 BEBAN SUPABASE)</small>
+            <strong>📰 Berita Roblox &amp; Auto-Konten IG</strong>
+          </div>
+          <button type="button" class="ig-modal-close" id="studioModalCloseBtn" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="ig-modal-body">
+          <div class="studio-hero-banner">
+            <strong>🚀 Semua alat konten IG @rockblox_store ada di sini — 1 klik dari HP / PC!</strong>
+            <span>Form berita otomatis bikin 5 slide Carousel + preview dulu sebelum tayang. Video HP &amp; Reels AI juga langsung siap posting.</span>
+          </div>
+
+          <div class="studio-cards-grid">
+            <a class="studio-action-card is-primary" id="studioLinkBeritaForm" href="${esc(origin + "/form/berita-roblox")}" target="_blank" rel="noopener noreferrer">
+              <div class="studio-card-ico">📰</div>
+              <div class="studio-card-copy">
+                <strong>Form Buat Berita Roblox Baru</strong>
+                <small>Auto ambil RSS Roblox + AI Gemini → 5 Slide Carousel 4:5 (Preview dulu sebelum publish)</small>
+              </div>
+              <span class="studio-card-arrow">↗</span>
+            </a>
+
+            <a class="studio-action-card is-gold" id="studioLinkBeritaPreview" href="#" target="_blank" rel="noopener noreferrer">
+              <div class="studio-card-ico">👁️</div>
+              <div class="studio-card-copy">
+                <strong>Preview Live 5 Slide Berita</strong>
+                <small id="studioPreviewSub">Buka galeri 5 slide + edit caption + tombol 1-klik Publish ke @rockblox_store</small>
+              </div>
+              <span class="studio-card-arrow">↗</span>
+            </a>
+
+            <a class="studio-action-card" id="studioLinkUploadReels" href="${esc(origin + "/form/upload-reels")}" target="_blank" rel="noopener noreferrer">
+              <div class="studio-card-ico">🎬</div>
+              <div class="studio-card-copy">
+                <strong>Upload Video HP → IG Reels (HD)</strong>
+                <small>Upload video dari galeri iPhone/Android → auto convert H.264 + publish Reels</small>
+              </div>
+              <span class="studio-card-arrow">↗</span>
+            </a>
+
+            <a class="studio-action-card" id="studioLinkReelsAi" href="${esc(origin + "/form/buat-reels-roblox")}" target="_blank" rel="noopener noreferrer">
+              <div class="studio-card-ico">🤖</div>
+              <div class="studio-card-copy">
+                <strong>Studio Reels Animasi Roblox AI</strong>
+                <small>Buat video Reels Roblox otomatis + narasi suara Indonesia + subtitle</small>
+              </div>
+              <span class="studio-card-arrow">↗</span>
+            </a>
+          </div>
+
+          <div class="studio-preview-picker">
+            <label for="studioJobIdInput" style="margin-top:0;">🔎 Buka Preview Draft Berita (Job ID atau tempel link preview)</label>
+            <div class="studio-job-row">
+              <input type="text" id="studioJobIdInput" placeholder="Contoh: 20261203_221605_0388d" autocomplete="off">
+              <button type="button" class="succ" id="studioOpenJobBtn">👁️ Buka Preview</button>
+            </div>
+            <div class="studio-sample-chips">
+              <span>Sampel cepat:</span>
+              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[0].id)}">🎄 Event Natal Roblox (Live RSS)</button>
+              <button type="button" class="studio-chip-btn" data-job="${esc(SAMPLE_NEWS_JOBS[1].id)}">🔥 Game Roblox Rusuh (5 Slide)</button>
+            </div>
+          </div>
+
+          <div class="studio-copy-row">
+            <button type="button" class="ghost" id="studioCopyBeritaBtn">📋 Salin Link Form Berita</button>
+            <button type="button" class="ghost" id="studioCopyReelsBtn">📋 Salin Link Upload Reels</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const closeModal = () => {
+      ov.classList.remove("is-open");
+      document.body.style.overflow = "";
+    };
+    ov.querySelector("#studioModalCloseBtn").addEventListener("click", closeModal);
+    ov.addEventListener("click", (e) => {
+      if (e.target === ov) closeModal();
+    });
+
+    const jobInput = ov.querySelector("#studioJobIdInput");
+    const previewLink = ov.querySelector("#studioLinkBeritaPreview");
+    const previewSub = ov.querySelector("#studioPreviewSub");
+
+    const syncPreviewHref = () => {
+      const cleanId = extractJobId(jobInput.value) || getSavedNewsJobId();
+      if (previewLink) previewLink.href = buildNewsPreviewUrl(cleanId);
+      if (previewSub) previewSub.textContent = "Draft aktif: " + cleanId + " — geser 5 slide, edit caption, lalu 1-klik Publish IG";
+    };
+
+    jobInput.addEventListener("input", syncPreviewHref);
+    ov.querySelector("#studioOpenJobBtn").addEventListener("click", () => {
+      const cleanId = saveNewsJobId(jobInput.value) || getSavedNewsJobId();
+      jobInput.value = cleanId;
+      syncPreviewHref();
+      window.open(buildNewsPreviewUrl(cleanId), "_blank", "noopener,noreferrer");
+    });
+
+    ov.querySelectorAll(".studio-chip-btn").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const jid = chip.getAttribute("data-job") || "";
+        if (!jid) return;
+        saveNewsJobId(jid);
+        jobInput.value = jid;
+        syncPreviewHref();
+        window.open(buildNewsPreviewUrl(jid), "_blank", "noopener,noreferrer");
+      });
+    });
+
+    const copyText = async (txt, label) => {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("📋 " + label + " disalin!", "ok");
+      } catch (_) {
+        window.prompt("Salin link berikut:", txt);
+      }
+    };
+    ov.querySelector("#studioCopyBeritaBtn").addEventListener("click", () => {
+      copyText(getN8nOrigin() + "/form/berita-roblox", "Link Form Berita Roblox");
+    });
+    ov.querySelector("#studioCopyReelsBtn").addEventListener("click", () => {
+      copyText(getN8nOrigin() + "/form/upload-reels", "Link Form Upload Reels HP");
+    });
+
+    ov._syncStudioLinks = () => {
+      const curOrigin = getN8nOrigin();
+      const f1 = ov.querySelector("#studioLinkBeritaForm");
+      const f2 = ov.querySelector("#studioLinkUploadReels");
+      const f3 = ov.querySelector("#studioLinkReelsAi");
+      if (f1) f1.href = curOrigin + "/form/berita-roblox";
+      if (f2) f2.href = curOrigin + "/form/upload-reels";
+      if (f3) f3.href = curOrigin + "/form/buat-reels-roblox";
+      if (!jobInput.value.trim()) jobInput.value = getSavedNewsJobId();
+      syncPreviewHref();
+    };
+    return ov;
+  }
+
+  function openContentStudioModal() {
+    const ov = ensureContentStudioModal();
+    if (typeof ov._syncStudioLinks === "function") ov._syncStudioLinks();
+    ov.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function mountTopbarStudioButton() {
+    const bar = document.querySelector(".admin-topbar-links");
+    if (!bar || document.getElementById("newsStudioTopBtn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "newsStudioTopBtn";
+    btn.className = "admin-link-pill studio-top-btn";
+    btn.style.display = "none";
+    btn.textContent = "📰 Berita Roblox";
+    btn.title = "Buka Studio Konten IG & Berita Roblox (n8n)";
+    btn.addEventListener("click", openContentStudioModal);
+
+    const lockBtn = document.getElementById("lockAdminBtn");
+    if (lockBtn && lockBtn.parentNode === bar) bar.insertBefore(btn, lockBtn);
+    else bar.appendChild(btn);
+
+    const syncVisibility = () => {
+      const ws = document.getElementById("adminWorkspace");
+      const unlocked = Boolean(ws && ws.style.display !== "none" && getComputedStyle(ws).display !== "none");
+      btn.style.display = unlocked ? "inline-flex" : "none";
+    };
+    syncVisibility();
+    const ws = document.getElementById("adminWorkspace");
+    if (ws && typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncVisibility).observe(ws, { attributes: true, attributeFilter: ["style", "class"] });
+    }
+  }
+
   function mountN8nSettingsAccordion() {
     const tabToko = document.getElementById("tab-toko");
     if (!tabToko || document.getElementById("accN8nIg")) return;
 
     const cfg = readCfg();
+    const origin = getN8nOrigin();
     const acc = document.createElement("details");
     acc.className = "admin-acc";
     acc.id = "accN8nIg";
     acc.innerHTML = `
-      <summary>📸 Auto-Upload Instagram via n8n (0 Beban Supabase)</summary>
+      <summary>📸 Studio Berita Roblox &amp; Auto-Upload Instagram (n8n)</summary>
       <div class="admin-acc-body">
         <div class="card" id="n8nIgCard">
-          <div class="ig-cfg-banner">
-            <strong>🚀 Integrasi Resmi Meta Instagram Login (Tanpa Facebook Page)</strong>
+          <div class="studio-inline-box">
+            <div class="studio-inline-head">
+              <strong>📰 Studio Konten IG &amp; Berita Roblox (1-Klik)</strong>
+              <span>Terhubung ke <code>n8n.rockstarstore.id</code> (PC lokal Drive E)</span>
+            </div>
+            <div class="studio-inline-acts">
+              <a class="studio-inline-btn is-primary" href="${esc(origin + "/form/berita-roblox")}" target="_blank" rel="noopener noreferrer">📰 Buat Berita Roblox</a>
+              <button type="button" class="studio-inline-btn is-gold" id="n8nOpenPreviewQuickBtn">👁️ Preview 5 Slide</button>
+              <a class="studio-inline-btn" href="${esc(origin + "/form/upload-reels")}" target="_blank" rel="noopener noreferrer">🎬 Upload Reels HP</a>
+              <button type="button" class="studio-inline-btn" id="n8nOpenStudioModalBtn">⚡ Semua Alat Studio</button>
+            </div>
+          </div>
+
+          <div class="ig-cfg-banner" style="margin-top:14px;">
+            <strong>🚀 Integrasi Resmi Meta Instagram API (System User Permanen)</strong>
             <span id="n8nServerEnvHint">Tersimpan ringan di browser admin / env Cloudflare Workers — 0 tabel &amp; 0 query Supabase tambahan!</span>
           </div>
 
@@ -702,6 +951,17 @@
     acc.addEventListener("toggle", () => {
       if (acc.open) fetchServerEnvStatus(false);
     });
+
+    const prevQuickBtn = acc.querySelector("#n8nOpenPreviewQuickBtn");
+    if (prevQuickBtn) {
+      prevQuickBtn.addEventListener("click", () => {
+        window.open(buildNewsPreviewUrl(getSavedNewsJobId()), "_blank", "noopener,noreferrer");
+      });
+    }
+    const studioModalBtn = acc.querySelector("#n8nOpenStudioModalBtn");
+    if (studioModalBtn) {
+      studioModalBtn.addEventListener("click", openContentStudioModal);
+    }
 
     const stEl = acc.querySelector("#statusN8nIg");
     const setStatus = (ok, text) => {
@@ -808,6 +1068,7 @@
   }
 
   function boot() {
+    mountTopbarStudioButton();
     mountQuickButton();
     mountN8nSettingsAccordion();
     // Jika admin-02.js memasang #adminQuickBar sedikit setelahnya, pantau sebentar
