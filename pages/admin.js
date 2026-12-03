@@ -14,7 +14,7 @@ const pageScripts = [
   '/site-scripts/admin-01.js?v=admin-pro-20261203ig6',
   '/site-scripts/admin-jual-akun.js?v=20261128ja12',
   '/site-scripts/admin-02.js?v=admin-pro-20261128ja2',
-  '/site-scripts/admin-n8n-ig.js?v=20261204news1',
+  '/site-scripts/admin-n8n-ig.js?v=20261204news2',
 ];
 
 const productEditorStyles = `
@@ -1659,7 +1659,8 @@ const productEditorStyles = `
     padding: 14px;
     background: rgba(3, 6, 16, 0.92);
   }
-  .ig-modal-overlay.open {
+  .ig-modal-overlay.open,
+  .ig-modal-overlay.is-open {
     display: flex;
   }
   .ig-modal-box {

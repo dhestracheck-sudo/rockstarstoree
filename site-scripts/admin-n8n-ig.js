@@ -781,12 +781,15 @@
     document.body.appendChild(ov);
 
     const closeModal = () => {
-      ov.classList.remove("is-open");
+      ov.classList.remove("open", "is-open");
       document.body.style.overflow = "";
     };
     ov.querySelector("#studioModalCloseBtn").addEventListener("click", closeModal);
     ov.addEventListener("click", (e) => {
       if (e.target === ov) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && ov.classList.contains("open")) closeModal();
     });
 
     const jobInput = ov.querySelector("#studioJobIdInput");
@@ -850,9 +853,10 @@
   function openContentStudioModal() {
     const ov = ensureContentStudioModal();
     if (typeof ov._syncStudioLinks === "function") ov._syncStudioLinks();
-    ov.classList.add("is-open");
+    ov.classList.add("open");
     document.body.style.overflow = "hidden";
   }
+  window.openContentStudioModal = openContentStudioModal;
 
   function mountTopbarStudioButton() {
     const bar = document.querySelector(".admin-topbar-links");
