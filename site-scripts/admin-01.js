@@ -744,6 +744,9 @@ function saveAll(){
     return;
   }
 
+  const prevWasSold = curObj
+    ? ((Number.isFinite(Number(curObj.stock)) && Number(curObj.stock) <= 0) || /^(ya|y|yes|habis|sold)/i.test(String(curObj.soldout || "").trim()))
+    : false;
   const t0 = Date.now();
   btn.disabled = true;
   if(stickyBtn) stickyBtn.disabled = true;
@@ -772,6 +775,8 @@ function saveAll(){
       if(typeof window.refreshAdminKpis === "function") window.refreshAdminKpis();
       if(patch.stock === 0 && typeof window.onProductMarkedSoldForIg === "function"){
         window.onProductMarkedSoldForIg(finalName);
+      } else if(prevWasSold && Number(patch.stock) > 0 && typeof window.onProductRestoredReadyForIg === "function"){
+        window.onProductRestoredReadyForIg(finalName);
       }
     } else {
       const errMsg = (d && d.result) || "gagal simpan";
@@ -809,6 +814,8 @@ function quickToggleSold(){
       notifyToast(nextStock === 0 ? "🔴 Ditandai HABIS / SOLD!" : "🟢 Diaktifkan READY (Stok 1)!", "ok");
       if(nextStock === 0 && typeof window.onProductMarkedSoldForIg === "function"){
         window.onProductMarkedSoldForIg(name);
+      } else if(nextStock > 0 && typeof window.onProductRestoredReadyForIg === "function"){
+        window.onProductRestoredReadyForIg(name);
       }
     } else {
       notifyToast("❌ Gagal ubah status stok.", "err");

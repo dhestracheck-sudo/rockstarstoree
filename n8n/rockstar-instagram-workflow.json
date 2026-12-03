@@ -72,7 +72,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst body = item.body || {};\nconst expectedSecret = String(item.webhook_secret || '').trim();\nconst incomingSecret = String(headers['x-n8n-secret'] || headers['X-N8n-Secret'] || '').trim();\n\nif (expectedSecret && incomingSecret !== expectedSecret) {\n  return [{ json: { _route: 'error', statusCode: 401, ok: false, error: 'Secret key tidak cocok (cek header x-n8n-secret).' } }];\n}\n\nif (body.event === 'rockstar_ig_test') {\n  const tokenReady = !String(item.ig_access_token || '').includes('GANTI_DENGAN') && !String(item.ig_user_id || '').includes('GANTI_DENGAN');\n  return [{\n    json: {\n      _route: 'test',\n      statusCode: 200,\n      ok: true,\n      token_configured: tokenReady,\n      message: tokenReady\n        ? 'Koneksi n8n Rockstar.Store aktif & token Instagram siap upload!'\n        : 'Koneksi n8n berhasil! Tinggal isi ig_user_id & ig_access_token di node Config Instagram & Secret.'\n    }\n  }];\n}\n\nconst igUserId = String(item.ig_user_id || '').trim();\nconst igToken = String(item.ig_access_token || '').trim();\nif (!igUserId || igUserId.includes('GANTI_DENGAN') || !igToken || igToken.includes('GANTI_DENGAN')) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Isi dulu ig_user_id dan ig_access_token di node Config Instagram & Secret di n8n.' } }];\n}\n\nif (body.event === 'rockstar_ig_mark_sold') {\n  return [{\n    json: {\n      _route: 'mark_sold',\n      ig_user_id: igUserId,\n      ig_access_token: igToken,\n      media_id: String(body.media_id || '').trim(),\n      product_name: String(body.product_name || '').trim(),\n      comment_message: String(body.message || '❌ SOLD OUT / SUDAH TERJUAL! Cek stok ready lainnya di https://rockstarstore.id 🔥').trim()\n    }\n  }];\n}\n\nconst images = Array.isArray(body.ig_images) ? body.ig_images.filter(Boolean).slice(0, 10) : [];\nif (!images.length) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Tidak ada URL foto (ig_images) yang diterima.' } }];\n}\n\nconst postType = body.post_type === 'story' ? 'story' : 'feed';\nconst caption = String(body.caption || '').trim();\nlet route = 'single';\nif (postType === 'story') route = 'story';\nelse if (images.length >= 2) route = 'carousel';\n\nreturn [{\n  json: {\n    _route: route,\n    ig_user_id: igUserId,\n    ig_access_token: igToken,\n    post_type: postType,\n    caption,\n    ig_images: images,\n    first_image: images[0],\n    product_name: (body.product && body.product.name) || ''\n  }\n}];"
+        "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst body = item.body || {};\nconst expectedSecret = String(item.webhook_secret || '').trim();\nconst incomingSecret = String(headers['x-n8n-secret'] || headers['X-N8n-Secret'] || '').trim();\n\nif (expectedSecret && incomingSecret !== expectedSecret) {\n  return [{ json: { _route: 'error', statusCode: 401, ok: false, error: 'Secret key tidak cocok (cek header x-n8n-secret).' } }];\n}\n\nif (body.event === 'rockstar_ig_test') {\n  const tokenReady = !String(item.ig_access_token || '').includes('GANTI_DENGAN') && !String(item.ig_user_id || '').includes('GANTI_DENGAN');\n  return [{\n    json: {\n      _route: 'test',\n      statusCode: 200,\n      ok: true,\n      token_configured: tokenReady,\n      message: tokenReady\n        ? 'Koneksi n8n Rockstar.Store aktif & token Instagram siap upload!'\n        : 'Koneksi n8n berhasil! Tinggal isi ig_user_id & ig_access_token di node Config Instagram & Secret.'\n    }\n  }];\n}\n\nconst igUserId = String(item.ig_user_id || '').trim();\nconst igToken = String(item.ig_access_token || '').trim();\nif (!igUserId || igUserId.includes('GANTI_DENGAN') || !igToken || igToken.includes('GANTI_DENGAN')) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Isi dulu ig_user_id dan ig_access_token di node Config Instagram & Secret di n8n.' } }];\n}\n\nif (body.event === 'rockstar_ig_mark_sold') {\n  return [{\n    json: {\n      _route: 'mark_sold',\n      ig_user_id: igUserId,\n      ig_access_token: igToken,\n      media_id: String(body.media_id || '').trim(),\n      product_name: String(body.product_name || '').trim(),\n      comment_message: String(body.message || '❌ SOLD OUT / SUDAH TERJUAL! Cek stok ready lainnya di rockstarstore.id 🔥').trim()\n    }\n  }];\n}\n\nif (body.event === 'rockstar_ig_unmark_sold') {\n  return [{\n    json: {\n      _route: 'unmark_sold',\n      ig_user_id: igUserId,\n      ig_access_token: igToken,\n      media_id: String(body.media_id || '').trim(),\n      comment_id: String(body.comment_id || '').trim(),\n      product_name: String(body.product_name || '').trim()\n    }\n  }];\n}\n\nconst images = Array.isArray(body.ig_images) ? body.ig_images.filter(Boolean).slice(0, 10) : [];\nif (!images.length) {\n  return [{ json: { _route: 'error', statusCode: 400, ok: false, error: 'Tidak ada URL foto (ig_images) yang diterima.' } }];\n}\n\nconst postType = body.post_type === 'story' ? 'story' : 'feed';\nconst caption = String(body.caption || '').trim();\nlet route = 'single';\nif (postType === 'story') route = 'story';\nelse if (images.length >= 2) route = 'carousel';\n\nreturn [{\n  json: {\n    _route: route,\n    ig_user_id: igUserId,\n    ig_access_token: igToken,\n    post_type: postType,\n    caption,\n    ig_images: images,\n    first_image: images[0],\n    product_name: (body.product && body.product.name) || ''\n  }\n}];"
       },
       "id": "rs-validate",
       "name": "Validasi & Routing",
@@ -196,6 +196,28 @@
               },
               "renameOutput": true,
               "outputKey": "mark_sold"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._route }}",
+                    "rightValue": "unmark_sold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unmark_sold"
             }
           ]
         },
@@ -551,7 +573,7 @@
       "typeVersion": 1.1,
       "position": [
         1220,
-        980
+        1240
       ]
     },
     {
@@ -787,6 +809,156 @@
         1940,
         920
       ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/media",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "id,caption,permalink,comments{id,text,username}"
+            },
+            {
+              "name": "limit",
+              "value": "50"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-unsold-list-media",
+      "name": "IG Cek Komentar (Pulihkan)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Validasi & Routing').first().json;\nconst list = ($input.first().json && Array.isArray($input.first().json.data)) ? $input.first().json.data : [];\nconst norm = s => String(s || '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst targetName = norm(req.product_name);\nlet post = null;\nif (req.media_id) post = list.find(m => String(m.id) === String(req.media_id)) || null;\nif (!post && targetName.length >= 4) post = list.find(m => norm(m.caption).includes(targetName)) || null;\nconst commentIds = [];\nif (req.comment_id) commentIds.push(String(req.comment_id));\nif (post && post.comments && Array.isArray(post.comments.data)) {\n  for (const c of post.comments.data) {\n    const t = String(c.text || '').toUpperCase();\n    if ((t.includes('SOLD OUT') || t.includes('SUDAH TERJUAL')) && !commentIds.includes(String(c.id))) {\n      commentIds.push(String(c.id));\n    }\n  }\n}\nif (!commentIds.length) {\n  return [{ json: { _has_del: false, message: 'Tidak ada komentar SOLD OUT di postingan IG.' } }];\n}\nreturn commentIds.map(cid => ({\n  json: {\n    _has_del: true,\n    comment_id: cid,\n    ig_media_id: post ? String(post.id) : String(req.media_id || ''),\n    ig_permalink: post ? String(post.permalink || '') : '',\n    ig_access_token: req.ig_access_token\n  }\n}));"
+      },
+      "id": "rs-unsold-find",
+      "name": "Cari Komentar SOLD OUT",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "unsold-has-del",
+              "leftValue": "={{ $json._has_del }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "rs-unsold-if",
+      "name": "Ada Komentar SOLD?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.comment_id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "={{ $json.ig_access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rs-unsold-delete",
+      "name": "IG Hapus Komentar SOLD",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1940,
+        980
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $('Cari Komentar SOLD OUT').first().json;\nconst count = $input.all().length;\nreturn [{ json: { ok: true, deleted: true, deleted_count: count, ig_media_id: src.ig_media_id || '', ig_permalink: src.ig_permalink || '', message: 'Komentar ❌ SOLD OUT di IG berhasil dihapus!' } }];"
+      },
+      "id": "rs-unsold-agg",
+      "name": "Ringkas Hapus SOLD",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "rs-unsold-resp-ok",
+      "name": "Respond Unsold OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, deleted: false, message: $json.message || 'Tidak ada komentar SOLD OUT.' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "rs-unsold-resp-none",
+      "name": "Respond Unsold None",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1940,
+        1160
+      ]
     }
   ],
   "connections": {
@@ -856,6 +1028,13 @@
         [
           {
             "node": "IG Cek Daftar Post Terbaru",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IG Cek Komentar (Pulihkan)",
             "type": "main",
             "index": 0
           }
@@ -1068,6 +1247,68 @@
         [
           {
             "node": "Respond Sold OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Cek Komentar (Pulihkan)": {
+      "main": [
+        [
+          {
+            "node": "Cari Komentar SOLD OUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cari Komentar SOLD OUT": {
+      "main": [
+        [
+          {
+            "node": "Ada Komentar SOLD?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ada Komentar SOLD?": {
+      "main": [
+        [
+          {
+            "node": "IG Hapus Komentar SOLD",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unsold None",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IG Hapus Komentar SOLD": {
+      "main": [
+        [
+          {
+            "node": "Ringkas Hapus SOLD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ringkas Hapus SOLD": {
+      "main": [
+        [
+          {
+            "node": "Respond Unsold OK",
             "type": "main",
             "index": 0
           }

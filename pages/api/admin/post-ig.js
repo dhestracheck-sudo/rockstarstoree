@@ -164,6 +164,21 @@ export default async function handler(req, res) {
       message: String(body.message || defaultMsg).trim().slice(0, 500),
       sent_at: new Date().toISOString(),
     };
+  } else if (action === "unmark_sold") {
+    const prodName = String(body.productName || "").trim().slice(0, 180);
+    const mediaId = String(body.mediaId || "").trim().replace(/[^0-9]/g, "");
+    const commentId = String(body.commentId || "").trim().replace(/[^0-9]/g, "");
+    if (!prodName && !mediaId && !commentId) {
+      return res.status(400).json({ ok: false, error: "Nama produk, Media ID, atau Comment ID wajib diisi." });
+    }
+    outgoingPayload = {
+      event: "rockstar_ig_unmark_sold",
+      source: "rockstarstore.id",
+      media_id: mediaId,
+      comment_id: commentId,
+      product_name: prodName,
+      sent_at: new Date().toISOString(),
+    };
   } else {
     const prod = body.product && typeof body.product === "object" ? body.product : {};
     const postType = body.postType === "story" ? "story" : "feed";

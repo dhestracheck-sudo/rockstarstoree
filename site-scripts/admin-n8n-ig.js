@@ -56,7 +56,7 @@
     }
   }
 
-  function markPostedLocal(prodName, mediaId, mode, permalink, soldMarked) {
+  function markPostedLocal(prodName, mediaId, mode, permalink, soldMarked, commentId) {
     try {
       const hist = readHist();
       const key = String(prodName || "").trim();
@@ -67,6 +67,7 @@
         permalink: String(permalink || prev.permalink || ""),
         mode: String(mode || prev.mode || "feed"),
         soldMarked: typeof soldMarked === "boolean" ? soldMarked : Boolean(prev.soldMarked),
+        commentId: commentId !== undefined ? String(commentId || "") : String(prev.commentId || ""),
       };
       // Simpan maks 200 riwayat terbaru agar localStorage tetap super ringan
       const keys = Object.keys(hist);
@@ -276,7 +277,7 @@
       const data = await resp.json().catch(() => null);
       const n8n = data && data.n8n_response ? data.n8n_response : null;
       if (resp.ok && data && data.ok && n8n && n8n.found) {
-        markPostedLocal(cleanName, n8n.ig_media_id || (entry && entry.mediaId) || "", "feed", n8n.ig_permalink || "", true);
+        markPostedLocal(cleanName, n8n.ig_media_id || (entry && entry.mediaId) || "", "feed", n8n.ig_permalink || "", true, n8n.comment_id || "");
         syncQuickIgButton();
         toast("📸 IG otomatis dikomentari ❌ SOLD OUT!", "ok");
         return { ok: true, found: true, permalink: n8n.ig_permalink || "" };
@@ -291,8 +292,56 @@
       return { ok: false };
     }
   }
+
+  async function triggerUnmarkSoldOnIg(prodName) {
+    const cleanName = String(prodName || "").trim();
+    if (!cleanName) return { ok: false };
+    const pin = getAdminPin();
+    if (!pin) return { ok: false };
+    await fetchServerEnvStatus(false);
+    const cfg = readCfg();
+    if (!cfg.webhookUrl && !serverEnvStatus.hasServerWebhook) {
+      return { ok: false, skipped: true };
+    }
+    const hist = readHist();
+    const entry = hist[cleanName] || null;
+    try {
+      const resp = await fetch("/api/admin/post-ig", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pin,
+          action: "unmark_sold",
+          webhookUrl: cfg.webhookUrl,
+          webhookSecret: cfg.webhookSecret,
+          mediaId: entry && entry.mediaId ? entry.mediaId : "",
+          commentId: entry && entry.commentId ? entry.commentId : "",
+          productName: cleanName,
+        }),
+        cache: "no-store",
+      });
+      const data = await resp.json().catch(() => null);
+      const n8n = data && data.n8n_response ? data.n8n_response : null;
+      if (resp.ok && data && data.ok && n8n && n8n.deleted) {
+        markPostedLocal(cleanName, n8n.ig_media_id || (entry && entry.mediaId) || "", "feed", n8n.ig_permalink || "", false, "");
+        syncQuickIgButton();
+        toast("🟢 Komentar ❌ SOLD OUT di IG otomatis dihapus!", "ok");
+        return { ok: true, deleted: true };
+      }
+      if (entry && entry.soldMarked) {
+        markPostedLocal(cleanName, entry.mediaId, entry.mode, entry.permalink, false, "");
+        syncQuickIgButton();
+      }
+      return { ok: Boolean(resp.ok && data && data.ok), deleted: false };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
   window.onProductMarkedSoldForIg = function (prodName) {
     triggerMarkSoldOnIg(prodName, false);
+  };
+  window.onProductRestoredReadyForIg = function (prodName) {
+    triggerUnmarkSoldOnIg(prodName);
   };
 
   function ensureIgModal() {
