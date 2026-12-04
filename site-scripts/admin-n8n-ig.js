@@ -950,7 +950,8 @@
               <div>
                 <label for="vsDramaArtModel">Engine Visual 3D</label>
                 <select id="vsDramaArtModel">
-                  <option value="hybrid">🚀 Hybrid Pro (AI 3D + Resmi Roblox HD • Hemat Kuota)</option>
+                  <option value="3d_animated">🎬 3D Animasi Roblox FULL BERGERAK + Lip-Sync (GRATIS Unlimited 1080p!)</option>
+                  <option value="hybrid">🚀 Hybrid Pro (Gambar AI 3D + Resmi Roblox HD • Hemat Kuota)</option>
                   <option value="flux">⚡ AI FLUX.1 3D Sinematik (Cepat &amp; Tajam)</option>
                   <option value="phoenix">🔥 AI Leonardo Phoenix 1.0 (Warna &amp; Ekspresi Hidup)</option>
                   <option value="leonardo">🎨 AI Leonardo Lucid Origin 4:5 (Ultra Detail)</option>
@@ -960,6 +961,16 @@
                 </select>
               </div>
             </div>
+            <label for="vsDramaWorld">Panggung Dunia 3D (Khusus Mode 3D Full Bergerak)</label>
+            <select id="vsDramaWorld">
+              <option value="auto">✨ Otomatis Sesuai Genre &amp; Cerita</option>
+              <option value="jomok_barber">💈 Barbershop Neon Jomok (Tiang Barber Berputar!)</option>
+              <option value="brookhaven">🏰 Brookhaven Mansion Malam + Mobil Sport</option>
+              <option value="horror_doors">👻 Lorong Horor Doors Jam 3 Pagi (Lampu Kedip!)</option>
+              <option value="fisch_lake">🎣 Danau Fisch &amp; Kebun Buah Emas</option>
+              <option value="brainrot_arena">⚡ Arena Cyber Steal a Brainrot / Blox Fruits</option>
+              <option value="rockstar_studio">🌟 Panggung Mewah Rockstar Studio 3D</option>
+            </select>
 
             <button type="button" class="vs-gen-btn" id="vsStartDramaBtn">🎬 Generate Video Drama Roblox (Remotion v4)</button>
           </div>
@@ -1262,6 +1273,7 @@
         idea: ov.querySelector("#vsDramaIdea").value.trim(),
         scene_count: Number(ov.querySelector("#vsDramaScenes").value || 5),
         image_model: ov.querySelector("#vsDramaArtModel").value,
+        world: ov.querySelector("#vsDramaWorld") ? ov.querySelector("#vsDramaWorld").value : "auto",
       });
     });
     ov.querySelector("#vsStartNewsBtn").addEventListener("click", () => {
