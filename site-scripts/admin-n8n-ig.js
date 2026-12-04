@@ -674,7 +674,8 @@
       } else {
         const mediaId = data.n8n_response && data.n8n_response.ig_media_id ? data.n8n_response.ig_media_id : "";
         const permalink = data.n8n_response && data.n8n_response.ig_permalink ? data.n8n_response.ig_permalink : "";
-        const n8nMsg = (data.n8n_response && data.n8n_response.message) || "Berhasil dikirim ke n8n → Instagram!";
+        const fbPermalink = data.n8n_response && data.n8n_response.fb_permalink ? data.n8n_response.fb_permalink : "";
+        const n8nMsg = (data.n8n_response && data.n8n_response.message) || "Berhasil dikirim ke n8n → Instagram & Facebook!";
         markPostedLocal(activeModalData.product.name, mediaId, data.mode, permalink, false);
         syncQuickIgButton();
         if (resBox) {
@@ -683,10 +684,13 @@
             "✅ " + esc(n8nMsg) +
             (mediaId ? " <small>(ID: " + esc(mediaId) + ")</small>" : "") +
             (permalink
-              ? ' — <a href="' + esc(permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;text-decoration:underline;font-weight:800;">↗️ Buka Post IG</a>'
+              ? ' — <a href="' + esc(permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;text-decoration:underline;font-weight:800;">📸 Buka IG</a>'
+              : "") +
+            (fbPermalink
+              ? ' • <a href="' + esc(fbPermalink) + '" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:underline;font-weight:800;">📘 Buka Facebook</a>'
               : "");
         }
-        toast("✅ Sukses kirim ke Instagram via n8n!", "ok");
+        toast("✅ Sukses tayang di Instagram & Facebook Page!", "ok");
       }
     } catch (_) {
       if (resBox) {
@@ -1037,7 +1041,7 @@
                 <textarea id="vsCaptionTa" rows="5" style="font-size:12px;"></textarea>
                 <div class="vs-act-row">
                   <a id="vsDownloadBtn" class="vs-act-btn vs-act-dl" href="#" download>⬇️ Download MP4 (TikTok)</a>
-                  <button type="button" id="vsPublishIgBtn" class="vs-act-btn vs-act-ig">🚀 Upload IG Reels @rockblox_store</button>
+                  <button type="button" id="vsPublishIgBtn" class="vs-act-btn vs-act-ig">🚀 Upload IG Reels + FB Page</button>
                   <button type="button" id="vsCopyCapBtn" class="vs-act-btn vs-act-copy">📋 Salin Caption</button>
                 </div>
                 <div id="vsPublishStatus" style="display:none;margin-top:8px;padding:9px 11px;border-radius:9px;font-size:12px;"></div>
@@ -1306,16 +1310,17 @@
         });
         st.style.background = "#065f46";
         st.innerHTML =
-          "✅ <b>SUKSES TAYANG DI IG REELS @rockblox_store!</b>" +
-          (out.permalink ? ' — <a href="' + esc(out.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;font-weight:800;text-decoration:underline;">↗️ Buka Reels IG</a>' : "");
-        toast("✅ Video berhasil tayang di IG Reels @rockblox_store!", "ok");
+          "✅ <b>SUKSES TAYANG DI IG REELS @rockblox_store" + (out.fb_permalink ? " &amp; FACEBOOK ROCKSTAR STORE" : "") + "!</b>" +
+          (out.permalink ? '<br>📸 <a href="' + esc(out.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;font-weight:800;text-decoration:underline;">Buka Reels IG</a>' : "") +
+          (out.fb_permalink ? ' &nbsp;•&nbsp; 📘 <a href="' + esc(out.fb_permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;font-weight:800;text-decoration:underline;">Buka Reels Facebook</a>' : "");
+        toast("✅ Video berhasil tayang di IG Reels & Facebook Page!", "ok");
       } catch (e) {
         st.style.background = "#7f1d1d";
         st.textContent = "❌ Gagal upload IG Reels: " + e.message;
         toast("❌ " + e.message, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "🚀 Upload IG Reels @rockblox_store";
+        btn.textContent = "🚀 Upload IG Reels + FB Page";
       }
     });
 
