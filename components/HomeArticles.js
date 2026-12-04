@@ -1,9 +1,22 @@
 import React from "react";
 import { HOME_ARTICLES } from "../data/articles-meta";
 
-export default function HomeArticles() {
-  // Ambil artikel terbaru untuk slider horizontal yang kaya informasi (hanya 8 artikel = ultra-ringan <2KB)
-  const articles = HOME_ARTICLES;
+export default function HomeArticles({ latestNews = [] }) {
+  // Tampilkan berita terbaru dari Cloudflare KV (0 beban Supabase) di urutan PALING DEPAN,
+  // lalu lanjutkan dengan panduan populer agar slider selalu segar & kuat untuk SEO!
+  const seen = new Set();
+  const merged = [];
+  for (const item of Array.isArray(latestNews) ? latestNews : []) {
+    if (!item || !item.slug || seen.has(item.slug)) continue;
+    seen.add(item.slug);
+    merged.push({ ...item, isLiveNews: true });
+  }
+  for (const item of HOME_ARTICLES) {
+    if (!item || !item.slug || seen.has(item.slug)) continue;
+    seen.add(item.slug);
+    merged.push({ ...item, isLiveNews: false });
+  }
+  const articles = merged.slice(0, 10);
 
   return (
     <section className="home-articles-section" aria-labelledby="homeArticlesTitle">
@@ -22,19 +35,19 @@ export default function HomeArticles() {
       </div>
 
       <div className="home-articles-scroll" role="region" aria-label="Slider Berita Roblox">
-        {articles.map((article) => (
+        {articles.map((article, idx) => (
           <a
             key={article.slug}
             href={`/berita/${article.slug}`}
-            className="home-article-card"
+            className={`home-article-card${article.isLiveNews ? " is-live-news" : ""}`}
           >
             <div className="home-article-thumb">
               <img
                 src={article.image}
                 alt={article.title}
-                loading="lazy"
+                loading={idx < 2 ? "eager" : "lazy"}
                 decoding="async"
-                fetchPriority="low"
+                fetchPriority={idx === 0 ? "high" : "low"}
                 width="280"
                 height="160"
               />
@@ -44,11 +57,16 @@ export default function HomeArticles() {
               >
                 {article.category}
               </span>
+              {article.isLiveNews && (
+                <span className="home-article-live-tag">{"🔥 BARU"}</span>
+              )}
             </div>
 
             <div className="home-article-body">
               <span className="home-article-author">
-                {article.author || "Rockstar Store"}
+                {article.isLiveNews && article.date
+                  ? `${article.date} • ${article.author || "Rockstar Store"}`
+                  : (article.author || "Rockstar Store")}
               </span>
               <h3 className="home-article-name">{article.title}</h3>
             </div>
@@ -175,8 +193,25 @@ export default function HomeArticles() {
           width: 100%;
           height: 100%;
           object-fit: cover;
+          object-position: center 22%;
           display: block;
           transition: transform 0.25s ease;
+        }
+        .home-article-card.is-live-news {
+          border-color: rgba(246, 196, 83, 0.52);
+        }
+        .home-article-live-tag {
+          position: absolute;
+          top: 8px;
+          right: 8px;
+          font-size: 0.62rem;
+          font-weight: 900;
+          color: #080d1d;
+          background: linear-gradient(135deg, #f59e0b, #fbbf24);
+          padding: 2px 8px;
+          border-radius: 999px;
+          letter-spacing: 0.3px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
         }
         .home-article-card:hover .home-article-thumb img {
           transform: scale(1.04);

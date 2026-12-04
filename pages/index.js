@@ -9,6 +9,7 @@ import PaymentMethods from '../components/PaymentMethods';
 import SiteFooter from '../components/SiteFooter';
 import HomeArticles from '../components/HomeArticles';
 import { fetchTableCatalog, formatRupiah } from '../lib/catalog-ssr';
+import { getKvNewsIndex } from '../lib/kv-news';
 import { HOME_INLINE_CSS } from '../lib/home-inline-css.generated';
 import {
   OG_IMAGE_URL,
@@ -1268,7 +1269,7 @@ export async function getServerSideProps(context) {
 
   const needTabCatalog = Boolean(!context.query.q && seo.tab && !seo.category && ["brainrot", "akun", "joki", "topup"].includes(seo.tab));
 
-  const [hotProducts, catProducts, tabCatalogRaw] = await Promise.all([
+  const [hotProducts, catProducts, tabCatalogRaw, kvNewsRaw] = await Promise.all([
 
     needHot ? getCachedHotProducts() : Promise.resolve([]),
 
@@ -1276,7 +1277,19 @@ export async function getServerSideProps(context) {
 
     needTabCatalog ? fetchTableCatalog(seo.tab, { timeoutMs: 3200, limit: 250 }) : Promise.resolve(null),
 
+    getKvNewsIndex(),
+
   ]);
+
+  const latestNews = (Array.isArray(kvNewsRaw) ? kvNewsRaw : []).slice(0, 8).map((a) => ({
+    slug: a.slug,
+    title: a.title || "",
+    category: a.category || "Berita Roblox",
+    categoryColor: a.categoryColor || "#2563eb",
+    author: a.author || "Min Rock - Roblox News Desk",
+    date: a.date || "Terbaru",
+    image: a.image || "/ROCKSTAROG.png",
+  }));
 
   const ssrTabData = tabCatalogRaw && tabCatalogRaw.ok
     ? {
@@ -1311,6 +1324,8 @@ export async function getServerSideProps(context) {
 
       ssrTabData,
 
+      latestNews,
+
     },
 
   };
@@ -1319,7 +1334,7 @@ export async function getServerSideProps(context) {
 
 
 
-export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts, ssrTabData }) {
+export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts, ssrTabData, latestNews = [] }) {
 
   const itemListSource = seo.category ? catProducts : hotProducts;
 
@@ -4030,7 +4045,7 @@ export default function HomePage({ ssrGeneratedAt, seo, hotProducts, catProducts
 
       {"\n\n"}
 
-      <HomeArticles />
+      <HomeArticles latestNews={latestNews} />
 
       {"\n\n"}
 
