@@ -927,16 +927,17 @@
             </div>
             <label for="vsDramaGenre" style="margin-top:4px;">Pilih Genre Drama Roblox</label>
             <select id="vsDramaGenre">
-              <option value="auto">🎲 Auto-Ide Viral (AI Pilih Cerita Paling FYP)</option>
+              <option value="jomok">🤪 Drama Jomok / Bromance Kocak (Lagi Rame FYP!)</option>
+              <option value="auto">🎲 Auto-Ide Viral 2026 (AI Pilih Tren Paling FYP)</option>
               <option value="sad">💔 Drama Sedih / Balas Dendam Sultan (Noob vs Sultan)</option>
               <option value="comedy">😂 Drama Komedi / Kocak / Plot Twist Ngakak</option>
               <option value="horror">👻 Horor / Misteri Roblox Jam 3 Pagi</option>
               <option value="romance">💕 Romansa / Cewek Gold Digger di Brookhaven</option>
-              <option value="action">⚔️ Aksi / Pengkhianatan Squad Blox Fruits &amp; Brainrot</option>
+              <option value="action">⚔️ Aksi / Pengkhianatan Squad (Brainrot, Blox Fruits &amp; Fisch)</option>
             </select>
 
-            <label for="vsDramaIdea">Ide Cerita / POV Bebas (Opsional — kosongkan agar AI karang sendiri!)</label>
-            <textarea id="vsDramaIdea" rows="3" placeholder="Contoh: Bocil avatar Bacon dihina miskin pas masuk pesta rumah mewah di Brookhaven, ternyata dia pemilik server yang nyamar bagi-bagi 10.000 Robux!"></textarea>
+            <label for="vsDramaIdea">Ide Cerita / POV Bebas (Opsional — kosongkan agar AI karang cerita viral 2026!)</label>
+            <textarea id="vsDramaIdea" rows="3" placeholder="Contoh: Mas Rusdi cemburu gara-gara temennya mabar Steal a Brainrot sama orang lain di Brookhaven... (kosongkan = AI otomatis bikin cerita viral terbaru!)"></textarea>
 
             <div class="vs-field-grid">
               <div>
@@ -949,8 +950,13 @@
               <div>
                 <label for="vsDramaArtModel">Engine Visual 3D</label>
                 <select id="vsDramaArtModel">
+                  <option value="hybrid">🚀 Hybrid Pro (AI 3D + Resmi Roblox HD • Hemat Kuota)</option>
                   <option value="flux">⚡ AI FLUX.1 3D Sinematik (Cepat &amp; Tajam)</option>
+                  <option value="phoenix">🔥 AI Leonardo Phoenix 1.0 (Warna &amp; Ekspresi Hidup)</option>
                   <option value="leonardo">🎨 AI Leonardo Lucid Origin 4:5 (Ultra Detail)</option>
+                  <option value="lightning">💨 AI SDXL-Lightning Kilat (Super Ringan)</option>
+                  <option value="roblox">🎮 Resmi Roblox 3D HD (Unlimited 0 Kuota 24/7)</option>
+                  <option value="nano_banana">🍌 Gemini Nano Banana 2.1 (Paid API / Auto-Fallback)</option>
                 </select>
               </div>
             </div>
