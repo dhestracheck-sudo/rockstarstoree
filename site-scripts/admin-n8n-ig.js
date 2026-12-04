@@ -963,13 +963,13 @@
             </div>
             <label for="vsDramaWorld">Panggung Dunia 3D (Khusus Mode 3D Full Bergerak)</label>
             <select id="vsDramaWorld">
-              <option value="auto">✨ Otomatis Sesuai Genre &amp; Cerita</option>
-              <option value="jomok_barber">💈 Barbershop Neon Jomok (Tiang Barber Berputar!)</option>
-              <option value="brookhaven">🏰 Brookhaven Mansion Malam + Mobil Sport</option>
-              <option value="horror_doors">👻 Lorong Horor Doors Jam 3 Pagi (Lampu Kedip!)</option>
-              <option value="fisch_lake">🎣 Danau Fisch &amp; Kebun Buah Emas</option>
-              <option value="brainrot_arena">⚡ Arena Cyber Steal a Brainrot / Blox Fruits</option>
-              <option value="rockstar_studio">🌟 Panggung Mewah Rockstar Studio 3D</option>
+              <option value="auto">🧠 AI Bebas Eksplorasi Dunia 3D Berbeda Tiap Adegan (24 Properti • Anti-Sama!)</option>
+              <option value="jomok_barber">💈 Kunci Panggung: Barbershop Neon Jomok</option>
+              <option value="brookhaven">🏰 Kunci Panggung: Brookhaven Mansion Malam</option>
+              <option value="horror_doors">👻 Kunci Panggung: Lorong Horor Doors 3 AM</option>
+              <option value="fisch_lake">🎣 Kunci Panggung: Danau Fisch &amp; Kebun Emas</option>
+              <option value="brainrot_arena">⚡ Kunci Panggung: Arena Cyber Brainrot</option>
+              <option value="rockstar_studio">🌟 Kunci Panggung: Rockstar Studio 3D</option>
             </select>
 
             <button type="button" class="vs-gen-btn" id="vsStartDramaBtn">🎬 Generate Video Drama Roblox (Remotion v4)</button>
