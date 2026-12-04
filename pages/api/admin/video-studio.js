@@ -59,7 +59,7 @@ export default async function handler(req, res) {
 
   try {
     const controller = new AbortController();
-    const timeoutMs = action === "publish_ig" ? 75000 : 25000;
+    const timeoutMs = action === "publish_ig" ? 95000 : 25000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     const upstream = await fetch(targetUrl, {
