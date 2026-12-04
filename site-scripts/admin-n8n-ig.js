@@ -751,14 +751,14 @@
               <span class="studio-card-arrow">↗</span>
             </a>
 
-            <a class="studio-action-card" id="studioLinkReelsAi" href="${esc(origin + "/form/buat-reels-roblox")}" target="_blank" rel="noopener noreferrer">
-              <div class="studio-card-ico">🤖</div>
+            <button type="button" class="studio-action-card is-drama" id="studioOpenDramaBtn">
+              <div class="studio-card-ico">🎭</div>
               <div class="studio-card-copy">
-                <strong>Studio Reels Animasi Roblox AI</strong>
-                <small>Buat video Reels Roblox otomatis + narasi suara Indonesia + subtitle</small>
+                <strong>Studio Video Drama &amp; Reels AI (Remotion v4)</strong>
+                <small>Bikin Video Drama Roblox (Multi-Suara Cowok/Cewek + Plot Twist), Video Berita &amp; Promo Produk 9:16 HD</small>
               </div>
-              <span class="studio-card-arrow">↗</span>
-            </a>
+              <span class="studio-card-arrow">⚡</span>
+            </button>
           </div>
 
           <div class="studio-preview-picker">
@@ -844,14 +844,20 @@
       copyText(getN8nOrigin() + "/form/upload-reels", "Link Form Upload Reels HP");
     });
 
+    const dramaBtn = ov.querySelector("#studioOpenDramaBtn");
+    if (dramaBtn) {
+      dramaBtn.addEventListener("click", () => {
+        closeModal();
+        openVideoStudioModal("drama");
+      });
+    }
+
     ov._syncStudioLinks = () => {
       const curOrigin = getN8nOrigin();
       const f1 = ov.querySelector("#studioLinkBeritaForm");
       const f2 = ov.querySelector("#studioLinkUploadReels");
-      const f3 = ov.querySelector("#studioLinkReelsAi");
       if (f1) f1.href = curOrigin + "/form/berita-roblox";
       if (f2) f2.href = curOrigin + "/form/upload-reels";
-      if (f3) f3.href = curOrigin + "/form/buat-reels-roblox";
       jobInput.value = "";
       syncPreviewHref();
     };
@@ -865,6 +871,466 @@
     document.body.style.overflow = "hidden";
   }
   window.openContentStudioModal = openContentStudioModal;
+
+  /* ===== STUDIO VIDEO AI (REMOTION v4: DRAMA ROBLOX, BERITA, PROMO PRODUK) ===== */
+  let vsPollTimer = null;
+  let vsActiveResult = null;
+
+  async function callVideoStudioApi(body) {
+    const pin = getAdminPin();
+    if (!pin) throw new Error("PIN Admin tidak ditemukan. Silakan buka kunci admin dulu.");
+    const resp = await fetch("/api/admin/video-studio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ pin, n8nOrigin: getN8nOrigin() }, body)),
+      cache: "no-store",
+    });
+    const data = await resp.json().catch(() => ({ ok: false, error: "Respon server tidak valid." }));
+    if (!resp.ok || !data.ok) {
+      throw new Error((data && data.error) || "Gagal menghubungi Studio Video Remotion v4.");
+    }
+    return data;
+  }
+
+  function ensureVideoStudioModal() {
+    let ov = document.getElementById("adminVideoStudioModal");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "adminVideoStudioModal";
+    ov.className = "ig-modal-overlay";
+    ov.innerHTML = `
+      <div class="ig-modal-box vs-modal-box" role="dialog" aria-modal="true" aria-label="Studio Video AI Remotion v4">
+        <div class="ig-modal-head studio-modal-head">
+          <div>
+            <small>🎬 REMOTION v4 VIDEO ENGINE • 100% DRIVE E • 0 BEBAN SUPABASE</small>
+            <strong>🎭 Studio Video Drama &amp; Reels AI</strong>
+          </div>
+          <button type="button" class="ig-modal-close" id="vsCloseBtn" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="ig-modal-body">
+          <div class="vs-tabs" role="tablist">
+            <button type="button" class="vs-tab-btn active" data-vstab="drama">🎭 Drama Roblox</button>
+            <button type="button" class="vs-tab-btn" data-vstab="news">📰 Video Berita</button>
+            <button type="button" class="vs-tab-btn" data-vstab="promo">🛒 Promo Produk</button>
+          </div>
+
+          <!-- TAB 1: DRAMA ROBLOX -->
+          <div class="vs-panel active" id="vsPanelDrama">
+            <div class="studio-hero-banner" style="margin-bottom:10px;">
+              <strong>🎭 Generator Film Mini Drama Roblox (Multi-Suara Cowok &amp; Cewek + Plot Twist!)</strong>
+              <span>AI Gemini bikin naskah cerita viral anti-duplikat → 5-6 adegan 3D sinematik → suara karakter cowok/cewek/antagonis + subtitle karaoke emas 1080×1920!</span>
+            </div>
+            <label for="vsDramaGenre" style="margin-top:4px;">Pilih Genre Drama Roblox</label>
+            <select id="vsDramaGenre">
+              <option value="auto">🎲 Auto-Ide Viral (AI Pilih Cerita Paling FYP)</option>
+              <option value="sad">💔 Drama Sedih / Balas Dendam Sultan (Noob vs Sultan)</option>
+              <option value="comedy">😂 Drama Komedi / Kocak / Plot Twist Ngakak</option>
+              <option value="horror">👻 Horor / Misteri Roblox Jam 3 Pagi</option>
+              <option value="romance">💕 Romansa / Cewek Gold Digger di Brookhaven</option>
+              <option value="action">⚔️ Aksi / Pengkhianatan Squad Blox Fruits &amp; Brainrot</option>
+            </select>
+
+            <label for="vsDramaIdea">Ide Cerita / POV Bebas (Opsional — kosongkan agar AI karang sendiri!)</label>
+            <textarea id="vsDramaIdea" rows="3" placeholder="Contoh: Bocil avatar Bacon dihina miskin pas masuk pesta rumah mewah di Brookhaven, ternyata dia pemilik server yang nyamar bagi-bagi 10.000 Robux!"></textarea>
+
+            <div class="vs-field-grid">
+              <div>
+                <label for="vsDramaScenes">Jumlah Adegan</label>
+                <select id="vsDramaScenes">
+                  <option value="5">5 Adegan (~30-36 detik, ideal FYP)</option>
+                  <option value="6">6 Adegan (~38-45 detik, cerita lebih panjang)</option>
+                </select>
+              </div>
+              <div>
+                <label for="vsDramaArtModel">Engine Visual 3D</label>
+                <select id="vsDramaArtModel">
+                  <option value="flux">⚡ AI FLUX.1 3D Sinematik (Cepat &amp; Tajam)</option>
+                  <option value="leonardo">🎨 AI Leonardo Lucid Origin 4:5 (Ultra Detail)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" class="vs-gen-btn" id="vsStartDramaBtn">🎬 Generate Video Drama Roblox (Remotion v4)</button>
+          </div>
+
+          <!-- TAB 2: VIDEO BERITA TERBARU -->
+          <div class="vs-panel" id="vsPanelNews">
+            <div class="studio-hero-banner" style="margin-bottom:10px;">
+              <strong>📰 Ubah Berita Roblox Terbaru Jadi Video Reels &amp; TikTok (9:16 HD)</strong>
+              <span>Otomatis ambil berita terbaru yang baru dibuat → 5 scene Dark Luxury + narasi Indonesia + subtitle karaoke emas.</span>
+            </div>
+            <div class="vs-field-grid">
+              <div>
+                <label for="vsNewsJobId" style="margin-top:4px;">Draft Berita (Job ID)</label>
+                <input type="text" id="vsNewsJobId" value="latest" placeholder="latest (otomatis terbaru)">
+              </div>
+              <div>
+                <label for="vsNewsVoice" style="margin-top:4px;">Suara Narator Indonesia</label>
+                <select id="vsNewsVoice">
+                  <option value="id-ID-ArdiNeural">🎙️ Ardi (Cowok Energik)</option>
+                  <option value="id-ID-GadisNeural">🎙️ Gadis (Cewek Ramah)</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="vs-gen-btn" id="vsStartNewsBtn">🎬 Generate Video Berita Roblox (Remotion v4)</button>
+          </div>
+
+          <!-- TAB 3: VIDEO PROMO PRODUK -->
+          <div class="vs-panel" id="vsPanelPromo">
+            <div class="studio-hero-banner" style="margin-bottom:10px;">
+              <strong>🛒 Generator Video Iklan Produk / Akun Sepuh / Flash Sale Robux</strong>
+              <span>Otomatis tarik data produk yang sedang kamu buka di Admin Panel (bisa langsung diedit di bawah).</span>
+            </div>
+            <div class="vs-field-grid">
+              <div>
+                <label for="vsPromoBadge" style="margin-top:4px;">Badge Atas</label>
+                <input type="text" id="vsPromoBadge" value="FLASH SALE" placeholder="FLASH SALE / READY STOCK">
+              </div>
+              <div>
+                <label for="vsPromoVoice" style="margin-top:4px;">Suara Narator</label>
+                <select id="vsPromoVoice">
+                  <option value="id-ID-ArdiNeural">🎙️ Ardi (Cowok Energik)</option>
+                  <option value="id-ID-GadisNeural">🎙️ Gadis (Cewek Ramah)</option>
+                </select>
+              </div>
+            </div>
+            <label for="vsPromoHeadline">Judul Promo / Nama Produk</label>
+            <input type="text" id="vsPromoHeadline" placeholder="Contoh: AKUN SEPUH STEAL AN EGG READY STOK!">
+            <div class="vs-field-grid">
+              <div>
+                <label for="vsPromoPrice">Harga Jual</label>
+                <input type="text" id="vsPromoPrice" placeholder="Contoh: RP 89.000">
+              </div>
+              <div>
+                <label for="vsPromoOldPrice">Harga Coret (Opsional)</label>
+                <input type="text" id="vsPromoOldPrice" placeholder="Contoh: RP 150.000">
+              </div>
+            </div>
+            <label for="vsPromoImage">URL Foto Produk (Kosongkan = AI FLUX buatkan gambar 3D otomatis!)</label>
+            <input type="url" id="vsPromoImage" placeholder="https://... (otomatis terisi dari produk terpilih)">
+            <label for="vsPromoHighlights">3 Poin Keunggulan (1 poin per baris)</label>
+            <textarea id="vsPromoHighlights" rows="3">⚡ Proses Kilat 1-5 Menit
+🛡️ 100% Aman &amp; Bergaransi Resmi
+💎 QRIS, Dana, OVO, GoPay Lengkap</textarea>
+            <button type="button" class="vs-gen-btn" id="vsStartPromoBtn">🎬 Generate Video Promo Produk (Remotion v4)</button>
+          </div>
+
+          <!-- LIVE PROGRESS BAR -->
+          <div class="vs-prog-wrap" id="vsProgWrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#fde68a;">
+              <span id="vsProgStage">⏳ Menyiapkan Studio Video...</span>
+              <span id="vsProgPct">5%</span>
+            </div>
+            <div class="vs-prog-bar-bg"><div class="vs-prog-bar-fill" id="vsProgFill"></div></div>
+            <div id="vsProgPreview" style="font-size:12px;color:#93c5fd;"></div>
+          </div>
+
+          <!-- VIDEO RESULT & PUBLISH -->
+          <div class="vs-result-wrap" id="vsResultWrap">
+            <div style="font-weight:900;font-size:13.5px;color:#fbbf24;margin-bottom:10px;" id="vsResultHead">✅ Video Remotion v4 Siap!</div>
+            <div class="vs-result-flex">
+              <video id="vsPlayer" controls playsinline></video>
+              <div>
+                <div id="vsResultMeta" style="font-size:12px;color:#93c5fd;margin-bottom:8px;"></div>
+                <label for="vsCaptionTa" style="margin-top:0;font-size:12px;">✍️ Caption Reels IG &amp; TikTok (bisa diedit):</label>
+                <textarea id="vsCaptionTa" rows="5" style="font-size:12px;"></textarea>
+                <div class="vs-act-row">
+                  <a id="vsDownloadBtn" class="vs-act-btn vs-act-dl" href="#" download>⬇️ Download MP4 (TikTok)</a>
+                  <button type="button" id="vsPublishIgBtn" class="vs-act-btn vs-act-ig">🚀 Upload IG Reels @rockblox_store</button>
+                  <button type="button" id="vsCopyCapBtn" class="vs-act-btn vs-act-copy">📋 Salin Caption</button>
+                </div>
+                <div id="vsPublishStatus" style="display:none;margin-top:8px;padding:9px 11px;border-radius:9px;font-size:12px;"></div>
+                <div id="vsScriptBox" class="vs-script-box" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT VIDEOS HISTORY -->
+          <div class="vs-hist-list">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;color:#e2e8f0;">🎞️ Riwayat Video Remotion Terbaru (Drive E)</strong>
+              <button type="button" class="ig-mini-btn" id="vsRefreshHistBtn">🔄 Muat Ulang</button>
+            </div>
+            <div id="vsHistItems" style="font-size:12px;color:#94a3b8;margin-top:6px;">Memuat riwayat video...</div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const stopPolling = () => {
+      if (vsPollTimer) {
+        clearTimeout(vsPollTimer);
+        vsPollTimer = null;
+      }
+    };
+    const closeVs = () => {
+      stopPolling();
+      ov.classList.remove("open");
+      document.body.style.overflow = "";
+    };
+    ov.querySelector("#vsCloseBtn").addEventListener("click", closeVs);
+    ov.addEventListener("click", (e) => {
+      if (e.target === ov) closeVs();
+    });
+
+    const switchTab = (tabName) => {
+      ov.querySelectorAll(".vs-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.vstab === tabName));
+      ov.querySelector("#vsPanelDrama").classList.toggle("active", tabName === "drama");
+      ov.querySelector("#vsPanelNews").classList.toggle("active", tabName === "news");
+      ov.querySelector("#vsPanelPromo").classList.toggle("active", tabName === "promo");
+      if (tabName === "promo") prefillPromoFromSelectedProduct();
+    };
+    ov._switchTab = switchTab;
+    ov.querySelectorAll(".vs-tab-btn").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.vstab));
+    });
+
+    function prefillPromoFromSelectedProduct() {
+      const prod = getCurrentProductSnapshot();
+      if (!prod) return;
+      const hEl = ov.querySelector("#vsPromoHeadline");
+      const pEl = ov.querySelector("#vsPromoPrice");
+      const oEl = ov.querySelector("#vsPromoOldPrice");
+      const iEl = ov.querySelector("#vsPromoImage");
+      if (hEl && !hEl.dataset.edited) hEl.value = prod.name;
+      if (pEl && prod.price > 0) pEl.value = "RP " + prod.price.toLocaleString("id-ID");
+      if (oEl) oEl.value = prod.original_price > prod.price ? "RP " + prod.original_price.toLocaleString("id-ID") : "";
+      if (iEl && prod.images && prod.images[0]) {
+        const img = prod.images[0];
+        iEl.value = /^https?:\/\//i.test(img) ? img : ("https://rockstarstore.id/" + img.replace(/^\/+/, ""));
+      }
+    }
+
+    function setStartButtonsDisabled(flag) {
+      ["vsStartDramaBtn", "vsStartNewsBtn", "vsStartPromoBtn"].forEach((id) => {
+        const b = ov.querySelector("#" + id);
+        if (b) b.disabled = flag;
+      });
+    }
+
+    function showVideoResult(res) {
+      vsActiveResult = res;
+      const wrap = ov.querySelector("#vsResultWrap");
+      const head = ov.querySelector("#vsResultHead");
+      const meta = ov.querySelector("#vsResultMeta");
+      const player = ov.querySelector("#vsPlayer");
+      const dl = ov.querySelector("#vsDownloadBtn");
+      const cap = ov.querySelector("#vsCaptionTa");
+      const scriptBox = ov.querySelector("#vsScriptBox");
+      const pubSt = ov.querySelector("#vsPublishStatus");
+      if (pubSt) pubSt.style.display = "none";
+
+      const title = res.title || res.headline || res.file || "Video Remotion v4";
+      head.textContent = "✅ " + title;
+      meta.innerHTML =
+        "⏱️ Durasi: <b>" + esc(res.duration_sec || "?") + " dtk</b> • 📦 Ukuran: <b>" + esc(res.size_mb || "?") + " MB</b> • 📐 1080×1920 HD (30fps)" +
+        (res.word_count ? " • 🎤 " + esc(res.word_count) + " kata karaoke" : "");
+      player.src = res.public_url || "";
+      player.load();
+      dl.href = res.public_url || "#";
+      dl.setAttribute("download", res.file || "rockstar-video.mp4");
+
+      const defaultCap =
+        res.caption ||
+        ("🎬 " + title + "\n\n🛒 Top up Robux & Akun Sepuh aman di rockstarstore.id\n📸 IG: @rockblox_store | 🎵 TikTok: @rockstarstoreee1\n\n#robloxindonesia #dramaroblox #rockstarstore #fyp");
+      cap.value = defaultCap;
+
+      if (Array.isArray(res.scenes) && res.scenes.length) {
+        scriptBox.style.display = "block";
+        scriptBox.innerHTML =
+          "<b style='color:#fbbf24'>📜 Naskah Dialog Adegan:</b><br>" +
+          res.scenes
+            .map((sc, i) =>
+              "<div style='margin-top:5px'><b>#" + (i + 1) + " " + esc(sc.speaker || "") + (sc.is_plot_twist ? " ⚡PLOT TWIST" : "") + ":</b> " + esc(sc.dialogue || "") + "</div>"
+            )
+            .join("");
+      } else {
+        scriptBox.style.display = "none";
+      }
+      wrap.style.display = "block";
+    }
+
+    async function loadHistory() {
+      const box = ov.querySelector("#vsHistItems");
+      try {
+        const data = await callVideoStudioApi({ action: "history" });
+        const list = Array.isArray(data.jobs) ? data.jobs : [];
+        if (!list.length) {
+          box.textContent = "Belum ada video di riwayat Drive E. Yuk bikin Drama Roblox pertamamu di atas!";
+          return;
+        }
+        box.innerHTML = list
+          .slice(0, 8)
+          .map((j, idx) => {
+            const r = j.result || {};
+            const modeIco = j.mode === "drama" ? "🎭" : j.mode === "promo" ? "🛒" : "📰";
+            const label = r.title || r.headline || j.render_id;
+            const st = j.status === "done" ? "✅ " + (r.duration_sec || "") + "s" : j.status === "running" ? "⏳ " + (j.progress || 0) + "%" : "❌ Gagal";
+            return (
+              '<div class="vs-hist-item">' +
+              '<div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+              modeIco + " <b>" + esc(label) + '</b> <span style="color:#94a3b8">(' + esc(st) + ")</span></div>" +
+              (j.status === "done" && r.public_url ? '<button type="button" data-hidx="' + idx + '">▶️ Putar</button>' : "") +
+              "</div>"
+            );
+          })
+          .join("");
+        box.querySelectorAll("button[data-hidx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const job = list[Number(btn.dataset.hidx)];
+            if (job && job.result) showVideoResult(job.result);
+          });
+        });
+      } catch (e) {
+        box.textContent = "ℹ️ " + e.message;
+      }
+    }
+    ov._loadHistory = loadHistory;
+
+    async function startJob(payload) {
+      stopPolling();
+      const progWrap = ov.querySelector("#vsProgWrap");
+      const progStage = ov.querySelector("#vsProgStage");
+      const progPct = ov.querySelector("#vsProgPct");
+      const progFill = ov.querySelector("#vsProgFill");
+      const progPrev = ov.querySelector("#vsProgPreview");
+      setStartButtonsDisabled(true);
+      progWrap.style.display = "block";
+      progStage.textContent = "🚀 Mengirim antrian ke Remotion v4 Drive E...";
+      progPct.textContent = "5%";
+      progFill.style.width = "5%";
+      progPrev.textContent = "";
+
+      try {
+        const started = await callVideoStudioApi({ action: "start", payload });
+        const rid = started.render_id;
+        if (!rid) throw new Error("Server tidak mengembalikan render_id.");
+
+        const poll = async () => {
+          try {
+            const st = await callVideoStudioApi({ action: "status", render_id: rid });
+            const job = st.job || {};
+            const pct = Math.max(5, Math.min(100, Number(job.progress || 10)));
+            progStage.textContent = job.stage || "⏳ Sedang merender video...";
+            progPct.textContent = pct + "%";
+            progFill.style.width = pct + "%";
+            if (job.script_preview && job.script_preview.pov_hook) {
+              progPrev.textContent = "🎬 " + job.script_preview.genre_label + " — " + job.script_preview.pov_hook;
+            }
+            if (job.status === "done" && job.result) {
+              setStartButtonsDisabled(false);
+              showVideoResult(job.result);
+              toast("✅ Video Remotion v4 selesai dirender!", "ok");
+              loadHistory();
+              return;
+            }
+            if (job.status === "error") {
+              setStartButtonsDisabled(false);
+              progStage.textContent = "❌ " + (job.error || "Gagal merender video.");
+              toast("❌ Gagal render video: " + (job.error || ""), "err");
+              return;
+            }
+            vsPollTimer = setTimeout(poll, 2500);
+          } catch (pollErr) {
+            vsPollTimer = setTimeout(poll, 3500);
+          }
+        };
+        vsPollTimer = setTimeout(poll, 1800);
+      } catch (err) {
+        setStartButtonsDisabled(false);
+        progStage.textContent = "❌ " + err.message;
+        toast("❌ " + err.message, "err");
+      }
+    }
+
+    ov.querySelector("#vsStartDramaBtn").addEventListener("click", () => {
+      startJob({
+        mode: "drama",
+        genre: ov.querySelector("#vsDramaGenre").value,
+        idea: ov.querySelector("#vsDramaIdea").value.trim(),
+        scene_count: Number(ov.querySelector("#vsDramaScenes").value || 5),
+        image_model: ov.querySelector("#vsDramaArtModel").value,
+      });
+    });
+    ov.querySelector("#vsStartNewsBtn").addEventListener("click", () => {
+      startJob({
+        mode: "news",
+        job_id: ov.querySelector("#vsNewsJobId").value.trim() || "latest",
+        voice: ov.querySelector("#vsNewsVoice").value,
+        fresh_art: true,
+      });
+    });
+    ov.querySelector("#vsStartPromoBtn").addEventListener("click", () => {
+      startJob({
+        mode: "promo",
+        badge: ov.querySelector("#vsPromoBadge").value.trim() || "FLASH SALE",
+        headline: ov.querySelector("#vsPromoHeadline").value.trim() || "PROMO ROBUX & AKUN SEPUH ROCKSTAR STORE!",
+        price: ov.querySelector("#vsPromoPrice").value.trim(),
+        old_price: ov.querySelector("#vsPromoOldPrice").value.trim(),
+        image_url: ov.querySelector("#vsPromoImage").value.trim(),
+        highlights: ov.querySelector("#vsPromoHighlights").value,
+        voice: ov.querySelector("#vsPromoVoice").value,
+      });
+    });
+
+    ov.querySelector("#vsCopyCapBtn").addEventListener("click", async () => {
+      const txt = ov.querySelector("#vsCaptionTa").value;
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("📋 Caption Reels/TikTok disalin!", "ok");
+      } catch (_) {
+        window.prompt("Salin caption:", txt);
+      }
+    });
+
+    ov.querySelector("#vsPublishIgBtn").addEventListener("click", async () => {
+      if (!vsActiveResult || !vsActiveResult.file) {
+        toast("Belum ada video yang siap diupload.", "warn");
+        return;
+      }
+      const btn = ov.querySelector("#vsPublishIgBtn");
+      const st = ov.querySelector("#vsPublishStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Uploading ke IG Reels (~30 dtk)...";
+      st.style.display = "block";
+      st.style.background = "#172554";
+      st.style.color = "#eff6ff";
+      st.textContent = "⏳ Mengirim video MP4 ke Meta Instagram API (@rockblox_store)...";
+      try {
+        const out = await callVideoStudioApi({
+          action: "publish_ig",
+          file: vsActiveResult.file,
+          caption: ov.querySelector("#vsCaptionTa").value.trim(),
+        });
+        st.style.background = "#065f46";
+        st.innerHTML =
+          "✅ <b>SUKSES TAYANG DI IG REELS @rockblox_store!</b>" +
+          (out.permalink ? ' — <a href="' + esc(out.permalink) + '" target="_blank" rel="noopener noreferrer" style="color:#fde047;font-weight:800;text-decoration:underline;">↗️ Buka Reels IG</a>' : "");
+        toast("✅ Video berhasil tayang di IG Reels @rockblox_store!", "ok");
+      } catch (e) {
+        st.style.background = "#7f1d1d";
+        st.textContent = "❌ Gagal upload IG Reels: " + e.message;
+        toast("❌ " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Upload IG Reels @rockblox_store";
+      }
+    });
+
+    ov.querySelector("#vsRefreshHistBtn").addEventListener("click", loadHistory);
+    return ov;
+  }
+
+  function openVideoStudioModal(defaultTab) {
+    const ov = ensureVideoStudioModal();
+    if (typeof ov._switchTab === "function") ov._switchTab(defaultTab || "drama");
+    if (typeof ov._loadHistory === "function") ov._loadHistory();
+    ov.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  window.openVideoStudioModal = openVideoStudioModal;
 
   function mountTopbarStudioButton() {
     const bar = document.querySelector(".admin-topbar-links");
@@ -915,6 +1381,7 @@
             <div class="studio-inline-acts">
               <a class="studio-inline-btn is-primary" href="${esc(origin + "/form/berita-roblox")}" target="_blank" rel="noopener noreferrer">📰 Buat Berita Roblox</a>
               <button type="button" class="studio-inline-btn is-gold" id="n8nOpenPreviewQuickBtn">👁️ Preview 5 Slide</button>
+              <button type="button" class="studio-inline-btn" id="n8nOpenDramaStudioQuickBtn" style="border-color:rgba(192,132,252,0.7);color:#f3e8ff;">🎭 Video Drama &amp; Reels AI</button>
               <a class="studio-inline-btn" href="${esc(origin + "/form/upload-reels")}" target="_blank" rel="noopener noreferrer">🎬 Upload Reels HP</a>
               <button type="button" class="studio-inline-btn" id="n8nOpenStudioModalBtn">⚡ Semua Alat Studio</button>
             </div>
@@ -973,6 +1440,10 @@
     const studioModalBtn = acc.querySelector("#n8nOpenStudioModalBtn");
     if (studioModalBtn) {
       studioModalBtn.addEventListener("click", openContentStudioModal);
+    }
+    const dramaQuickBtn = acc.querySelector("#n8nOpenDramaStudioQuickBtn");
+    if (dramaQuickBtn) {
+      dramaQuickBtn.addEventListener("click", () => openVideoStudioModal("drama"));
     }
 
     const stEl = acc.querySelector("#statusN8nIg");
@@ -1076,6 +1547,19 @@
     btn.textContent = "📸 Post ke IG";
     btn.addEventListener("click", openIgPostModal);
     qbar.appendChild(btn);
+
+    if (!document.getElementById("quickRemotionBtn")) {
+      const vbtn = document.createElement("button");
+      vbtn.type = "button";
+      vbtn.id = "quickRemotionBtn";
+      vbtn.className = "admin-qbtn";
+      vbtn.style.borderColor = "rgba(192,132,252,0.65)";
+      vbtn.style.color = "#f3e8ff";
+      vbtn.textContent = "🎬 Video Remotion";
+      vbtn.title = "Bikin video promo produk / Drama Roblox pakai Remotion v4";
+      vbtn.addEventListener("click", () => openVideoStudioModal("promo"));
+      qbar.appendChild(vbtn);
+    }
     syncQuickIgButton();
   }
 

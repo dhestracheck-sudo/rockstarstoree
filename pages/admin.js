@@ -2047,6 +2047,177 @@ const productEditorStyles = `
     background: linear-gradient(135deg, rgba(246, 196, 83, 0.16), rgba(15, 28, 63, 0.95));
     border-color: rgba(246, 196, 83, 0.55);
   }
+  .studio-action-card.is-drama {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(37, 99, 235, 0.2), rgba(15, 28, 63, 0.96));
+    border-color: rgba(192, 132, 252, 0.65);
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+  }
+  .studio-action-card.is-drama:hover {
+    border-color: #f59e0b;
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.28);
+  }
+  .vs-modal-box {
+    max-width: 720px;
+  }
+  .vs-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .vs-tab-btn {
+    background: #0b1631;
+    border: 1px solid #263f82;
+    color: #cbd5e1;
+    padding: 10px 8px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .vs-tab-btn.active {
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    border-color: #c4b5fd;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  }
+  .vs-panel { display: none; }
+  .vs-panel.active { display: block; }
+  .vs-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .vs-field-grid { grid-template-columns: 1fr; }
+    .vs-tabs { grid-template-columns: 1fr; }
+  }
+  .vs-gen-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    color: #060a16;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+  }
+  .vs-gen-btn:disabled { opacity: 0.55; cursor: wait; }
+  .vs-prog-wrap {
+    margin-top: 14px;
+    background: #081229;
+    border: 1px solid #2a468f;
+    border-radius: 13px;
+    padding: 13px 14px;
+    display: none;
+  }
+  .vs-prog-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .vs-prog-bar-fill {
+    height: 100%;
+    width: 5%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a855f7, #3b82f6, #fbbf24);
+    transition: width 0.35s ease;
+  }
+  .vs-result-wrap {
+    margin-top: 14px;
+    background: #081229;
+    border: 1.5px solid rgba(251, 191, 36, 0.5);
+    border-radius: 14px;
+    padding: 14px;
+    display: none;
+  }
+  .vs-result-flex {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .vs-result-flex { grid-template-columns: 1fr; }
+  }
+  .vs-result-flex video {
+    width: 100%;
+    max-width: 250px;
+    margin: 0 auto;
+    display: block;
+    border-radius: 14px;
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    background: #000;
+  }
+  .vs-act-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .vs-act-btn {
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vs-act-dl { background: #2563eb; color: #fff; }
+  .vs-act-ig { background: linear-gradient(135deg, #e1306c, #c13584); color: #fff; }
+  .vs-act-copy { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+  .vs-script-box {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .vs-hist-list {
+    margin-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding-top: 12px;
+  }
+  .vs-hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .vs-hist-item button {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+  }
   .studio-card-ico {
     width: 42px;
     height: 42px;
