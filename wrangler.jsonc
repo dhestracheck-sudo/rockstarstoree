@@ -17,5 +17,11 @@
       "service": "rockstarstore-ssr"
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "NEWS_KV",
+      "id": "998c61803d444130a15a3d3a3285ddf9"
+    }
+  ],
   "workers_dev": true
 }

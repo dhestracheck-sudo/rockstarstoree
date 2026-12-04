@@ -1,5 +1,6 @@
 import { ARTICLES } from "../data/articles";
 import { getArticleUpdatedIso } from "../data/article-enhancements";
+import { getKvNewsIndex } from "../lib/kv-news";
 import { OG_IMAGE_URL, toSafeAbsoluteUrl } from "../lib/seo-schema";
 
 const SUPABASE_URL = "https://mvzlmjgfctdxnjxveuoo.supabase.co";
@@ -117,17 +118,31 @@ export async function getServerSideProps({ res }) {
     },
   ];
 
-  const articlePages = ARTICLES.map((a) => ({
+  const kvNews = await getKvNewsIndex();
+  const kvSlugs = new Set(kvNews.map((a) => a.slug));
+  const kvArticlePages = kvNews.map((a) => ({
     loc: `https://rockstarstore.id/berita/${a.slug}`,
-    changefreq: "weekly",
-    priority: "0.8",
-    lastmod: (() => {
-      const updated = getArticleUpdatedIso(a.slug, a.isoDate);
-      return updated ? updated.slice(0, 10) : lastmod;
-    })(),
+    changefreq: "daily",
+    priority: "0.85",
+    lastmod: String(a.updatedAt || a.isoDate || lastmod).slice(0, 10),
     image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL),
     imageTitle: a.title,
   }));
+
+  const articlePages = [
+    ...kvArticlePages,
+    ...ARTICLES.filter((a) => !kvSlugs.has(a.slug)).map((a) => ({
+      loc: `https://rockstarstore.id/berita/${a.slug}`,
+      changefreq: "weekly",
+      priority: "0.8",
+      lastmod: (() => {
+        const updated = getArticleUpdatedIso(a.slug, a.isoDate);
+        return updated ? updated.slice(0, 10) : lastmod;
+      })(),
+      image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL),
+      imageTitle: a.title,
+    })),
+  ];
 
   const categories = (await Promise.all(PUBLIC_CATALOGS.map(categoryUrls))).flat();
   const categoryPages = Array.from(new Set(categories)).map((loc) => ({

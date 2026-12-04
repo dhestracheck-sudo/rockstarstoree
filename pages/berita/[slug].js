@@ -1,57 +1,74 @@
 import Head from "next/head";
 import Link from "next/link";
-import { getArticleBySlug, getAllArticleSlugs } from "../../data/articles";
+import { getArticleBySlug } from "../../data/articles";
 import { ARTICLES_META } from "../../data/articles-meta";
 import { enhanceArticle } from "../../data/article-enhancements";
+import { getKvArticleBySlug, getKvNewsIndex } from "../../lib/kv-news";
 import { OG_IMAGE_URL, LOGO_IMAGE_OBJECT, toSafeAbsoluteUrl } from "../../lib/seo-schema";
 
-export async function getStaticPaths() {
-  const slugs = getAllArticleSlugs();
-  const paths = slugs.map((slug) => ({ params: { slug } }));
-  return { paths, fallback: "blocking" };
-}
+export async function getServerSideProps({ params, res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
 
-export async function getStaticProps({ params }) {
-  const rawArticle = getArticleBySlug(params.slug);
+  const slug = String((params && params.slug) || "").trim();
+  const kvArticle = await getKvArticleBySlug(slug);
+  const rawArticle = kvArticle || getArticleBySlug(slug);
   if (!rawArticle) {
     return { notFound: true };
   }
-  const article = enhanceArticle(rawArticle);
+  const article = kvArticle ? kvArticle : enhanceArticle(rawArticle);
+
+  const kvIndex = await getKvNewsIndex();
+  const kvOthers = kvIndex
+    .filter((a) => a && a.slug && a.slug !== slug)
+    .slice(0, 2)
+    .map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      category: a.category || "Berita Roblox",
+      categoryColor: a.categoryColor || "#2563eb",
+      date: a.date || "Terbaru",
+      image: a.image || "/ROCKSTAROG.png",
+    }));
+
+  const usedSlugs = new Set([slug, ...kvOthers.map((x) => x.slug)]);
   const sameCategory = ARTICLES_META.filter(
-    (a) => a.slug !== params.slug && a.category === article.category
+    (a) => !usedSlugs.has(a.slug) && a.category === article.category
   );
   const others = ARTICLES_META.filter(
-    (a) => a.slug !== params.slug && a.category !== article.category
+    (a) => !usedSlugs.has(a.slug) && a.category !== article.category
   );
-  const relatedArticles = [...sameCategory, ...others]
-    .slice(0, 4)
+  const staticRelated = [...sameCategory, ...others]
+    .slice(0, Math.max(0, 4 - kvOthers.length))
     .map((rel) => ({
       ...rel,
       image: String(rel.image || "").replace(/\+/g, "%2B"),
     }));
+
   return {
     props: {
       article,
-      relatedArticles,
+      relatedArticles: [...kvOthers, ...staticRelated].slice(0, 4),
     },
-    revalidate: 3600,
   };
 }
 
 export default function BeritaDetail({ article, relatedArticles }) {
   const canonicalUrl = `https://rockstarstore.id/berita/${article.slug}`;
   const fullImageUrl = toSafeAbsoluteUrl(article.image, OG_IMAGE_URL);
+  const slideImagesAbs = Array.isArray(article.slides) && article.slides.length > 0
+    ? article.slides.map((s) => toSafeAbsoluteUrl(s, fullImageUrl))
+    : [fullImageUrl];
   const plainBody = String(article.contentHtml || "").replace(/<[^>]+>/g, " ").trim();
   const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
 
   const modifiedDate = article.updatedAt || article.isoDate;
   const articleJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": article.isLiveNews ? "NewsArticle" : "Article",
     "@id": `${canonicalUrl}#article`,
     "headline": article.title,
     "description": article.excerpt,
-    "image": [fullImageUrl],
+    "image": slideImagesAbs,
     "datePublished": article.isoDate,
     "dateModified": modifiedDate,
     "inLanguage": "id-ID",
@@ -239,6 +256,38 @@ export default function BeritaDetail({ article, relatedArticles }) {
               className="article-body"
               dangerouslySetInnerHTML={{ __html: article.contentHtml }}
             />
+
+            {Array.isArray(article.slides) && article.slides.length > 1 && (
+              <section className="article-slides-section" aria-label="Galeri Visual 5 Slide Berita">
+                <div className="slides-head">
+                  <h2>🖼️ Galeri Visual Berita ({article.slides.length} Slide HD)</h2>
+                  {article.igPermalink ? (
+                    <a href={article.igPermalink} target="_blank" rel="noopener noreferrer" className="slides-ig-link">
+                      📸 Lihat di Instagram @rockblox_store ↗
+                    </a>
+                  ) : (
+                    <a href="https://www.instagram.com/rockblox_store/" target="_blank" rel="noopener noreferrer" className="slides-ig-link">
+                      📸 Follow @rockblox_store ↗
+                    </a>
+                  )}
+                </div>
+                <div className="article-slides-track">
+                  {article.slides.map((src, i) => (
+                    <figure className="article-slide-card" key={src}>
+                      <img
+                        src={src}
+                        alt={`${article.title} - Slide ${i + 1}`}
+                        width="320"
+                        height="400"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <figcaption>Slide {i + 1}/{article.slides.length}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {faqList.length > 0 && (
               <section className="article-faq-section" aria-labelledby="article-faq-heading">
@@ -886,6 +935,70 @@ export default function BeritaDetail({ article, relatedArticles }) {
           border-top: 1px solid rgba(255, 255, 255, 0.08);
           font-size: 13px;
           color: #64748b;
+        }
+        .article-slides-section {
+          margin: 28px 0;
+          padding: 18px;
+          border-radius: 16px;
+          background: rgba(10, 18, 38, 0.85);
+          border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .slides-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-bottom: 14px;
+        }
+        .slides-head h2 {
+          margin: 0;
+          font-size: 17px;
+          color: #f6c453;
+        }
+        .slides-ig-link {
+          display: inline-flex;
+          align-items: center;
+          padding: 6px 13px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, rgba(225, 48, 108, 0.28), rgba(131, 58, 180, 0.34));
+          border: 1px solid rgba(244, 114, 182, 0.55);
+          color: #ffd6eb;
+          font-size: 12px;
+          font-weight: 700;
+          text-decoration: none;
+        }
+        .slides-ig-link:hover {
+          color: #ffffff;
+          border-color: #fbcfe8;
+        }
+        .article-slides-track {
+          display: flex;
+          gap: 12px;
+          overflow-x: auto;
+          padding-bottom: 8px;
+          scroll-snap-type: x mandatory;
+        }
+        .article-slide-card {
+          flex: 0 0 230px;
+          margin: 0;
+          scroll-snap-align: start;
+          border-radius: 12px;
+          overflow: hidden;
+          background: #070d1d;
+          border: 1px solid rgba(147, 197, 253, 0.24);
+        }
+        .article-slide-card img {
+          display: block;
+          width: 100%;
+          height: auto;
+        }
+        .article-slide-card figcaption {
+          padding: 6px 10px;
+          font-size: 11.5px;
+          font-weight: 700;
+          color: #93c5fd;
+          text-align: center;
         }
       `}</style>
     </>

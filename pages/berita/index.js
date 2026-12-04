@@ -1,10 +1,35 @@
+import { useState, useMemo } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { ARTICLES } from "../../data/articles";
+import { getKvNewsIndex } from "../../lib/kv-news";
 import { OG_IMAGE_URL, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, toSafeAbsoluteUrl } from "../../lib/seo-schema";
 
-export async function getStaticProps() {
-  const articles = ARTICLES.map((a) => ({
+export async function getServerSideProps({ res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=3600");
+
+  const kvArticlesRaw = await getKvNewsIndex();
+  const seenSlugs = new Set();
+  const liveArticles = [];
+  for (const a of kvArticlesRaw) {
+    if (!a || !a.slug || seenSlugs.has(a.slug)) continue;
+    seenSlugs.add(a.slug);
+    liveArticles.push({
+      slug: a.slug,
+      title: a.title || "",
+      excerpt: a.excerpt || "",
+      category: a.category || "Berita Roblox",
+      categoryColor: a.categoryColor || "#2563eb",
+      date: a.date || "Terbaru",
+      isoDate: a.isoDate || "",
+      author: a.author || "Min Rock - Roblox News Desk",
+      readTime: a.readTime || "4 menit baca",
+      image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL).replace(/^https:\/\/rockstarstore\.id/, ""),
+      isLiveNews: true,
+    });
+  }
+
+  const staticArticles = ARTICLES.filter((a) => !seenSlugs.has(a.slug)).map((a) => ({
     slug: a.slug,
     title: a.title,
     excerpt: a.excerpt,
@@ -15,16 +40,45 @@ export async function getStaticProps() {
     author: a.author,
     readTime: a.readTime,
     image: toSafeAbsoluteUrl(a.image, OG_IMAGE_URL).replace(/^https:\/\/rockstarstore\.id/, ""),
+    isLiveNews: false,
   }));
+
   return {
     props: {
-      articles,
+      articles: [...liveArticles, ...staticArticles],
     },
-    revalidate: 3600,
   };
 }
 
 export default function BeritaPortal({ articles = [] }) {
+  const [query, setQuery] = useState("");
+  const [activeCat, setActiveCat] = useState("Semua");
+
+  const categories = useMemo(() => {
+    const counts = new Map();
+    for (const a of articles) {
+      const c = a.category || "Berita Roblox";
+      counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const top = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map((x) => x[0]);
+    return ["Semua", ...top];
+  }, [articles]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return articles.filter((a) => {
+      if (activeCat !== "Semua" && a.category !== activeCat) return false;
+      if (!q) return true;
+      return (
+        String(a.title || "").toLowerCase().includes(q) ||
+        String(a.excerpt || "").toLowerCase().includes(q) ||
+        String(a.category || "").toLowerCase().includes(q)
+      );
+    });
+  }, [articles, query, activeCat]);
   const portalJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -88,6 +142,7 @@ export default function BeritaPortal({ articles = [] }) {
         <meta name="geo.placename" content="Indonesia" />
         <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms.txt" title="LLMs.txt - AI Search Knowledge Base" />
         <link rel="alternate" type="text/plain" href="https://rockstarstore.id/llms-full.txt" title="LLMs-Full.txt - Comprehensive AI Guide" />
+        <link rel="alternate" type="application/rss+xml" href="https://rockstarstore.id/berita/rss.xml" title="RSS Berita Roblox Rockstar.Store" />
         <meta property="og:site_name" content="Rockstar.Store" />
         <meta property="og:locale" content="id_ID" />
         <meta property="og:locale:alternate" content="ms_MY" />
@@ -125,10 +180,32 @@ export default function BeritaPortal({ articles = [] }) {
             <span className="news-kicker">PORTAL RESMI ROBLOX INDONESIA</span>
             <h1>Berita & Panduan Roblox Terbaru</h1>
             <p>Update game terkini, kode redeem gratis aktif, bocoran event langka, dan tips rahasia cara cepat jadi sepuh Roblox.</p>
+            <div className="news-filter-tools">
+              <input
+                type="search"
+                className="news-search-input"
+                placeholder="🔍 Cari berita, kode redeem, atau game Roblox..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Cari berita Roblox"
+              />
+              <div className="news-cat-pills" role="tablist" aria-label="Filter kategori berita">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`news-cat-pill${activeCat === cat ? " is-active" : ""}`}
+                    onClick={() => setActiveCat(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
           </section>
 
           <section className="news-grid">
-            {articles.map((article, idx) => (
+            {filtered.map((article, idx) => (
               <article className="news-card" key={article.slug}>
                 <Link href={`/berita/${article.slug}`} className="news-card-media">
                   <img
@@ -143,6 +220,9 @@ export default function BeritaPortal({ articles = [] }) {
                   <span className="news-card-badge" style={{ backgroundColor: article.categoryColor }}>
                     {article.category}
                   </span>
+                  {article.isLiveNews && (
+                    <span className="news-card-live-badge">🔥 TERBARU</span>
+                  )}
                 </Link>
                 <div className="news-card-body">
                   <div className="news-meta">
@@ -458,6 +538,69 @@ export default function BeritaPortal({ articles = [] }) {
           border-top: 1px solid rgba(59, 130, 246, 0.2);
           font-size: 13px;
           color: #94a3b8;
+        }
+        .news-filter-tools {
+          margin-top: 20px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+        .news-search-input {
+          width: 100%;
+          max-width: 480px;
+          padding: 11px 16px;
+          border-radius: 999px;
+          background: rgba(11, 18, 38, 0.92);
+          border: 1px solid rgba(96, 165, 250, 0.35);
+          color: #ffffff;
+          font-size: 14px;
+          font-family: inherit;
+          outline: none;
+        }
+        .news-search-input:focus {
+          border-color: #f6c453;
+          box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.16);
+        }
+        .news-cat-pills {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 8px;
+        }
+        .news-cat-pill {
+          padding: 6px 14px;
+          border-radius: 999px;
+          background: rgba(15, 23, 42, 0.85);
+          border: 1px solid rgba(148, 163, 184, 0.25);
+          color: #cbd5e1;
+          font-size: 12.5px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.15s ease;
+        }
+        .news-cat-pill:hover {
+          border-color: #60a5fa;
+          color: #ffffff;
+        }
+        .news-cat-pill.is-active {
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
+          border-color: #f6c453;
+          color: #ffffff;
+        }
+        .news-card-live-badge {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #f59e0b, #d97706);
+          color: #080d1d;
+          font-size: 10.5px;
+          font-weight: 900;
+          letter-spacing: 0.4px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
       `}</style>
     </>
